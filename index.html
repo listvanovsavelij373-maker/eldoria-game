@@ -3,240 +3,164 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Хроники Осколка: ФИНАЛЬНАЯ ВЕРСИЯ</title>
+<title>Хроники Осколка: ИСПРАВЛЕННАЯ</title>
 <style>
-/* ============================================ */
-/* БАЗОВЫЕ СТИЛИ */
-/* ============================================ */
-* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-body { overflow: hidden; background: #000; font-family: Georgia, serif; color: #f5e6c8; }
-#canvas-container { width: 100vw; height: 100vh; position: absolute; inset: 0; z-index: 1; }
-
-/* ============================================ */
-/* ЭКРАНЫ МЕНЮ */
-/* ============================================ */
-.screen { position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, rgba(255,180,80,0.2), transparent 50%), radial-gradient(circle at 70% 80%, rgba(139,69,19,0.3), transparent 50%), linear-gradient(135deg, #1a0f08, #0a0806, #1a0f08); backdrop-filter: blur(15px); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-y: auto; padding: 20px; }
-.hidden { display: none !important; }
-
-h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: center; background: linear-gradient(90deg, #ffd700, #ff8c42, #ffd700); background-size: 300% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shine 4s linear infinite; font-weight: 900; letter-spacing: 2px; }
-@keyframes shine { to { background-position: 300% center; } }
-.subtitle { color: #c9a876; margin-bottom: 25px; font-size: clamp(0.9em, 3vw, 1.1em); text-align: center; max-width: 600px; line-height: 1.5; font-style: italic; padding: 0 10px; }
-
-/* ============================================ */
-/* КНОПКИ */
-/* ============================================ */
-.btn-primary { background: linear-gradient(135deg, #8b4513, #d4a574, #8b4513); border: 2px solid #ffd700; padding: 14px 35px; color: #fff8dc; font-size: clamp(0.95em, 3.5vw, 1.15em); font-weight: bold; border-radius: 10px; cursor: pointer; margin: 8px; box-shadow: 0 5px 25px rgba(139,69,19,0.8); transition: all 0.3s; letter-spacing: 1px; text-transform: uppercase; }
-.btn-primary:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 30px rgba(255,215,0,0.6); }
-.btn-primary:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.7); transform: none !important; }
-.btn-secondary { background: rgba(139,69,19,0.4); border: 1px solid #8b4513; padding: 12px 28px; color: #f5e6c8; font-size: clamp(0.85em, 3vw, 1em); border-radius: 10px; cursor: pointer; margin: 8px; transition: 0.3s; }
-.btn-secondary:hover { background: rgba(139,69,19,0.6); border-color: #ffd700; transform: translateY(-2px); }
-
-/* ============================================ */
-/* КАРТОЧКИ РАС */
-/* ============================================ */
-.choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; max-width: 1000px; padding: 10px; width: 98%; }
-.card { background: linear-gradient(135deg, rgba(139,69,19,0.4), rgba(26,15,8,0.7)); border: 2px solid #8b4513; border-radius: 12px; padding: 14px; cursor: pointer; transition: all 0.3s; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.6); }
-.card:hover { transform: translateY(-4px); border-color: #ffd700; box-shadow: 0 8px 25px rgba(255,215,0,0.4); }
-.card.locked { opacity: 0.45; cursor: not-allowed; border-color: #555; }
-.card.locked:hover { transform: none; border-color: #555; }
-.card-icon { font-size: clamp(1.8em, 6vw, 2.8em); margin-bottom: 5px; filter: drop-shadow(0 0 8px rgba(255,215,0,0.7)); animation: iconFloat 3s ease-in-out infinite; }
-@keyframes iconFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-.card h3 { color: #ffd700; margin-bottom: 4px; font-size: clamp(0.85em, 3vw, 1.05em); }
-.card p { font-size: clamp(0.65em, 2.3vw, 0.8em); color: #c9a876; line-height: 1.3; }
-.card .bonus { font-size: clamp(0.6em, 2vw, 0.75em); color: #4caf50; margin-top: 4px; font-weight: bold; }
-.card .lock-req { font-size: clamp(0.6em, 2vw, 0.75em); color: #ff4500; margin-top: 4px; font-weight: bold; }
-.card .lotr-line { font-size: clamp(0.55em, 1.9vw, 0.72em); color: #9370db; font-style: italic; margin-top: 3px; }
-
-/* ============================================ */
-/* HUD */
-/* ============================================ */
-#hud { position: absolute; top: 10px; left: 10px; pointer-events: none; z-index: 12; display: none; }
-.player-hud { padding: 10px 12px; background: linear-gradient(135deg, rgba(26,15,8,0.95), rgba(139,69,19,0.7)); backdrop-filter: blur(10px); border-radius: 12px; border: 2px solid #ffd700; font-size: 11px; min-width: 180px; max-width: 220px; box-shadow: 0 5px 20px rgba(0,0,0,0.8); }
-.bar-container { width: 100%; height: 8px; background: rgba(0,0,0,0.7); border-radius: 4px; overflow: hidden; margin-top: 4px; border: 1px solid rgba(255,215,0,0.4); }
-.hp-fill { height: 100%; background: linear-gradient(90deg, #8b0000, #ff4500); transition: width 0.4s; }
-.mp-fill { height: 100%; background: linear-gradient(90deg, #00008b, #4169e1); }
-.xp-fill { height: 100%; background: linear-gradient(90deg, #4b0082, #9370db); }
-.stat-line { display: flex; justify-content: space-between; margin-top: 3px; font-size: 10px; }
-.resources-line { margin-top: 4px; color: #ffd700; font-size: 10px; font-weight: bold; }
-.stats-line { margin-top: 3px; color: #ff8c42; font-size: 9px; }
-.lives-line { margin-top: 3px; color: #ff4500; font-size: 10px; font-weight: bold; }
-.rep-line { margin-top: 3px; color: #9370db; font-size: 9px; }
-
-/* ============================================ */
-/* ВЕРХНИЕ КНОПКИ */
-/* ============================================ */
-.top-btn { position: absolute; top: 10px; background: rgba(26,15,8,0.9); border: 2px solid #ffd700; color: #ffd700; width: 42px; height: 42px; border-radius: 10px; cursor: pointer; font-size: 1.2em; display: none; align-items: center; justify-content: center; z-index: 15; pointer-events: auto; transition: all 0.2s; }
-.top-btn:hover { transform: scale(1.1); background: rgba(255,215,0,0.2); }
-#pause-btn { right: 10px; }
-#music-toggle { right: 60px; }
-#ui-toggle { right: 110px; }
-
-/* ============================================ */
-/* УВЕДОМЛЕНИЯ */
-/* ============================================ */
-#notifications { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); text-align: center; z-index: 20; max-width: 92%; pointer-events: none; }
-.notify { background: linear-gradient(135deg, rgba(26,15,8,0.97), rgba(139,69,19,0.85)); color: #ffd700; padding: 10px 20px; border-radius: 12px; margin-bottom: 8px; font-weight: bold; animation: fadeUp 3s forwards; border: 2px solid #ffd700; font-size: clamp(0.85em, 3.5vw, 1.1em); box-shadow: 0 5px 20px rgba(0,0,0,0.8); }
-.notify.rare { color: #d8b4fe; border-color: #9370db; }
-.notify.epic { color: #ff8c42; border-color: #ff4500; }
-.notify.legendary { color: #ffd700; border-color: #ffd700; font-size: clamp(0.95em, 4vw, 1.3em); }
-@keyframes fadeUp { 0% { opacity: 0; transform: translateY(20px); } 10% { opacity: 1; transform: translateY(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
-
-/* ============================================ */
-/* МОБИЛЬНОЕ УПРАВЛЕНИЕ */
-/* ============================================ */
-#mobile-controls { position: absolute; bottom: 0; left: 0; width: 100%; height: 200px; display: none; pointer-events: none; z-index: 14; }
-#mobile-controls.active { display: block !important; }
-.joystick-zone { position: absolute; bottom: 25px; left: 20px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(139,69,19,0.4), rgba(26,15,8,0.6)); border-radius: 50%; border: 3px solid #ffd700; pointer-events: auto; box-shadow: 0 0 15px rgba(255,215,0,0.3), inset 0 0 15px rgba(0,0,0,0.5); }
-.joystick-knob { position: absolute; top: 50%; left: 50%; width: 52px; height: 52px; background: radial-gradient(circle at 30% 30%, #ffd700, #8b4513); border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 15px rgba(255,215,0,0.7); border: 2px solid #fff8dc; }
-.action-buttons { position: absolute; bottom: 25px; right: 15px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; pointer-events: auto; }
-.action-btn { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #ffd700; background: linear-gradient(135deg, rgba(26,15,8,0.9), rgba(139,69,19,0.7)); color: #ffd700; font-weight: bold; font-size: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; box-shadow: 0 3px 10px rgba(0,0,0,0.6); }
-.action-btn:active { transform: scale(0.88); box-shadow: 0 0 15px rgba(255,215,0,0.5); }
-.action-btn .btn-emoji { font-size: 16px; line-height: 1; }
-.btn-attack { width: 68px; height: 68px; border-color: #ff4500; color: #ff4500; font-size: 10px; border-width: 3px; box-shadow: 0 3px 15px rgba(255,69,0,0.5); }
-.btn-attack .btn-emoji { font-size: 20px; }
-
-/* ============================================ */
-/* ПАНЕЛИ */
-/* ============================================ */
-.panel { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(94vw, 550px); max-height: 82vh; overflow-y: auto; background: linear-gradient(135deg, rgba(26,15,8,0.98), rgba(139,69,19,0.9)); border: 3px solid #ffd700; border-radius: 18px; padding: 18px; display: none; pointer-events: auto; z-index: 70; box-shadow: 0 15px 50px rgba(0,0,0,0.9); backdrop-filter: blur(20px); }
-.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; color: #ffd700; font-size: clamp(1em, 4vw, 1.4em); font-weight: bold; }
-.panel-close { background: rgba(255,69,0,0.3); border: 1px solid #ff4500; color: #ff8c42; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 1.1em; flex-shrink: 0; }
-.panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
-.panel-item { padding: 12px; background: rgba(0,0,0,0.5); border: 2px solid #8b4513; border-radius: 10px; cursor: pointer; transition: all 0.2s; position: relative; }
-.panel-item:hover { border-color: #ffd700; background: rgba(255,215,0,0.12); }
-.panel-item.can { border-color: #4caf50; box-shadow: 0 0 12px rgba(76,175,80,0.5); }
-.panel-item.cant, .panel-item.locked { opacity: 0.45; }
-.panel-item-name { color: #ffd700; font-weight: bold; margin-bottom: 4px; font-size: clamp(0.8em, 3vw, 0.95em); }
-.panel-item-desc { color: #c9a876; font-size: clamp(0.65em, 2.4vw, 0.8em); margin-bottom: 6px; line-height: 1.3; }
-.panel-item-cost { color: #ff8c42; font-size: clamp(0.6em, 2.2vw, 0.75em); }
-.panel-item.current { border-color: #4caf50; box-shadow: 0 0 15px rgba(76,175,80,0.7); }
-.panel-item .lock-icon { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 1.8em; opacity: 0.7; }
-.panel-status { font-size: clamp(0.6em, 2.2vw, 0.72em); margin-top: 4px; }
-
-/* ============================================ */
-/* КВЕСТЫ */
-/* ============================================ */
-.quest-tabs { display: flex; gap: 5px; margin-bottom: 12px; flex-wrap: wrap; }
-.quest-tab { flex: 1; min-width: 70px; padding: 7px 4px; background: rgba(139,69,19,0.4); border: 1px solid #8b4513; border-radius: 8px; color: #c9a876; cursor: pointer; text-align: center; font-size: clamp(0.65em, 2.4vw, 0.8em); transition: all 0.2s; }
-.quest-tab.active { background: rgba(255,215,0,0.25); border-color: #ffd700; color: #ffd700; }
-.quest-item { padding: 10px; margin-bottom: 8px; background: rgba(0,0,0,0.5); border-radius: 10px; border-left: 4px solid #ffd700; }
-.quest-item.completed { border-left-color: #4caf50; opacity: 0.7; }
-.quest-title { color: #ffd700; font-weight: bold; margin-bottom: 3px; font-size: clamp(0.8em, 3vw, 0.95em); }
-.quest-desc { color: #c9a876; font-size: clamp(0.65em, 2.4vw, 0.8em); line-height: 1.3; margin-bottom: 5px; }
-.quest-progress-bar { height: 6px; background: rgba(0,0,0,0.7); border-radius: 3px; overflow: hidden; border: 1px solid rgba(255,215,0,0.3); }
-.quest-progress-fill { height: 100%; background: linear-gradient(90deg, #ffd700, #ff8c42); transition: width 0.5s; }
-.quest-reward { color: #4caf50; font-size: clamp(0.6em, 2.2vw, 0.72em); margin-top: 4px; font-weight: bold; }
-.quest-count { font-size: clamp(0.6em, 2.2vw, 0.72em); color: #c9a876; margin-top: 2px; }
-
-/* ============================================ */
-/* ИНВЕНТАРЬ */
-/* ============================================ */
-.inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: #ffd700; font-weight: bold; font-size: clamp(0.85em, 3.2vw, 1.05em); }
-.inv-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 10px; }
-.inv-slot { aspect-ratio: 1; background: rgba(0,0,0,0.7); border: 2px solid #8b4513; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; overflow: hidden; }
-.inv-slot:hover { border-color: #ffd700; transform: scale(1.08); }
-.inv-slot .slot-icon { font-size: clamp(1em, 4vw, 1.5em); }
-.inv-slot .name { font-size: clamp(0.45em, 1.6vw, 0.6em); color: #c9a876; text-align: center; line-height: 1.1; padding: 0 2px; }
-.inv-slot.rare { border-color: #9370db; box-shadow: 0 0 10px rgba(147,112,219,0.5); }
-.inv-slot.epic { border-color: #ff4500; box-shadow: 0 0 10px rgba(255,69,0,0.5); }
-.inv-slot.legendary { border-color: #ffd700; box-shadow: 0 0 15px rgba(255,215,0,0.7); }
-.upgrade-btn { width: 100%; padding: 8px; background: linear-gradient(135deg, #8b4513, #d4a574, #8b4513); border: 1px solid #ffd700; color: #fff8dc; border-radius: 8px; cursor: pointer; font-size: clamp(0.7em, 2.6vw, 0.85em); font-weight: bold; margin-top: 5px; transition: all 0.2s; }
-.upgrade-btn:hover { transform: translateY(-2px); }
-.upgrade-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
-
-/* ============================================ */
-/* МИНИ-ИГРЫ */
-/* ============================================ */
-.minigame-title { color: #ffd700; font-size: clamp(1.1em, 4.5vw, 1.6em); font-weight: bold; margin-bottom: 14px; text-align: center; }
-.minigame-area { width: 100%; height: 180px; background: rgba(0,0,0,0.6); border-radius: 10px; margin-bottom: 14px; position: relative; overflow: hidden; border: 2px solid #8b4513; }
-.fishing-bar { position: absolute; bottom: 25px; left: 50%; transform: translateX(-50%); width: 80%; max-width: 250px; height: 22px; background: rgba(255,255,255,0.2); border-radius: 11px; border: 2px solid rgba(255,255,255,0.3); }
-.fishing-target { position: absolute; top: 0; height: 100%; background: linear-gradient(90deg, rgba(76,175,80,0.4), rgba(76,175,80,0.8), rgba(76,175,80,0.4)); border-radius: 11px; }
-.fishing-indicator { position: absolute; top: 0; width: 10px; height: 100%; background: linear-gradient(180deg, #ff4500, #ff6347); border-radius: 5px; }
-.minigame-btn { padding: 10px 26px; background: linear-gradient(135deg, #8b4513, #d4a574); border: 2px solid #ffd700; color: #fff8dc; border-radius: 10px; cursor: pointer; font-size: clamp(0.85em, 3.3vw, 1.05em); font-weight: bold; margin: 5px auto; display: block; }
-.minigame-hint { color: #c9a876; font-size: clamp(0.7em, 2.6vw, 0.85em); text-align: center; margin-top: 10px; }
-
-/* ============================================ */
-/* ПРОКАЧКА */
-/* ============================================ */
-.stat-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; margin: 8px 0; background: rgba(0,0,0,0.5); border-radius: 10px; border: 1px solid #8b4513; }
-.stat-row span:first-child { font-size: clamp(0.75em, 2.8vw, 0.9em); }
-.stat-val { font-size: clamp(0.85em, 3.2vw, 1em); font-weight: bold; color: #ffd700; }
-.stat-btn { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #ffd700; background: linear-gradient(135deg, #8b4513, #d4a574, #8b4513); color: #fff8dc; font-weight: bold; font-size: 1.2em; cursor: pointer; transition: all 0.2s; flex-shrink: 0; }
-.stat-btn:hover { transform: scale(1.15); }
-.stat-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
-
-/* ============================================ */
-/* НАСТРОЙКИ */
-/* ============================================ */
-.settings-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; margin: 6px 0; background: rgba(0,0,0,0.5); border-radius: 10px; border: 1px solid #8b4513; gap: 10px; }
-.settings-row label { color: #f5e6c8; font-size: clamp(0.75em, 2.8vw, 0.9em); }
-.settings-row select { background: rgba(139,69,19,0.6); border: 1px solid #ffd700; color: #ffd700; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-size: clamp(0.7em, 2.6vw, 0.85em); max-width: 55%; }
-.settings-row select option { background: #1a0f08; }
-
-/* ============================================ */
-/* ОБУЧЕНИЕ */
-/* ============================================ */
-.tutorial-section { margin-bottom: 16px; }
-.tutorial-section h3 { color: #ffd700; margin-bottom: 8px; font-size: clamp(0.9em, 3.4vw, 1.1em); }
-.tutorial-section p { color: #c9a876; line-height: 1.6; margin-bottom: 6px; font-size: clamp(0.75em, 2.8vw, 0.9em); }
-.tutorial-key { display: inline-block; background: rgba(255,215,0,0.25); border: 1px solid #ffd700; padding: 2px 7px; border-radius: 5px; color: #ffd700; font-weight: bold; margin: 1px 2px; font-size: 0.9em; }
-
-/* ============================================ */
-/* ПРОЧНОСТЬ */
-/* ============================================ */
-#durability-display { position: absolute; top: 60px; right: 10px; background: rgba(0,0,0,0.75); border: 2px solid #ffd700; border-radius: 10px; padding: 8px 12px; color: #ffd700; font-size: 12px; font-weight: bold; display: none; z-index: 11; backdrop-filter: blur(5px); }
-.durability-bar { width: 100%; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; margin-top: 4px; overflow: hidden; }
-.durability-fill { height: 100%; background: linear-gradient(90deg, #ff4500, #ffd700); transition: width 0.3s; }
-
-/* ============================================ */
-/* СОХРАНЕНИЕ */
-/* ============================================ */
-#save-indicator { position: absolute; bottom: 15px; left: 15px; padding: 8px 16px; background: rgba(26,15,8,0.95); border: 2px solid #4caf50; border-radius: 10px; color: #4caf50; font-size: 12px; display: none; z-index: 14; font-weight: bold; }
-
-/* ============================================ */
-/* СКРЫТИЕ UI */
-/* ============================================ */
-.ui-hidden #hud, .ui-hidden #mobile-controls, .ui-hidden #notifications, .ui-hidden #save-indicator, .ui-hidden #durability-display { display: none !important; }
-.ui-hidden .top-btn { display: none !important; }
-#show-ui-btn { position: absolute; top: 10px; right: 10px; background: rgba(26,15,8,0.9); border: 2px solid #ffd700; color: #ffd700; width: 42px; height: 42px; border-radius: 10px; cursor: pointer; font-size: 1.2em; display: none; align-items: center; justify-content: center; z-index: 100; pointer-events: auto; }
-.ui-hidden #show-ui-btn { display: flex !important; }
-
-/* ============================================ */
-/* АДАПТИВНОСТЬ */
-/* ============================================ */
-@media(max-width:480px) {
-    .player-hud { min-width: 160px; max-width: 190px; font-size: 9px; padding: 8px 10px; }
-    .stat-line, .resources-line, .stats-line, .lives-line, .rep-line { font-size: 8px; }
-    .action-btn { width: 50px; height: 50px; font-size: 8px; }
-    .action-btn .btn-emoji { font-size: 14px; }
-    .btn-attack { width: 60px; height: 60px; font-size: 9px; }
-    .btn-attack .btn-emoji { font-size: 18px; }
-    .joystick-zone { width: 105px; height: 105px; }
-    .joystick-knob { width: 46px; height: 46px; }
-    .top-btn { width: 38px; height: 38px; font-size: 1em; }
-    #pause-btn { right: 8px; }
-    #music-toggle { right: 52px; }
-    #ui-toggle { right: 96px; }
-    .panel { padding: 14px; max-height: 85vh; }
-    .choice-grid { grid-template-columns: repeat(2, 1fr); }
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
+body{overflow:hidden;background:#000;font-family:Georgia,serif;color:#f5e6c8}
+#canvas-container{width:100vw;height:100vh;position:absolute;inset:0;z-index:1}
+.screen{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,180,80,0.2),transparent 50%),radial-gradient(circle at 70% 80%,rgba(139,69,19,0.3),transparent 50%),linear-gradient(135deg,#1a0f08,#0a0806,#1a0f08);backdrop-filter:blur(15px);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;padding:20px}
+.hidden{display:none!important}
+h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;background:linear-gradient(90deg,#ffd700,#ff8c42,#ffd700);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite;font-weight:900;letter-spacing:2px}
+@keyframes shine{to{background-position:300% center}}
+.subtitle{color:#c9a876;margin-bottom:25px;font-size:clamp(0.9em,3vw,1.1em);text-align:center;max-width:600px;line-height:1.5;font-style:italic;padding:0 10px}
+.btn-primary{background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:2px solid #ffd700;padding:14px 35px;color:#fff8dc;font-size:clamp(0.95em,3.5vw,1.15em);font-weight:bold;border-radius:10px;cursor:pointer;margin:8px;box-shadow:0 5px 25px rgba(139,69,19,0.8);transition:all 0.3s;letter-spacing:1px;text-transform:uppercase}
+.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 8px 30px rgba(255,215,0,0.6)}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;filter:grayscale(0.7);transform:none!important}
+.btn-secondary{background:rgba(139,69,19,0.4);border:1px solid #8b4513;padding:12px 28px;color:#f5e6c8;font-size:clamp(0.85em,3vw,1em);border-radius:10px;cursor:pointer;margin:8px;transition:0.3s}
+.btn-secondary:hover{background:rgba(139,69,19,0.6);border-color:#ffd700;transform:translateY(-2px)}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:1000px;padding:10px;width:98%}
+.card{background:linear-gradient(135deg,rgba(139,69,19,0.4),rgba(26,15,8,0.7));border:2px solid #8b4513;border-radius:12px;padding:14px;cursor:pointer;transition:all 0.3s;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,0.6)}
+.card:hover{transform:translateY(-4px);border-color:#ffd700;box-shadow:0 8px 25px rgba(255,215,0,0.4)}
+.card.locked{opacity:0.45;cursor:not-allowed;border-color:#555}
+.card.locked:hover{transform:none}
+.card-icon{font-size:clamp(1.8em,6vw,2.8em);margin-bottom:5px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.7));animation:iconFloat 3s ease-in-out infinite}
+@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.card h3{color:#ffd700;margin-bottom:4px;font-size:clamp(0.85em,3vw,1.05em)}
+.card p{font-size:clamp(0.65em,2.3vw,0.8em);color:#c9a876;line-height:1.3}
+.card .bonus{font-size:clamp(0.6em,2vw,0.75em);color:#4caf50;margin-top:4px;font-weight:bold}
+.card .lock-req{font-size:clamp(0.6em,2vw,0.75em);color:#ff4500;margin-top:4px;font-weight:bold}
+.card .lotr-line{font-size:clamp(0.55em,1.9vw,0.72em);color:#9370db;font-style:italic;margin-top:3px}
+#hud{position:absolute;top:10px;left:10px;pointer-events:none;z-index:12;display:none}
+.player-hud{padding:10px 12px;background:linear-gradient(135deg,rgba(26,15,8,0.95),rgba(139,69,19,0.7));backdrop-filter:blur(10px);border-radius:12px;border:2px solid #ffd700;font-size:11px;min-width:180px;max-width:220px;box-shadow:0 5px 20px rgba(0,0,0,0.8)}
+.bar-container{width:100%;height:8px;background:rgba(0,0,0,0.7);border-radius:4px;overflow:hidden;margin-top:4px;border:1px solid rgba(255,215,0,0.4)}
+.hp-fill{height:100%;background:linear-gradient(90deg,#8b0000,#ff4500);transition:width 0.4s}
+.mp-fill{height:100%;background:linear-gradient(90deg,#00008b,#4169e1)}
+.xp-fill{height:100%;background:linear-gradient(90deg,#4b0082,#9370db)}
+.stat-line{display:flex;justify-content:space-between;margin-top:3px;font-size:10px}
+.resources-line{margin-top:4px;color:#ffd700;font-size:10px;font-weight:bold}
+.stats-line{margin-top:3px;color:#ff8c42;font-size:9px}
+.lives-line{margin-top:3px;color:#ff4500;font-size:10px;font-weight:bold}
+.rep-line{margin-top:3px;color:#9370db;font-size:9px}
+.top-btn{position:absolute;top:10px;background:rgba(26,15,8,0.9);border:2px solid #ffd700;color:#ffd700;width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:1.2em;display:none;align-items:center;justify-content:center;z-index:15;pointer-events:auto;transition:all 0.2s}
+.top-btn:hover{transform:scale(1.1);background:rgba(255,215,0,0.2)}
+#pause-btn{right:10px}
+#music-toggle{right:60px}
+#ui-toggle{right:110px}
+#notifications{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;z-index:20;max-width:92%;pointer-events:none}
+.notify{background:linear-gradient(135deg,rgba(26,15,8,0.97),rgba(139,69,19,0.85));color:#ffd700;padding:10px 20px;border-radius:12px;margin-bottom:8px;font-weight:bold;animation:fadeUp 3s forwards;border:2px solid #ffd700;font-size:clamp(0.85em,3.5vw,1.1em);box-shadow:0 5px 20px rgba(0,0,0,0.8)}
+.notify.rare{color:#d8b4fe;border-color:#9370db}
+.notify.epic{color:#ff8c42;border-color:#ff4500}
+.notify.legendary{color:#ffd700;border-color:#ffd700;font-size:clamp(0.95em,4vw,1.3em)}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(20px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
+#mobile-controls{position:absolute;bottom:0;left:0;width:100%;height:200px;display:none;pointer-events:none;z-index:14}
+#mobile-controls.active{display:block!important}
+.joystick-zone{position:absolute;bottom:25px;left:20px;width:120px;height:120px;background:radial-gradient(circle,rgba(139,69,19,0.4),rgba(26,15,8,0.6));border-radius:50%;border:3px solid #ffd700;pointer-events:auto}
+.joystick-knob{position:absolute;top:50%;left:50%;width:52px;height:52px;background:radial-gradient(circle at 30% 30%,#ffd700,#8b4513);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 15px rgba(255,215,0,0.7);border:2px solid #fff8dc}
+.action-buttons{position:absolute;bottom:25px;right:15px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;pointer-events:auto}
+.action-btn{width:56px;height:56px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,rgba(26,15,8,0.9),rgba(139,69,19,0.7));color:#ffd700;font-weight:bold;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;box-shadow:0 3px 10px rgba(0,0,0,0.6)}
+.action-btn:active{transform:scale(0.88)}
+.action-btn .btn-emoji{font-size:16px;line-height:1}
+.btn-attack{width:68px;height:68px;border-color:#ff4500;color:#ff4500;font-size:10px;border-width:3px}
+.btn-attack .btn-emoji{font-size:20px}
+.panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,550px);max-height:82vh;overflow-y:auto;background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));border:3px solid #ffd700;border-radius:18px;padding:18px;display:none;pointer-events:auto;z-index:70;box-shadow:0 15px 50px rgba(0,0,0,0.9)}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:#ffd700;font-size:clamp(1em,4vw,1.4em);font-weight:bold}
+.panel-close{background:rgba(255,69,0,0.3);border:1px solid #ff4500;color:#ff8c42;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:1.1em}
+.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.panel-item{padding:12px;background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:10px;cursor:pointer;transition:all 0.2s;position:relative}
+.panel-item:hover{border-color:#ffd700;background:rgba(255,215,0,0.12)}
+.panel-item.can{border-color:#4caf50;box-shadow:0 0 12px rgba(76,175,80,0.5)}
+.panel-item.cant,.panel-item.locked{opacity:0.45}
+.panel-item-name{color:#ffd700;font-weight:bold;margin-bottom:4px;font-size:clamp(0.8em,3vw,0.95em)}
+.panel-item-desc{color:#c9a876;font-size:clamp(0.65em,2.4vw,0.8em);margin-bottom:6px}
+.panel-item-cost{color:#ff8c42;font-size:clamp(0.6em,2.2vw,0.75em)}
+.panel-item.current{border-color:#4caf50}
+.panel-item .lock-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.8em;opacity:0.7}
+.panel-status{font-size:clamp(0.6em,2.2vw,0.72em);margin-top:4px}
+.quest-tabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
+.quest-tab{flex:1;min-width:70px;padding:7px 4px;background:rgba(139,69,19,0.4);border:1px solid #8b4513;border-radius:8px;color:#c9a876;cursor:pointer;text-align:center;font-size:clamp(0.65em,2.4vw,0.8em)}
+.quest-tab.active{background:rgba(255,215,0,0.25);border-color:#ffd700;color:#ffd700}
+.quest-item{padding:10px;margin-bottom:8px;background:rgba(0,0,0,0.5);border-radius:10px;border-left:4px solid #ffd700}
+.quest-item.completed{border-left-color:#4caf50;opacity:0.7}
+.quest-title{color:#ffd700;font-weight:bold;margin-bottom:3px;font-size:clamp(0.8em,3vw,0.95em)}
+.quest-desc{color:#c9a876;font-size:clamp(0.65em,2.4vw,0.8em);margin-bottom:5px}
+.quest-progress-bar{height:6px;background:rgba(0,0,0,0.7);border-radius:3px;overflow:hidden}
+.quest-progress-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff8c42);transition:width 0.5s}
+.quest-reward{color:#4caf50;font-size:clamp(0.6em,2.2vw,0.72em);margin-top:4px}
+.quest-count{font-size:clamp(0.6em,2.2vw,0.72em);color:#c9a876;margin-top:2px}
+.inv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#ffd700;font-weight:bold;font-size:clamp(0.85em,3.2vw,1.05em)}
+.inv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.inv-slot{aspect-ratio:1;background:rgba(0,0,0,0.7);border:2px solid #8b4513;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s}
+.inv-slot:hover{border-color:#ffd700;transform:scale(1.08)}
+.inv-slot .slot-icon{font-size:clamp(1em,4vw,1.5em)}
+.inv-slot .name{font-size:clamp(0.45em,1.6vw,0.6em);color:#c9a876;text-align:center}
+.inv-slot.rare{border-color:#9370db}
+.inv-slot.epic{border-color:#ff4500}
+.inv-slot.legendary{border-color:#ffd700}
+.upgrade-btn{width:100%;padding:8px;background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:1px solid #ffd700;color:#fff8dc;border-radius:8px;cursor:pointer;font-size:clamp(0.7em,2.6vw,0.85em);font-weight:bold;margin-top:5px}
+.upgrade-btn:hover{transform:translateY(-2px)}
+.upgrade-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px;margin:8px 0;background:rgba(0,0,0,0.5);border-radius:10px;border:1px solid #8b4513}
+.stat-row span:first-child{font-size:clamp(0.75em,2.8vw,0.9em)}
+.stat-val{font-size:clamp(0.85em,3.2vw,1em);font-weight:bold;color:#ffd700}
+.stat-btn{width:36px;height:36px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,#8b4513,#d4a574);color:#fff8dc;font-weight:bold;font-size:1.2em;cursor:pointer}
+.stat-btn:hover{transform:scale(1.15)}
+.stat-btn:disabled{opacity:0.3;cursor:not-allowed;transform:none}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:10px;margin:6px 0;background:rgba(0,0,0,0.5);border-radius:10px;border:1px solid #8b4513;gap:10px}
+.settings-row label{color:#f5e6c8;font-size:clamp(0.75em,2.8vw,0.9em)}
+.settings-row select{background:rgba(139,69,19,0.6);border:1px solid #ffd700;color:#ffd700;padding:6px 10px;border-radius:8px;font-size:clamp(0.7em,2.6vw,0.85em);max-width:55%}
+.settings-row select option{background:#1a0f08}
+.tutorial-section{margin-bottom:16px}
+.tutorial-section h3{color:#ffd700;margin-bottom:8px;font-size:clamp(0.9em,3.4vw,1.1em)}
+.tutorial-section p{color:#c9a876;line-height:1.6;margin-bottom:6px;font-size:clamp(0.75em,2.8vw,0.9em)}
+.tutorial-key{display:inline-block;background:rgba(255,215,0,0.25);border:1px solid #ffd700;padding:2px 7px;border-radius:5px;color:#ffd700;font-weight:bold;margin:1px 2px}
+#durability-display{position:absolute;top:60px;right:10px;background:rgba(0,0,0,0.75);border:2px solid #ffd700;border-radius:10px;padding:8px 12px;color:#ffd700;font-size:12px;font-weight:bold;display:none;z-index:11}
+.durability-bar{width:100%;height:6px;background:rgba(255,255,255,0.2);border-radius:3px;margin-top:4px;overflow:hidden}
+.durability-fill{height:100%;background:linear-gradient(90deg,#ff4500,#ffd700);transition:width 0.3s}
+#save-indicator{position:absolute;bottom:15px;left:15px;padding:8px 16px;background:rgba(26,15,8,0.95);border:2px solid #4caf50;border-radius:10px;color:#4caf50;font-size:12px;display:none;z-index:14;font-weight:bold}
+#autosave-indicator{position:absolute;bottom:15px;left:150px;padding:8px 16px;background:rgba(26,15,8,0.95);border:2px solid #4169e1;border-radius:10px;color:#6495ed;font-size:12px;display:none;z-index:14}
+.ui-hidden #hud,.ui-hidden #mobile-controls,.ui-hidden #notifications,.ui-hidden #save-indicator,.ui-hidden #autosave-indicator,.ui-hidden #durability-display{display:none!important}
+.ui-hidden .top-btn{display:none!important}
+#show-ui-btn{position:absolute;top:10px;right:10px;background:rgba(26,15,8,0.9);border:2px solid #ffd700;color:#ffd700;width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:1.2em;display:none;align-items:center;justify-content:center;z-index:100}
+.ui-hidden #show-ui-btn{display:flex!important}
+.minigame-title{color:#ffd700;font-size:clamp(1.1em,4.5vw,1.6em);font-weight:bold;margin-bottom:14px;text-align:center}
+.minigame-area{width:100%;height:180px;background:rgba(0,0,0,0.6);border-radius:10px;margin-bottom:14px;position:relative;overflow:hidden;border:2px solid #8b4513}
+.fishing-bar{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);width:80%;max-width:250px;height:22px;background:rgba(255,255,255,0.2);border-radius:11px;border:2px solid rgba(255,255,255,0.3)}
+.fishing-target{position:absolute;top:0;height:100%;background:linear-gradient(90deg,rgba(76,175,80,0.4),rgba(76,175,80,0.8),rgba(76,175,80,0.4));border-radius:11px}
+.fishing-indicator{position:absolute;top:0;width:10px;height:100%;background:linear-gradient(180deg,#ff4500,#ff6347);border-radius:5px}
+.minigame-btn{padding:10px 26px;background:linear-gradient(135deg,#8b4513,#d4a574);border:2px solid #ffd700;color:#fff8dc;border-radius:10px;cursor:pointer;font-size:clamp(0.85em,3.3vw,1.05em);font-weight:bold;margin:5px auto;display:block}
+#damage-flash{position:absolute;inset:0;background:radial-gradient(circle,transparent 30%,rgba(255,0,0,0.5));pointer-events:none;opacity:0;transition:opacity 0.3s;z-index:11}
+#damage-flash.active{opacity:1}
+@media(max-width:480px){
+    .player-hud{min-width:160px;max-width:190px;font-size:9px;padding:8px 10px}
+    .stat-line,.resources-line,.stats-line,.lives-line,.rep-line{font-size:8px}
+    .action-btn{width:50px;height:50px;font-size:8px}
+    .action-btn .btn-emoji{font-size:14px}
+    .btn-attack{width:60px;height:60px;font-size:9px}
+    .btn-attack .btn-emoji{font-size:18px}
+    .joystick-zone{width:105px;height:105px}
+    .joystick-knob{width:46px;height:46px}
+    .top-btn{width:38px;height:38px;font-size:1em}
+    #pause-btn{right:8px}
+    #music-toggle{right:52px}
+    #ui-toggle{right:96px}
+    .panel{padding:14px;max-height:85vh}
+    .choice-grid{grid-template-columns:repeat(2,1fr)}
 }
-
-@media(min-width:769px) {
-    .player-hud { min-width: 260px; font-size: 12px; padding: 14px 18px; }
-    .action-btn { width: 70px; height: 70px; font-size: 12px; }
-    .btn-attack { width: 85px; height: 85px; font-size: 14px; }
-    .joystick-zone { width: 150px; height: 150px; }
-    .joystick-knob { width: 65px; height: 65px; }
-    .top-btn { width: 48px; height: 48px; font-size: 1.5em; }
-    #pause-btn { right: 20px; }
-    #music-toggle { right: 80px; }
-    #ui-toggle { right: 140px; }
+@media(min-width:769px){
+    .player-hud{min-width:260px;font-size:12px;padding:14px 18px}
+    .action-btn{width:70px;height:70px;font-size:12px}
+    .btn-attack{width:85px;height:85px;font-size:14px}
+    .joystick-zone{width:150px;height:150px}
+    .joystick-knob{width:65px;height:65px}
+    .top-btn{width:48px;height:48px;font-size:1.5em}
+    #pause-btn{right:20px}
+    #music-toggle{right:80px}
+    #ui-toggle{right:140px}
 }
 </style>
 </head>
 <body>
 
-<!-- ЭКРАН ВЫБОРА УСТРОЙСТВА -->
 <div id="device-menu" class="screen">
 <h1>Хроники Осколка</h1>
 <p class="subtitle">Выберите ваше устройство</p>
@@ -245,17 +169,15 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 <p style="color:#c9a876;margin-top:15px;font-size:0.8em;text-align:center">На телефоне интерфейс будет компактным,<br>а кооператив отключён (нужен большой экран)</p>
 </div>
 
-<!-- ГЛАВНОЕ МЕНЮ -->
 <div id="main-menu" class="screen hidden">
 <h1>Хроники Осколка</h1>
-<p class="subtitle">Властелин Эльдории</p>
+<p class="subtitle">Властелин Эльдории — ИСПРАВЛЕННАЯ ВЕРСИЯ</p>
 <button class="btn-primary" onclick="showScreen('mode-menu')">⚔ Начать поход</button>
 <button class="btn-secondary" onclick="loadGame()">💾 Загрузить</button>
 <button class="btn-secondary" onclick="openSettings()">⚙ Настройки</button>
 <button class="btn-secondary" onclick="openTutorial()">📖 Обучение</button>
 </div>
 
-<!-- РЕЖИМ -->
 <div id="mode-menu" class="screen hidden">
 <h1>Режим похода</h1>
 <p class="subtitle">Выберите режим игры</p>
@@ -264,7 +186,6 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 <button class="btn-secondary" onclick="showScreen('main-menu')">← Назад</button>
 </div>
 
-<!-- ВЫБОР РАСЫ -->
 <div id="race-screen" class="screen hidden">
 <h1 id="race-title">Выбери свой народ</h1>
 <p class="subtitle">Каждая раса даёт уникальный бонус!</p>
@@ -272,7 +193,6 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 <button class="btn-secondary" onclick="showScreen('mode-menu')">← Назад</button>
 </div>
 
-<!-- ПАУЗА -->
 <div id="pause-menu" class="screen hidden">
 <h1>Пауза</h1>
 <button class="btn-primary" onclick="togglePause()">▶ Продолжить</button>
@@ -282,14 +202,13 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 </div>
 
 <div id="canvas-container"></div>
+<div id="damage-flash"></div>
 
-<!-- ПРОЧНОСТЬ -->
 <div id="durability-display">
 <div>🔨 <span id="durability-percent">100</span>%</div>
 <div class="durability-bar"><div class="durability-fill" id="durability-fill" style="width:100%"></div></div>
 </div>
 
-<!-- HUD -->
 <div id="hud">
 <div class="player-hud">
 <div class="stat-line"><span>🧙 <span id="race-name">Странник</span></span><span id="hp-text">100/100</span></div>
@@ -305,7 +224,6 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 </div>
 </div>
 
-<!-- ВЕРХНИЕ КНОПКИ -->
 <button class="top-btn" id="ui-toggle" onclick="toggleUI()">👁️</button>
 <button class="top-btn" id="music-toggle" onclick="toggleMusic()">🎵</button>
 <button class="top-btn" id="pause-btn" onclick="togglePause()">⏸</button>
@@ -313,8 +231,8 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 
 <div id="notifications"></div>
 <div id="save-indicator">💾 Сохранено</div>
+<div id="autosave-indicator">💾 Авто</div>
 
-<!-- МОБИЛЬНОЕ УПРАВЛЕНИЕ -->
 <div id="mobile-controls">
 <div class="joystick-zone" id="joystick"><div class="joystick-knob" id="joystick-knob"></div></div>
 <div class="action-buttons">
@@ -328,7 +246,6 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 </div>
 </div>
 
-<!-- ПАНЕЛЬ КВЕСТОВ -->
 <div id="quest-panel" class="panel">
 <div class="panel-header"><span>📜 Журнал</span><button class="panel-close" onclick="toggleQuestPanel()">✕</button></div>
 <div class="quest-tabs">
@@ -340,7 +257,6 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 <div id="quest-list"></div>
 </div>
 
-<!-- ПАНЕЛЬ ИНВЕНТАРЯ -->
 <div id="inventory-panel" class="panel">
 <div class="inv-header"><span>🎒 Рюкзак (<span id="inv-size-text">10</span>)</span><button class="panel-close" onclick="toggleInventory()">✕</button></div>
 <div class="inv-grid" id="inv-grid"></div>
@@ -351,25 +267,21 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 <button class="upgrade-btn" onclick="openAlchemy()">⚗️ Алхимия</button>
 </div>
 
-<!-- КУЗНИЦА -->
 <div id="craft-panel" class="panel">
 <div class="panel-header"><span>🔨 Кузница</span><button class="panel-close" onclick="closePanel('craft-panel')">✕</button></div>
 <div class="panel-grid" id="craft-grid"></div>
 </div>
 
-<!-- МАГАЗИН -->
 <div id="shop-panel" class="panel">
 <div class="panel-header"><span>🏪 Таверна</span><button class="panel-close" onclick="closePanel('shop-panel')">✕</button></div>
 <div class="panel-grid" id="shop-grid"></div>
 </div>
 
-<!-- СМЕНА РАСЫ -->
 <div id="race-change-panel" class="panel">
 <div class="panel-header"><span>🎭 Перевоплощение</span><button class="panel-close" onclick="closePanel('race-change-panel')">✕</button></div>
 <div class="panel-grid" id="race-change-grid"></div>
 </div>
 
-<!-- МИНИ-ИГРЫ -->
 <div id="minigame-panel" class="panel">
 <div class="minigame-title" id="minigame-title">Мини-игра</div>
 <div class="minigame-area" id="minigame-area"></div>
@@ -377,7 +289,6 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 <button class="minigame-btn" onclick="closeMinigame()">Закрыть</button>
 </div>
 
-<!-- ПРОКАЧКА -->
 <div id="level-up-panel" class="panel">
 <div class="panel-header"><span>✨ Новый уровень!</span><button class="panel-close" onclick="closePanel('level-up-panel')">✕</button></div>
 <p style="text-align:center;color:#c9a876;margin-bottom:12px;font-size:0.9em">Очки навыков: <span id="skill-points" style="color:#ffd700;font-weight:bold;font-size:1.2em">0</span></p>
@@ -387,7 +298,6 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 <div class="stat-row"><span>💪 Выносливость</span><span class="stat-val" id="end-val">5</span><button class="stat-btn" onclick="upgradeStat('end')">+</button></div>
 </div>
 
-<!-- НАСТРОЙКИ -->
 <div id="settings-panel" class="panel">
 <div class="panel-header"><span>⚙ Настройки</span><button class="panel-close" onclick="closePanel('settings-panel')">✕</button></div>
 <div class="settings-row"><label>🎨 Графика</label><select id="graphics-quality"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option><option value="ultra">Ультра</option></select></div>
@@ -397,7 +307,6 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 <button class="upgrade-btn" onclick="applyGraphicsSettings()">✅ Применить</button>
 </div>
 
-<!-- ОБУЧЕНИЕ -->
 <div id="tutorial-panel" class="panel">
 <div class="panel-header"><span>📖 Обучение</span><button class="panel-close" onclick="closePanel('tutorial-panel')">✕</button></div>
 <div class="tutorial-section"><h3>📱 Управление на телефоне</h3>
@@ -426,9 +335,6 @@ h1 { font-size: clamp(1.8em, 6vw, 3.5em); margin-bottom: 15px; text-align: cente
 <script type="module">
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
 
-// ============================================
-// ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ
-// ============================================
 let currentDevice = null;
 const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const isSmallScreen = window.innerWidth < 768;
@@ -553,14 +459,16 @@ const QUESTS = {
 };
 
 // ============================================
-// ЗВУК И МУЗЫКА
+// ЗВУК И МУЗЫКА (ИСПРАВЛЕНИЕ БАГА №2)
 // ============================================
 let audioCtx = null, musicEnabled = true, musicVolume = 0.5, musicInterval = null, currentMusicType = 'menu';
+let lastMusicCheck = 0; // Таймер для проверки смены музыки
 
 function getAudioCtx(){
     if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
     return audioCtx;
 }
+
 function playSound(type){
     const ctx=getAudioCtx(); if(!ctx) return;
     if(ctx.state==='suspended') ctx.resume();
@@ -583,14 +491,18 @@ function playSound(type){
     gain.gain.setValueAtTime(s.v,now); gain.gain.exponentialRampToValueAtTime(0.01,now+s.d);
     osc.start(now); osc.stop(now+s.d);
 }
+
 const MELODIES={
     menu:{notes:[261.63,329.63,392,523.25,392,329.63],type:'sine',tempo:800,volume:0.12},
     exploration:{notes:[329.63,392,440,523.25,440,392,329.63,261.63],type:'triangle',tempo:600,volume:0.1},
     battle:{notes:[196,220,246.94,261.63,246.94,220,196,164.81],type:'sawtooth',tempo:400,volume:0.08},
     shop:{notes:[523.25,493.88,440,392,440,493.88,523.25,587.33],type:'triangle',tempo:500,volume:0.1}
 };
+
 function playMusic(type){
-    if(!musicEnabled) return; stopMusic();
+    if(!musicEnabled) return;
+    if(currentMusicType === type) return; // Не перезапускаем если уже играет нужная
+    stopMusic();
     currentMusicType=type;
     const melody=MELODIES[type]||MELODIES.menu;
     const ctx=getAudioCtx(); if(!ctx) return;
@@ -607,10 +519,11 @@ function playMusic(type){
         ni=(ni+1)%melody.notes.length;
     },melody.tempo);
 }
+
 function stopMusic(){ if(musicInterval){clearInterval(musicInterval);musicInterval=null;} }
 
 // ============================================
-// ВЫБОР УСТРОЙСТВА + БЛОКИРОВКА КООПЕРАТИВА
+// ВЫБОР УСТРОЙСТВА + КОМПАКТНЫЙ HUD
 // ============================================
 window.selectDevice = function(device){
     currentDevice = device;
@@ -656,9 +569,6 @@ window.selectMode = function(mode){
     renderRaceSelection();
 };
 
-// ============================================
-// ОТРИСОВКА КАРТОЧЕК РАС
-// ============================================
 function renderRaceSelection(){
     const g = document.getElementById('race-selection');
     if(!g) return;
@@ -695,9 +605,6 @@ function renderRaceSelection(){
     });
 }
 
-// ============================================
-// СКРЫТИЕ ИНТЕРФЕЙСА
-// ============================================
 window.toggleUI = function(){
     document.body.classList.toggle('ui-hidden');
     const hidden = document.body.classList.contains('ui-hidden');
@@ -743,6 +650,7 @@ window.saveGame = function(){
         notify('💾 Сохранено!');
     }catch(e){ notify('Ошибка!'); }
 };
+
 window.loadGame = function(){
     const save=localStorage.getItem('eldoria_save');
     if(save){
@@ -778,9 +686,10 @@ let scene, camera, renderer;
 let player1 = null;
 let worldObjects=[], enemies=[], particles=[], ambientParticles=[];
 let keys={}, joystickActive=false, joystickVector={x:0,y:0}, joystickMagnitude=0;
-let currentQuestTab='story', lastAttackTime=0;
+let currentQuestTab='story', lastAttackTime=0, isAttacking=false;
 let currentMinigame=null;
 let fishingInterval=null, fishingPosition=0, fishingDirection=1, fishingTargetStart=0, fishingTargetWidth=30;
+const WORLD_SIZE = 240; // Границы мира
 
 function initThreeJS(){
     scene=new THREE.Scene();
@@ -807,6 +716,12 @@ function initThreeJS(){
     createWorld();
     setupInputHandlers();
     animate();
+    // Автосохранение каждые 30 секунд
+    setInterval(()=>{
+        if(player1 && !state.isPaused){
+            try{ localStorage.setItem('eldoria_save',JSON.stringify(state)); }catch(e){}
+        }
+    }, 30000);
 }
 
 function createWorld(){
@@ -1138,6 +1053,21 @@ function spawnEnemy(type,x,z){
     enemy.userData.maxChaseTime=15;
     enemy.userData.isEnemy=true;
     enemy.userData.collisionRadius=0.8;
+    // HP-бар над врагом
+    const hpBarBg = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.5, 0.2),
+        new THREE.MeshBasicMaterial({color: 0x333333, side: THREE.DoubleSide})
+    );
+    hpBarBg.position.y = 3.5;
+    enemy.add(hpBarBg);
+    const hpBarFill = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.45, 0.15),
+        new THREE.MeshBasicMaterial({color: 0xff0000, side: THREE.DoubleSide})
+    );
+    hpBarFill.position.y = 3.5;
+    hpBarFill.position.z = 0.01;
+    enemy.add(hpBarFill);
+    enemy.userData.hpBarFill = hpBarFill;
     scene.add(enemy); enemies.push(enemy);
 }
 
@@ -1150,9 +1080,6 @@ function checkCollisionWithWorld(newPos,radius){
     return false;
 }
 
-// ============================================
-// ВВОД
-// ============================================
 function setupInputHandlers(){
     window.addEventListener('keydown',e=>{
         keys[e.code]=true;
@@ -1201,13 +1128,14 @@ function updateJoystick(touch){
 
 window.performAttackMobile=function(){ if(player1) performAttack(player1,state.p1); };
 
-// ============================================
-// ИНВЕНТАРЬ
-// ============================================
 function addToInventory(item){
     const pData=state.p1;
     if(item.effect==='none'){ notify('💨 Пусто...','common'); return false; }
-    if(pData.inventory.length>=pData.inventorySize){ notify('🎒 Рюкзак полон!','rare'); return false; }
+    if(pData.inventory.length>=pData.inventorySize){ 
+        notify('🎒 Рюкзак полон!','rare'); 
+        playSound('error');
+        return false; 
+    }
     pData.inventory.push({...item,count:1});
     notify(`🎒 ${item.icon} ${item.name}`,item.rarity);
     if(item.rarity==='rare'||item.rarity==='epic') playSound('rare');
@@ -1282,9 +1210,6 @@ window.toggleInventory=function(){
     if(p.style.display==='block') renderInventory();
 };
 
-// ============================================
-// КРАФТ / МАГАЗИН / РАСА
-// ============================================
 window.openCraft=function(){
     const pData=state.p1;
     const grid=document.getElementById('craft-grid');
@@ -1339,6 +1264,7 @@ window.openShop=function(){
     });
     grid.innerHTML=h;
     document.getElementById('shop-panel').style.display='block';
+    playMusic('shop');
 };
 
 window.buyItem=function(id){
@@ -1370,9 +1296,6 @@ window.openRaceChange=function(){
     document.getElementById('race-change-panel').style.display='block';
 };
 
-// ============================================
-// МИНИ-ИГРЫ
-// ============================================
 window.openFishing=function(){
     currentMinigame='fishing';
     document.getElementById('minigame-title').textContent='🎣 Рыбалка';
@@ -1452,9 +1375,6 @@ window.closeMinigame=function(){
     currentMinigame=null;
 };
 
-// ============================================
-// КВЕСТЫ
-// ============================================
 window.switchQuestTab=function(tab,el){
     currentQuestTab=tab;
     document.querySelectorAll('.quest-tab').forEach(t=>t.classList.remove('active'));
@@ -1557,15 +1477,14 @@ window.toggleQuestPanel=function(){
     renderQuests();
 };
 
-// ============================================
-// БОЙ
-// ============================================
 function performAttack(player,pData){
     const now=Date.now();
     if(now-lastAttackTime<500) return;
+    if(isAttacking) return; // Блокировка повторной анимации
     lastAttackTime=now;
     if(state.isPaused) return;
     playSound('swing');
+    isAttacking = true;
     const weapon=player.userData.weapon;
     if(weapon){
         weapon.userData.attacking=true;
@@ -1581,6 +1500,12 @@ function performAttack(player,pData){
             e.userData.hp-=dmg;
             playSound('hit');
             createParticle(e.position,0xff3333,10);
+            // Обновляем HP-бар
+            if(e.userData.hpBarFill){
+                const pct=Math.max(0,e.userData.hp/e.userData.maxHp);
+                e.userData.hpBarFill.scale.x=pct;
+                e.userData.hpBarFill.position.x=-(1-pct)*0.725;
+            }
             if(isCrit) notify(`💥 КРИТ! ${Math.floor(dmg)}`);
             if(e.userData.hp<=0){
                 scene.remove(e);
@@ -1630,7 +1555,10 @@ function performAttack(player,pData){
             openRaceChange();
         }
     });
+    setTimeout(()=>{ isAttacking = false; }, 500);
 }
+
+let isAttacking = false;
 
 function checkLevelUp(){
     const pData=state.p1;
@@ -1658,7 +1586,7 @@ function createParticle(pos,color,count){
     for(let i=0;i<count;i++){
         const m=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.25,0.25),new THREE.MeshBasicMaterial({color}));
         m.position.copy(pos); m.position.y+=1;
-        m.userData={vel:new THREE.Vector3((Math.random()-0.5)*0.5,Math.random()*0.6,(Math.random()-0.5)*0.5),life:50};
+        m.userData={vel:new THREE.Vector3((Math.random()-0.5)*0.6,Math.random()*0.5,(Math.random()-0.5)*0.6),life:40};
         scene.add(m); particles.push(m);
     }
 }
@@ -1716,9 +1644,6 @@ function updateHUD(){
     document.getElementById('lives-text').textContent=pData.lives;
 }
 
-// ============================================
-// ГЛАВНЫЙ ЦИКЛ
-// ============================================
 let lastTime=Date.now();
 function animate(){
     requestAnimationFrame(animate);
@@ -1739,9 +1664,12 @@ function animate(){
         const l=Math.sqrt(p1X*p1X+p1Z*p1Z);
         const newX=player1.position.x+(p1X/l)*state.p1.speed;
         const newZ=player1.position.z+(p1Z/l)*state.p1.speed;
-        if(!checkCollisionWithWorld(new THREE.Vector3(newX,0,newZ),0.5)){
-            player1.position.x=newX;
-            player1.position.z=newZ;
+        // ГРАНИЦЫ МИРА (баг №1)
+        const clampedX = Math.max(-WORLD_SIZE, Math.min(WORLD_SIZE, newX));
+        const clampedZ = Math.max(-WORLD_SIZE, Math.min(WORLD_SIZE, newZ));
+        if(!checkCollisionWithWorld(new THREE.Vector3(clampedX,0,clampedZ),0.5)){
+            player1.position.x=clampedX;
+            player1.position.z=clampedZ;
         }
         player1.rotation.y=Math.atan2(p1X,p1Z);
         if(player1.userData.legL){player1.userData.legL.rotation.x=Math.sin(time*9)*0.6;player1.userData.legR.rotation.x=-Math.sin(time*9)*0.6;}
@@ -1781,6 +1709,10 @@ function animate(){
         if(!player1) return;
         const d=e.position.distanceTo(player1.position);
         const hd=Math.sqrt(Math.pow(e.position.x-e.userData.homeX,2)+Math.pow(e.position.z-e.userData.homeZ,2));
+        // HP-бар всегда смотрит на камеру
+        if(e.userData.hpBarFill){
+            e.userData.hpBarFill.lookAt(camera.position);
+        }
         if(d<e.userData.aggroRange&&hd<50){
             const dir=new THREE.Vector3().subVectors(player1.position,e.position).normalize();
             e.position.x+=dir.x*e.userData.speed;
@@ -1792,6 +1724,10 @@ function animate(){
                 const ad=Math.max(1,e.userData.damage-state.p1.armor);
                 state.p1.hp-=ad;
                 playSound('hit');
+                // Эффект получения урона
+                const flash=document.getElementById('damage-flash');
+                flash.classList.add('active');
+                setTimeout(()=>flash.classList.remove('active'),300);
                 updateHUD();
                 if(state.p1.hp<=0){
                     state.p1.lives--;
@@ -1813,9 +1749,13 @@ function animate(){
         if(e.userData.ring)e.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
     });
 
-    const nearEnemy=enemies.some(e=>e.position.distanceTo(player1?player1.position:new THREE.Vector3())<15);
-    if(nearEnemy&&currentMusicType!=='battle') playMusic('battle');
-    else if(!nearEnemy&&currentMusicType==='battle') playMusic('exploration');
+    // ИСПРАВЛЕНИЕ БАГА №2: проверяем смену музыки раз в 2 секунды
+    if(now - lastMusicCheck > 2000){
+        lastMusicCheck = now;
+        const nearEnemy=enemies.some(e=>e.position.distanceTo(player1?player1.position:new THREE.Vector3())<15);
+        if(nearEnemy&&currentMusicType!=='battle') playMusic('battle');
+        else if(!nearEnemy&&currentMusicType==='battle') playMusic('exploration');
+    }
 
     for(let i=ambientParticles.length-1;i>=0;i--){
         const p=ambientParticles[i];
@@ -1844,4 +1784,3 @@ initThreeJS();
 </script>
 </body>
 </html>
-</file_write>
