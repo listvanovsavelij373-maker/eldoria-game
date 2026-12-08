@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Хроники Осколка: ИСПРАВЛЕННАЯ + ПРЕЗЕНТАЦИЯ</title>
+<title>Хроники Осколка: ИСПРАВЛЕННАЯ ВЕРСИЯ</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
 body{overflow:hidden;background:#000;font-family:Georgia,serif;color:#f5e6c8}
@@ -187,12 +187,15 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 #boss-hp-bar .boss-name{color:#ff4444;font-weight:bold;text-align:center;margin-bottom:4px;font-size:clamp(0.8em,3vw,1em)}
 #boss-hp-bar .boss-bar-container{width:100%;height:10px;background:rgba(0,0,0,0.7);border-radius:5px;overflow:hidden}
 #boss-hp-bar .boss-bar-fill{height:100%;background:linear-gradient(90deg,#8b0000,#ff0000,#ff4444);transition:width 0.3s}
+
+/* ДИАЛОГИ - ДОБАВЛЕНО */
 #dialogue-box{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);width:min(90vw,600px);background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));border:3px solid #ffd700;border-radius:15px;padding:20px;display:none;z-index:80;box-shadow:0 10px 40px rgba(0,0,0,0.9)}
 #dialogue-box .speaker{color:#ffd700;font-weight:bold;font-size:1.1em;margin-bottom:10px}
 #dialogue-box .text{color:#f5e6c8;font-size:1em;line-height:1.6;margin-bottom:15px}
 #dialogue-box .choices{display:flex;gap:10px;flex-wrap:wrap}
 #dialogue-box .choice-btn{background:rgba(139,69,19,0.6);border:1px solid #ffd700;color:#ffd700;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.9em;transition:all 0.2s}
 #dialogue-box .choice-btn:hover{background:rgba(255,215,0,0.2);transform:scale(1.05)}
+
 #endgame-screen{position:absolute;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#1a0f08 0%,#000 100%);overflow-y:auto;padding:20px}
 #endgame-screen.active{display:flex}
 .endgame-title{font-size:clamp(2em,8vw,4em);color:#ffd700;text-align:center;margin-bottom:20px;text-shadow:0 0 30px rgba(255,215,0,0.8);animation:endgameGlow 2s ease-in-out infinite}
@@ -249,7 +252,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 </div>
 </div>
 
-<!-- ЭКРАНЫ МЕНЮ -->
+<!-- МЕНЮ -->
 <div id="main-menu" class="screen">
 <h1>Хроники Осколка</h1>
 <p class="subtitle">Властелин Эльдории — ИСПРАВЛЕННАЯ ВЕРСИЯ</p>
@@ -404,12 +407,12 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <p><span class="tutorial-key">Q</span> миссии • <span class="tutorial-key">I</span> рюкзак • <span class="tutorial-key">C</span> крафт</p>
 <p><span class="tutorial-key">R</span> раса • <span class="tutorial-key">M</span> магазин • <span class="tutorial-key">L</span> навыки</p>
 <p><span class="tutorial-key">H</span> скрыть UI • <span class="tutorial-key">Esc</span> пауза</p></div>
-<div class="tutorial-section"><h3>🖥️ ПК — Игрок 2 (кооператив)</h3>
+<div class="tutorial-section"><h3>🖥️ ПК — Игрок 2</h3>
 <p><span class="tutorial-key">↑↓←→</span> движение</p>
 <p><span class="tutorial-key">Enter</span> удар/сбор</p></div>
 <div class="tutorial-section"><h3>📖 Сюжет</h3>
-<p>Собери 7 частей Осколка Эльдории, победи Моргота и выбери судьбу мира!</p>
-<p>Найди <b style="color:#4488ff">синий кристалл</b> в центре карты — это Старейшина.</p></div>
+<p>Собери 7 частей Осколка, победи Моргота и выбери судьбу мира!</p>
+<p>Найди <b style="color:#4488ff">синий кристалл</b> в центре карты — Старейшина.</p></div>
 <div class="tutorial-section"><h3>🎭 Расы</h3>
 <p><b style="color:#88cc44">🍀 Хоббит</b> (ур.5) — +30% дроп, 🪓+⛏️</p>
 <p><b style="color:#4488ff">🛡️ Нуменорец</b> — +25% ко всему, 🪓+⛏️</p>
@@ -622,7 +625,6 @@ const DIALOGUES = {
     }
 };
 
-// ===== ПРЕЗЕНТАЦИЯ =====
 const PRESENTATION_SLIDES = [
     {
         title: '⚔ ХРОНИКИ ОСКОЛКА ⚔',
@@ -634,7 +636,7 @@ const PRESENTATION_SLIDES = [
                     Сейчас я расскажу тебе ВСЁ об этой игре: от сюжета до кода. 
                     Ты узнаешь как она работает, что можно делать, и как создать свою собственную RPG!
                     <br><br>
-                    <span class="highlight">Готов начать путешествие?</span>
+                    <strong>Готов начать путешествие?</strong>
                 </div>
             </div>
             <p style="margin-top:20px;color:#ffd700;font-size:1.1em">
@@ -875,7 +877,7 @@ const PRESENTATION_SLIDES = [
         title: '🧍 СОЗДАНИЕ ПЕРСОНАЖА',
         subtitle: 'Как строится 3D модель',
         content: `
-            <p style="margin-bottom:20px">Каждый персонаж собирается из <span class="highlight">геометрических фигур</span>:</p>
+            <p style="margin-bottom:20px">Каждый персонаж собирается из <strong>геометрических фигур</strong>:</p>
             <div class="code-box"><span class="code-comment">// Создаём персонажа из частей</span>
 <span class="code-keyword">function</span> createCharacter(raceData) {
   <span class="code-keyword">const</span> group = <span class="code-keyword">new</span> THREE.Group(); <span class="code-comment">// контейнер</span>
@@ -963,7 +965,7 @@ const PRESENTATION_SLIDES = [
   
   <span class="code-comment">// Рельеф — синусоидальные холмы</span>
   positions.setZ(i, 
-    Math.sin(x * 0.05) * Math.cos(y * 0.05) * 0.6
+    Math.sin(x * 0.05) * Math.cos(y * 0.05) * 0.3
   );
 }
 
@@ -1282,7 +1284,6 @@ window.prevSlide = function() {
     }
 };
 
-// Клавиши для презентации
 document.addEventListener('keydown', e => {
     if(document.getElementById('presentation-overlay').classList.contains('active')) {
         if(e.code === 'ArrowRight' || e.code === 'Space') nextSlide();
@@ -1300,6 +1301,11 @@ window.showScreen = function(id){
 window.closePanel = function(id){ document.getElementById(id).style.display='none'; };
 
 window.selectMode = function(mode){
+    // ИСПРАВЛЕНИЕ БАГА #6: Блокировка кооператива на мобильном
+    if(mode === 2 && (currentDevice === 'mobile' || isMobile)){
+        notify('⚔ Кооператив доступен только на компьютере!', 'epic');
+        return;
+    }
     state.mode = mode;
     state.waitingForP2 = false;
     showScreen('race-screen');
@@ -1308,6 +1314,7 @@ window.selectMode = function(mode){
     renderRaceSelection();
 };
 
+// ИСПРАВЛЕНИЕ БАГА #1: Кооператив - правильный выбор игрока
 function renderRaceSelection(){
     const g = document.getElementById('race-selection');
     if(!g) return;
@@ -1331,13 +1338,21 @@ function renderRaceSelection(){
                 if(can){
                     state.unlockedRaces.push(r.id);
                     notify(`🔓 Открыта раса: ${r.name}!`, 'legendary');
-                    if(window.initPlayer) window.initPlayer(1, r.id);
+                    if(window.initPlayer) {
+                        // ИСПРАВЛЕНИЕ: выбираем правильного игрока
+                        if(state.waitingForP2) window.initPlayer(2, r.id);
+                        else window.initPlayer(1, r.id);
+                    }
                 } else {
                     notify(`🔒 ${r.name}: нужен уровень ${r.unlockLevel}!`, 'rare');
                 }
                 return;
             }
-            if(window.initPlayer) window.initPlayer(1, r.id);
+            if(window.initPlayer) {
+                // ИСПРАВЛЕНИЕ: выбираем правильного игрока
+                if(state.waitingForP2) window.initPlayer(2, r.id);
+                else window.initPlayer(1, r.id);
+            }
         };
         g.appendChild(card);
     });
@@ -1382,6 +1397,7 @@ window.applyGraphicsSettings = function(){
 
 window.openTutorial = function(){ document.getElementById('tutorial-panel').style.display='block'; };
 
+// ИСПРАВЛЕНИЕ БАГА #2: Загрузка игры с кооперативом
 window.saveGame = function(){
     try{
         localStorage.setItem('eldoria_save',JSON.stringify(state));
@@ -1393,10 +1409,19 @@ window.loadGame = function(){
     const save=localStorage.getItem('eldoria_save');
     if(save){
         try{
-            const d=JSON.parse(save); Object.assign(state,d);
+            const d=JSON.parse(save); 
+            Object.assign(state,d);
             notify('💾 Загружено!');
             showScreen('race-screen');
-            if(state.p1.race && window.initPlayer) window.initPlayer(1,state.p1.race.id);
+            if(state.p1.race && window.initPlayer){
+                window.initPlayer(1, state.p1.race.id);
+                // ИСПРАВЛЕНИЕ: если mode===2 и p2 выбрал расу, создаём player2
+                if(state.mode === 2 && state.p2.race){
+                    setTimeout(() => {
+                        if(window.initPlayer) window.initPlayer(2, state.p2.race.id);
+                    }, 500);
+                }
+            }
         }catch(e){ notify('Ошибка загрузки!'); }
     } else notify('Нет сохранения!');
 };
@@ -1512,6 +1537,7 @@ let lastMusicCheck = 0;
 const WORLD_SIZE = 240;
 let bossMorgoth = null;
 
+// ИСПРАВЛЕНИЕ БАГА #1: Правильная инициализация игроков
 window.initPlayer = function(num,raceId){
     const race=RACES.find(r=>r.id===raceId);
     if(!race) return;
@@ -1528,19 +1554,24 @@ window.initPlayer = function(num,raceId){
     
     if(scene){
         const model=createDetailedCharacter(race,num===1);
-        model.position.set(num===1?-3:3, 0.5, 0); // Подняли на 0.5 чтобы не проваливался
+        model.position.set(num===1?-3:3, 0.5, 0);
         scene.add(model);
         if(num===1) player1=model;
         else player2=model;
     }
     
-    // КОМПЕРАТИВ: после выбора P1, показываем выбор P2
+    // ИСПРАВЛЕНИЕ: при mode===2 и num===1, ждём выбора P2
     if(num===1 && state.mode===2){
         state.waitingForP2 = true;
         document.getElementById('race-title').textContent = 'Игрок 2: Выбери расу';
         document.getElementById('race-subtitle').textContent = 'Второй игрок выбирает своего героя!';
         renderRaceSelection();
         return; // Не начинаем игру пока P2 не выберет
+    }
+    
+    // ИСПРАВЛЕНИЕ: сбрасываем флаг после выбора P2
+    if(num===2){
+        state.waitingForP2 = false;
     }
     
     // Начинаем игру только после выбора обоих игроков (или в одиночном режиме)
@@ -1707,7 +1738,7 @@ function createWorld(){
         if(y>100)c=new THREE.Color(0x1a1a1a);
         c.offsetHSL(0,0,(Math.random()-0.5)*0.12);
         gc.push(c.r,c.g,c.b);
-        gp.setZ(i,Math.sin(x*0.05)*Math.cos(y*0.05)*0.3); // Уменьшили рельеф чтобы не проваливаться
+        gp.setZ(i,Math.sin(x*0.05)*Math.cos(y*0.05)*0.3);
     }
     groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));
     groundGeo.computeVertexNormals();
@@ -1752,11 +1783,12 @@ function createProp(type,x,z){
         g.add(c,l);
         g.userData={type:'race_master',collisionRadius:2};
     } else if(type==='elder_npc'){
-        const c=new THREE.Mesh(new THREE.OctahedronGeometry(2,1),new THREE.MeshStandardMaterial({color:0x4488ff,emissive:0x4488ff,emissiveIntensity:2.0,transparent:true,opacity:0.9}));
-        c.position.y=2.5; c.castShadow=true;
-        const l=new THREE.PointLight(0x4488ff,4,12); l.position.y=2.5;
+        // ИСПРАВЛЕНИЕ БАГА #4: Уменьшен collisionRadius
+        const c=new THREE.Mesh(new THREE.OctahedronGeometry(1.5,1),new THREE.MeshStandardMaterial({color:0x4488ff,emissive:0x4488ff,emissiveIntensity:2.0,transparent:true,opacity:0.9}));
+        c.position.y=2; c.castShadow=true;
+        const l=new THREE.PointLight(0x4488ff,3,10); l.position.y=2;
         g.add(c,l);
-        g.userData={type:'elder_npc',collisionRadius:2.5};
+        g.userData={type:'elder_npc',collisionRadius:1.5};
     } else if(type==='flower'){
         const s=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.4,6),new THREE.MeshStandardMaterial({color:0x228822}));
         s.position.y=0.2;
@@ -1800,7 +1832,7 @@ function spawnEnemy(type,x,z){
     const isElite=type==='elite';
     const race={id:'orc',color:isElite?0x8b0000:0x448844,dmg:isElite?25:12};
     const enemy=createDetailedCharacter(race,false);
-    enemy.position.set(x,0.5,z); // Подняли на 0.5
+    enemy.position.set(x,0.5,z);
     const hp=isElite?200:80;
     enemy.userData.enemyType=type;
     enemy.userData.hp=hp; enemy.userData.maxHp=hp;
@@ -1851,8 +1883,13 @@ function checkCollisionWithWorld(newPos,radius){
     return false;
 }
 
+// ИСПРАВЛЕНИЕ БАГА #3: PreventDefault для стрелок
 function setupInputHandlers(){
     window.addEventListener('keydown',e=>{
+        // ИСПРАВЛЕНИЕ: предотвращаем скролл страницы стрелками
+        if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)){
+            e.preventDefault();
+        }
         keys[e.code]=true;
         if(e.code==='Escape') togglePause();
         if(e.code==='KeyH'&&!state.isPaused) toggleUI();
@@ -1862,8 +1899,8 @@ function setupInputHandlers(){
         if(e.code==='KeyC'&&player1) openCraft();
         if(e.code==='KeyR'&&player1) openRaceChange();
         if(e.code==='KeyM'&&player1) openShop();
-        if(e.code==='Space'&&player1){ e.preventDefault(); performAttack(player1,state.p1); }
-        if(e.code==='Enter'&&player2){ e.preventDefault(); performAttack(player2,state.p2); }
+        if(e.code==='Space'&&player1){ performAttack(player1,state.p1); }
+        if(e.code==='Enter'&&player2){ performAttack(player2,state.p2); }
     });
     window.addEventListener('keyup',e=>{ keys[e.code]=false; });
 
@@ -2555,7 +2592,6 @@ function animate(){
     lastTime=now;
     if(state.isPaused||!scene) return;
 
-    // Игрок 1
     let p1X=0,p1Z=0,p1M=false;
     if(keys[state.controls.p1.up]){p1Z-=1;p1M=true;}
     if(keys[state.controls.p1.down]){p1Z+=1;p1M=true;}
@@ -2573,7 +2609,6 @@ function animate(){
             player1.position.x=clampedX;
             player1.position.z=clampedZ;
         }
-        // НЕ ДАЁМ ПРОВАЛИТЬСЯ ПОД ЗЕМЛЮ
         if(player1.position.y < 0.5) player1.position.y = 0.5;
         player1.rotation.y=Math.atan2(p1X,p1Z);
         if(player1.userData.legL){player1.userData.legL.rotation.x=Math.sin(time*9)*0.6;player1.userData.legR.rotation.x=-Math.sin(time*9)*0.6;}
@@ -2585,7 +2620,6 @@ function animate(){
         if(player1.userData.body)player1.userData.body.position.y=1.6+Math.sin(time*2)*0.03;
     }
 
-    // Игрок 2 (кооператив)
     if(state.mode===2 && player2){
         let p2X=0,p2Z=0,p2M=false;
         if(keys[state.controls.p2.up]){p2Z-=1;p2M=true;}
@@ -2622,7 +2656,6 @@ function animate(){
     if(player1&&player1.userData.ring)player1.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
     if(player2&&player2.userData.ring)player2.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
 
-    // Камеры
     if(player1){
         const off=new THREE.Vector3(state.cameraDist,state.cameraDist,state.cameraDist);
         camera.position.lerp(player1.position.clone().add(off),0.1);
@@ -2634,7 +2667,6 @@ function animate(){
         camera2.lookAt(player2.position);
     }
 
-    // Рендеринг
     if(state.mode===2 && player1 && player2){
         const w=window.innerWidth,h=window.innerHeight,half=Math.floor(w/2);
         camera.aspect=half/h;
@@ -2655,7 +2687,6 @@ function animate(){
         renderer.render(scene,camera);
     }
 
-    // Враги
     enemies.forEach(e=>{
         if(!player1) return;
         const d=e.position.distanceTo(player1.position);
