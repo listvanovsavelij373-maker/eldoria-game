@@ -2464,4 +2464,447 @@ function performAttack(player,pData){
             createParticle(e.position,0xff3333,10);
             if(e.userData.isBoss){
                 const pct=Math.max(0,e.userData.hp/e.userData.maxHp*100);
-                document.getElementById('boss-hp-fill').
+                document.getElementById('boss-hp-fill').style.width=pct+'%';
+            }
+            if(isCrit) notify(`💥 КРИТ! ${Math.floor(dmg)}`);
+            if(e.userData.hp<=0){
+                if(e.userData.isBoss){
+                    document.getElementById('boss-hp-bar').style.display='none';
+                    pData.bossesKilled++;
+                    notify('🐉 МОРГОТ ПОБЕЖДЁН!', 'legendary');
+                    playSound('legendary');
+                    showCutscene('victory');
+                    setTimeout(()=>showDialogue('final_choice'), 3000);
+                }
+                scene.remove(e);
+                enemies.splice(enemies.indexOf(e),1);
+                pData.gold+=e.userData.goldReward;
+                pData.xp+=e.userData.xpReward;
+                pData.enemiesKilled++;
+                const drop=rollDrop(DROP_TABLE.enemy);
+                if(drop) addToInventory(drop);
+                updateQuestProgress('kill',e.userData.enemyType,1);
+                updateQuestProgress('kill','any',1);
+                checkLevelUp();
+                playSound('coin');
+                updateHUD();
+                if(enemies.length<30 && !e.userData.isBoss){
+                    const d=Math.random()*100+20,a=Math.random()*Math.PI*2;
+                    spawnEnemy('normal',Math.cos(a)*d,Math.sin(a)*d);
+                }
+            }
+        }
+    });
+    worldObjects.forEach(obj=>{
+        if(obj.position.distanceTo(player.position)<range&&obj.userData.resource){
+            const needsTool = obj.userData.needsTool;
+            const hasTool = needsTool==='axe'?pData.hasAxe:(needsTool==='pickaxe'?pData.hasPickaxe:true);
+            const toolMultiplier = hasTool ? 1 : 0.5;
+            obj.userData.hp -= toolMultiplier;
+            playSound('hit');
+            createParticle(obj.position,0xffff00,4);
+            if(!hasTool){
+                notify(`⚠️ Нужен ${needsTool==='axe'?'топор 🪓':'кирка ⛏️'}!`,'epic');
+            }
+            if(obj.userData.hp<=0){
+                const rb=pData.race?getRaceBonus(pData.race.id,obj.userData.resource==='wood'?'wood':'stone'):1;
+                const am=Math.ceil(obj.userData.amount*rb);
+                if(obj.userData.resource==='wood'){
+                    pData.wood+=am;
+                    updateQuestProgress('collect','wood',am);
+                    updateQuestProgress('collect','any',am);
+                    const drop=rollDrop(DROP_TABLE.tree);
+                    if(drop) addToInventory(drop);
+                } else if(obj.userData.resource==='iron'){pData.iron+=am;const drop=rollDrop(DROP_TABLE.rock);if(drop)addToInventory(drop);}
+                else if(obj.userData.resource==='goldOre'){pData.goldOre+=am;const drop=rollDrop(DROP_TABLE.rock);if(drop)addToInventory(drop);}
+                else if(obj.userData.resource==='diamond'){pData.diamond+=am;updateQuestProgress('collect_item','diamond',1);const drop=rollDrop(DROP_TABLE.rock);if(drop)addToInventory(drop);}
+                scene.remove(obj);
+                worldObjects.splice(worldObjects.indexOf(obj),1);
+                playSound('coin');
+                updateHUD();
+                checkAchievements();
+            }
+        } else if(obj.userData.type==='race_master'&&obj.position.distanceTo(player.position)<range){
+            openRaceChange();
+        } else if(obj.userData.type==='elder_npc'&&obj.position.distanceTo(player.position)<range){
+            if(state.p1.storyProgress===0){
+                showDialogue('elder_intro');
+            } else {
+                notify('🧙 Старейшина: "Ты уже знаешь, что делать, герой!"', 'rare');
+            }
+        }
+    });
+    setTimeout(()=>{ isAttacking = false; }, 500);
+}
+
+function checkLevelUp(){
+    const pData=state.p1;
+    while(pData.xp>=pData.xpNext){
+        pData.xp-=pData.xpNext;
+        pData.level++;
+        pData.xpNext=Math.floor(pData.xpNext*1.5);
+        pData.skillPoints+=3;
+        playSound('levelup');
+        notify(`✨ Уровень ${pData.level}! +3 очка`);
+        RACES.forEach(r=>{
+            if(!state.unlockedRaces.includes(r.id)&&pData.level>=r.unlockLevel){
+                state.unlockedRaces.push(r.id);
+                notify(`🔓 Открыта раса: ${r.name}!`,'legendary');
+                playSound('unlock');
+            }
+        });
+        openLevelUp();
+        checkAchievements();
+        checkEndgame();
+    }
+}
+
+function createParticle(pos,color,count){
+    if(!scene) return;
+    for(let i=0;i<count;i++){
+        const m=new THREE.Mesh(new THREE.BoxGeometry(0.25,0.25,0.25),new THREE.MeshBasicMaterial({color}));
+        m.position.copy(pos); m.position.y+=1;
+        m.userData={vel:new THREE.Vector3((Math.random()-0.5)*0.6,Math.random()*0.5,(Math.random()-0.5)*0.6),life:40};
+        scene.add(m); particles.push(m);
+    }
+}
+
+window.openLevelUp=function(){
+    if(state.p1.skillPoints<=0){notify('Нет очков!');return;}
+    document.getElementById('skill-points').textContent=state.p1.skillPoints;
+    document.getElementById('str-val').textContent=state.p1.str;
+    document.getElementById('agi-val').textContent=state.p1.agi;
+    document.getElementById('int-val').textContent=state.p1.int;
+    document.getElementById('end-val').textContent=state.p1.end;
+    document.getElementById('level-up-panel').style.display='block';
+};
+
+window.upgradeStat=function(stat){
+    if(state.p1.skillPoints<=0) return;
+    state.p1.skillPoints--;
+    state.p1[stat]++;
+    if(stat==='str')state.p1.damage+=2;
+    else if(stat==='agi')state.p1.speed+=0.01;
+    else if(stat==='int'){state.p1.maxMp+=10;state.p1.mp=state.p1.maxMp;}
+    else if(stat==='end'){state.p1.maxHp+=15;state.p1.hp=state.p1.maxHp;}
+    document.getElementById('skill-points').textContent=state.p1.skillPoints;
+    document.getElementById('str-val').textContent=state.p1.str;
+    document.getElementById('agi-val').textContent=state.p1.agi;
+    document.getElementById('int-val').textContent=state.p1.int;
+    document.getElementById('end-val').textContent=state.p1.end;
+    updateHUD();
+    playSound('levelup');
+    if(state.p1.skillPoints<=0) closePanel('level-up-panel');
+    checkEndgame();
+};
+
+function updateHUD(){
+    const pData=state.p1;
+    if(!pData.race) return;
+    document.getElementById('race-name').textContent=pData.race.name;
+    document.getElementById('hp-text').textContent=`${Math.floor(pData.hp)}/${pData.maxHp}`;
+    document.getElementById('hp-bar').style.width=`${pData.hp/pData.maxHp*100}%`;
+    document.getElementById('mp-text').textContent=`${Math.floor(pData.mp)}/${pData.maxMp}`;
+    document.getElementById('mp-bar').style.width=`${pData.mp/pData.maxMp*100}%`;
+    document.getElementById('level-text').textContent=pData.level;
+    document.getElementById('xp-text').textContent=`${pData.xp}/${pData.xpNext}`;
+    document.getElementById('xp-bar').style.width=`${pData.xp/pData.xpNext*100}%`;
+    document.getElementById('gold-text').textContent=pData.gold;
+    document.getElementById('wood-text').textContent=pData.wood;
+    document.getElementById('iron-text').textContent=pData.iron;
+    document.getElementById('gold-ore-text').textContent=pData.goldOre;
+    document.getElementById('diamond-text').textContent=pData.diamond;
+    document.getElementById('lives-text').textContent=pData.lives;
+    if(player2 && state.p2.race){
+        document.getElementById('p2-hud').style.display='block';
+        document.getElementById('p2-hp-text').textContent=`${Math.floor(state.p2.hp)}/${state.p2.maxHp}`;
+        document.getElementById('p2-hp-bar').style.width=`${state.p2.hp/state.p2.maxHp*100}%`;
+        document.getElementById('p2-level-text').textContent=state.p2.level;
+        document.getElementById('p2-xp-text').textContent=`${state.p2.xp}/${state.p2.xpNext}`;
+        document.getElementById('p2-xp-bar').style.width=`${state.p2.xp/state.p2.xpNext*100}%`;
+    }
+}
+
+// МРАЧНАЯ ИНИЦИАЛИЗАЦИЯ THREE.JS
+function initThreeJS(){
+    scene=new THREE.Scene();
+    // МРАЧНЫЙ ФОН
+    scene.background=new THREE.Color(0x1a0a2e);
+    scene.fog=new THREE.FogExp2(0x0a0520,0.012);
+    camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,500);
+    camera.position.set(18,18,18);
+    camera2=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,500);
+    camera2.position.set(18,18,18);
+    renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio*state.graphics.renderScale,2));
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=0.8; // МРАЧНЕЕ
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0x4444aa,0x220022,0.6));
+    const dirLight=new THREE.DirectionalLight(0xff4400,1.2); // КРАСНОЕ ОСВЕЩЕНИЕ
+    dirLight.position.set(100,150,100);
+    dirLight.castShadow=true;
+    dirLight.shadow.mapSize.set(2048,2048);
+    dirLight.shadow.camera.left=-150; dirLight.shadow.camera.right=150;
+    dirLight.shadow.camera.top=150; dirLight.shadow.camera.bottom=-150;
+    scene.add(dirLight);
+    // Дополнительное красное освещение
+    const redLight=new THREE.DirectionalLight(0xff0000,0.3);
+    redLight.position.set(-50,50,-50);
+    scene.add(redLight);
+    createWorld();
+    setupInputHandlers();
+    animate();
+    setInterval(()=>{
+        if(player1 && !state.isPaused){
+            try{ localStorage.setItem('eldoria_save',JSON.stringify(state)); }catch(e){}
+        }
+    }, 30000);
+}
+
+let lastTime=Date.now();
+function animate(){
+    requestAnimationFrame(animate);
+    const now=Date.now();
+    const delta=Math.min((now-lastTime)/1000,0.1);
+    const time=now/1000;
+    lastTime=now;
+    if(state.isPaused||!scene) return;
+
+    let p1X=0,p1Z=0,p1M=false;
+    if(keys[state.controls.p1.up]){p1Z-=1;p1M=true;}
+    if(keys[state.controls.p1.down]){p1Z+=1;p1M=true;}
+    if(keys[state.controls.p1.left]){p1X-=1;p1M=true;}
+    if(keys[state.controls.p1.right]){p1X+=1;p1M=true;}
+    if(joystickActive&&joystickMagnitude>0.2){p1X=joystickVector.x;p1Z=joystickVector.y;p1M=true;}
+
+    if(p1M&&player1){
+        const l=Math.sqrt(p1X*p1X+p1Z*p1Z);
+        const newX=player1.position.x+(p1X/l)*state.p1.speed;
+        const newZ=player1.position.z+(p1Z/l)*state.p1.speed;
+        const clampedX = Math.max(-WORLD_SIZE, Math.min(WORLD_SIZE, newX));
+        const clampedZ = Math.max(-WORLD_SIZE, Math.min(WORLD_SIZE, newZ));
+        if(!checkCollisionWithWorld(new THREE.Vector3(clampedX,0,clampedZ),0.5)){
+            player1.position.x=clampedX;
+            player1.position.z=clampedZ;
+        }
+        if(player1.position.y < 0.5) player1.position.y = 0.5;
+        player1.rotation.y=Math.atan2(p1X,p1Z);
+        if(player1.userData.legL){player1.userData.legL.rotation.x=Math.sin(time*9)*0.6;player1.userData.legR.rotation.x=-Math.sin(time*9)*0.6;}
+        if(player1.userData.armL){player1.userData.armL.rotation.x=-Math.sin(time*9)*0.5;player1.userData.armR.rotation.x=Math.sin(time*9)*0.5;}
+        if(player1.userData.body)player1.userData.body.position.y=1.6+Math.abs(Math.sin(time*18))*0.06;
+    } else if(player1){
+        if(player1.userData.legL){player1.userData.legL.rotation.x*=0.85;player1.userData.legR.rotation.x*=0.85;}
+        if(player1.userData.armL){player1.userData.armL.rotation.x*=0.85;player1.userData.armR.rotation.x*=0.85;}
+        if(player1.userData.body)player1.userData.body.position.y=1.6+Math.sin(time*2)*0.03;
+    }
+
+    if(state.mode===2 && player2){
+        let p2X=0,p2Z=0,p2M=false;
+        if(keys[state.controls.p2.up]){p2Z-=1;p2M=true;}
+        if(keys[state.controls.p2.down]){p2Z+=1;p2M=true;}
+        if(keys[state.controls.p2.left]){p2X-=1;p2M=true;}
+        if(keys[state.controls.p2.right]){p2X+=1;p2M=true;}
+        if(p2M){
+            const l=Math.sqrt(p2X*p2X+p2Z*p2Z);
+            const newX=player2.position.x+(p2X/l)*state.p2.speed;
+            const newZ=player2.position.z+(p2Z/l)*state.p2.speed;
+            const clampedX = Math.max(-WORLD_SIZE, Math.min(WORLD_SIZE, newX));
+            const clampedZ = Math.max(-WORLD_SIZE, Math.min(WORLD_SIZE, newZ));
+            if(!checkCollisionWithWorld(new THREE.Vector3(clampedX,0,clampedZ),0.5)){
+                player2.position.x=clampedX;
+                player2.position.z=clampedZ;
+            }
+            if(player2.position.y < 0.5) player2.position.y = 0.5;
+            player2.rotation.y=Math.atan2(p2X,p2Z);
+            if(player2.userData.legL){player2.userData.legL.rotation.x=Math.sin(time*9)*0.6;player2.userData.legR.rotation.x=-Math.sin(time*9)*0.6;}
+            if(player2.userData.armL){player2.userData.armL.rotation.x=-Math.sin(time*9)*0.5;player2.userData.armR.rotation.x=Math.sin(time*9)*0.5;}
+        }
+    }
+
+    if(player1&&player1.userData.weapon){
+        const w=player1.userData.weapon;
+        if(w.userData&&w.userData.attacking){
+            const elapsed=now-w.userData.attackStart;
+            const progress=Math.min(elapsed/300,1);
+            w.rotation.x=-Math.sin(progress*Math.PI)*1.5;
+            if(progress>=1){w.userData.attacking=false;w.rotation.x=0;}
+        }
+    }
+
+    if(player1&&player1.userData.ring)player1.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
+    if(player2&&player2.userData.ring)player2.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
+
+    if(player1){
+        const off=new THREE.Vector3(state.cameraDist,state.cameraDist,state.cameraDist);
+        camera.position.lerp(player1.position.clone().add(off),0.1);
+        camera.lookAt(player1.position);
+    }
+    if(player2 && state.mode===2){
+        const off=new THREE.Vector3(state.cameraDist,state.cameraDist,state.cameraDist);
+        camera2.position.lerp(player2.position.clone().add(off),0.1);
+        camera2.lookAt(player2.position);
+    }
+
+    if(state.mode===2 && player1 && player2){
+        const w=window.innerWidth,h=window.innerHeight,half=Math.floor(w/2);
+        camera.aspect=half/h;
+        camera.updateProjectionMatrix();
+        camera2.aspect=half/h;
+        camera2.updateProjectionMatrix();
+        renderer.setScissorTest(true);
+        renderer.setViewport(0,0,half,h);
+        renderer.setScissor(0,0,half,h);
+        renderer.render(scene,camera);
+        renderer.setViewport(half,0,w-half,h);
+        renderer.setScissor(half,0,w-half,h);
+        renderer.render(scene,camera2);
+        renderer.setScissorTest(false);
+    } else if(renderer){
+        camera.aspect=window.innerWidth/window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.render(scene,camera);
+    }
+
+    enemies.forEach(e=>{
+        if(!player1) return;
+        const d=e.position.distanceTo(player1.position);
+        const hd=Math.sqrt(Math.pow(e.position.x-e.userData.homeX,2)+Math.pow(e.position.z-e.userData.homeZ,2));
+        if(d<e.userData.aggroRange&&hd<50){
+            const dir=new THREE.Vector3().subVectors(player1.position,e.position).normalize();
+            e.position.x+=dir.x*e.userData.speed;
+            e.position.z+=dir.z*e.userData.speed;
+            e.rotation.y=Math.atan2(dir.x,dir.z);
+            e.userData.chaseTime+=delta;
+            if(e.userData.legL){e.userData.legL.rotation.x=Math.sin(time*7)*0.5;e.userData.legR.rotation.x=-Math.sin(time*7)*0.5;}
+            if(d<2&&Math.random()<0.03){
+                const ad=Math.max(1,e.userData.damage-state.p1.armor);
+                state.p1.hp-=ad;
+                playSound('hit');
+                const flash=document.getElementById('damage-flash');
+                flash.classList.add('active');
+                setTimeout(()=>flash.classList.remove('active'),300);
+                updateHUD();
+                if(state.p1.hp<=0){
+                    state.p1.lives--;
+                    if(state.p1.lives<=0){notify('💀 ВСЕ ЖИЗНИ ПОТЕРЯНЫ!','legendary');state.isPaused=true;}
+                    else{playSound('death');state.p1.hp=state.p1.maxHp;player1.position.set(0,0.5,0);notify(`💀 Осталось: ${state.p1.lives}`);}
+                    updateHUD();
+                }
+            }
+            if(e.userData.chaseTime>e.userData.maxChaseTime){
+                e.userData.chaseTime=0;
+                const hd2=new THREE.Vector3(e.userData.homeX-e.position.x,0,e.userData.homeZ-e.position.z).normalize();
+                e.position.add(hd2.multiplyScalar(e.userData.speed*2));
+            }
+        } else if(hd>5){
+            const hd2=new THREE.Vector3(e.userData.homeX-e.position.x,0,e.userData.homeZ-e.position.z).normalize();
+            e.position.add(hd2.multiplyScalar(e.userData.speed));
+            e.rotation.y=Math.atan2(hd2.x,hd2.z);
+        }
+        if(e.userData.ring)e.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
+    });
+
+    if(now - lastMusicCheck > 2000){
+        lastMusicCheck = now;
+        const nearEnemy=enemies.some(e=>e.position.distanceTo(player1?player1.position:new THREE.Vector3())<15);
+        if(nearEnemy&&window.currentMusicType!=='battle') window.playMusic('battle');
+        else if(!nearEnemy&&window.currentMusicType==='battle') window.playMusic('exploration');
+    }
+
+    for(let i=ambientParticles.length-1;i>=0;i--){
+        const p=ambientParticles[i];
+        p.position.add(p.userData.vel);
+        p.userData.life--;
+        p.material.opacity=(p.userData.life/p.userData.maxLife)*0.6;
+        if(p.userData.life<=0){scene.remove(p);ambientParticles.splice(i,1);createAmbientParticle();}
+    }
+
+    for(let i=particles.length-1;i>=0;i--){
+        const p=particles[i];
+        p.position.add(p.userData.vel);
+        p.userData.vel.y-=0.025;
+        p.userData.life--;
+        p.scale.multiplyScalar(0.92);
+        if(p.userData.life<=0){scene.remove(p);particles.splice(i,1);}
+    }
+
+    if(player1&&state.p1.mp<state.p1.maxMp){
+        state.p1.mp=Math.min(state.p1.maxMp,state.p1.mp+delta*(2+state.p1.int*0.5));
+        updateHUD();
+    }
+}
+
+function checkEndgame(){
+    const pData=state.p1;
+    const allDone = ENDGAME_TASKS.every(task => task.check(pData));
+    if(allDone && (pData.shardPieces||0) >= 7 && !pData.endgameShown){
+        pData.endgameShown = true;
+        setTimeout(()=>{
+            showEndgameScreen('complete');
+        }, 1000);
+    }
+}
+
+function showEndgameScreen(type){
+    const pData=state.p1;
+    const screen=document.getElementById('endgame-screen');
+    screen.classList.add('active');
+    
+    if(type==='light'){
+        document.getElementById('endgame-title').textContent='✨ СВЕТЛАЯ КОНЦОВКА ✨';
+        document.getElementById('endgame-subtitle').textContent='Ты спас Эльдорию!';
+        document.getElementById('endgame-message').textContent='Ты использовал силу Осколка для восстановления баланса. Мир процветает, тьма отступила, и твоё имя навсегда вписано в историю как имя величайшего героя!';
+    } else if(type==='dark'){
+        document.getElementById('endgame-title').textContent='🌑 ТЁМНАЯ КОНЦОВКА 🌑';
+        document.getElementById('endgame-subtitle').textContent='Ты стал новым Властелином!';
+        document.getElementById('endgame-message').textContent='Ты подчинил себе силу Осколка и стал новым правителем Эльдории. Мир содрогнулся под твоей властью... Но была ли это победа?';
+    } else {
+        document.getElementById('endgame-title').textContent='🏆 ПОЛНАЯ ПОБЕДА! 🏆';
+        document.getElementById('endgame-subtitle').textContent='Ты выполнил все задачи!';
+        document.getElementById('endgame-message').textContent='Ты собрал все части Осколка и готов к финальной битве с Морготом!';
+    }
+    
+    const stats = [
+        { label: 'Уровень', value: pData.level },
+        { label: 'Врагов убито', value: pData.enemiesKilled },
+        { label: 'Алмазов найдено', value: pData.diamond },
+        { label: 'Золота накоплено', value: pData.gold },
+        { label: 'Рыбы поймано', value: pData.fishCaught },
+        { label: 'Зелий сварено', value: pData.potionsBrewed },
+        { label: 'Квестов выполнено', value: pData.questsCompleted },
+        { label: 'Части Осколка', value: `${pData.shardPieces||0}/7` },
+        { label: 'Достижений', value: pData.achievements.length }
+    ];
+    document.getElementById('endgame-stats').innerHTML = stats.map(s => 
+        `<div class="endgame-stat"><span class="label">${s.label}</span><span class="value">${s.value}</span></div>`
+    ).join('');
+    
+    playSound('legendary');
+    setTimeout(()=>playSound('levelup'), 500);
+    setTimeout(()=>playSound('unlock'), 1000);
+}
+
+window.closeEndgame = function(){
+    document.getElementById('endgame-screen').classList.remove('active');
+};
+
+window.restartGame = function(){
+    if(confirm('Ты уверен? Весь прогресс будет потерян!')){
+        localStorage.removeItem('eldoria_save');
+        location.reload();
+    }
+};
+
+try {
+    initThreeJS();
+} catch(e) {
+    console.error('Three.js ошибка:', e);
+    notify('⚠️ 3D не загрузился. Меню работает!', 'epic');
+}
+</script>
+</body>
+</html>
