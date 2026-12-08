@@ -3,42 +3,85 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Хроники Осколка: Эпическая Сага</title>
+<title>Хроники Осколка: ИСПРАВЛЕННАЯ + ПРЕЗЕНТАЦИЯ</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
 body{overflow:hidden;background:#000;font-family:Georgia,serif;color:#f5e6c8}
 #canvas-container{width:100vw;height:100vh;position:absolute;inset:0;z-index:1}
+
+/* ===== ПРЕЗЕНТАЦИЯ ===== */
+#presentation-overlay{position:absolute;inset:0;z-index:300;background:radial-gradient(ellipse at center,#1a0f08 0%,#000 100%);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+#presentation-overlay.active{display:flex}
+.pres-slide{max-width:900px;width:100%;animation:slideIn 0.6s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.pres-title{font-size:clamp(2em,6vw,3.5em);text-align:center;background:linear-gradient(90deg,#ffd700,#ff8c42,#ffd700);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3s linear infinite;margin-bottom:20px;font-weight:900}
+@keyframes shine{to{background-position:300% center}}
+.pres-subtitle{color:#c9a876;font-size:clamp(1em,3vw,1.3em);text-align:center;margin-bottom:25px;font-style:italic}
+.pres-content{background:rgba(0,0,0,0.6);border:2px solid #8b4513;border-radius:15px;padding:25px;margin-bottom:20px;max-height:60vh;overflow-y:auto}
+.pres-content h3{color:#ffd700;margin-bottom:12px;font-size:1.3em}
+.pres-content p{color:#f5e6c8;line-height:1.7;margin-bottom:10px;font-size:1em}
+.pres-content ul{color:#c9a876;margin-left:20px;margin-bottom:10px}
+.pres-content li{margin-bottom:6px;line-height:1.5}
+.pres-content strong{color:#ffd700}
+.code-box{background:#0a0806;border:2px solid #ffd700;border-radius:10px;padding:15px;margin:15px 0;font-family:'Courier New',monospace;font-size:0.9em;color:#00ff88;overflow-x:auto;white-space:pre-wrap}
+.code-comment{color:#888;font-style:italic}
+.code-keyword{color:#ff8c42}
+.code-string{color:#ffd700}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin:20px 0}
+.feature-card{background:linear-gradient(135deg,rgba(139,69,19,0.4),rgba(26,15,8,0.7));border:2px solid #8b4513;border-radius:12px;padding:18px;text-align:center;transition:all 0.3s}
+.feature-card:hover{border-color:#ffd700;transform:translateY(-5px);box-shadow:0 10px 25px rgba(255,215,0,0.3)}
+.feature-icon{font-size:2.5em;margin-bottom:8px}
+.feature-title{color:#ffd700;font-weight:bold;margin-bottom:5px;font-size:1.1em}
+.feature-desc{color:#c9a876;font-size:0.85em}
+.race-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}
+.race-card{background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:10px;padding:15px;text-align:center;transition:all 0.3s}
+.race-card:hover{border-color:#ffd700;transform:scale(1.05)}
+.race-icon{font-size:2.5em;margin-bottom:5px}
+.race-name{color:#ffd700;font-weight:bold;margin-bottom:5px}
+.race-bonus{color:#4caf50;font-size:0.85em}
+.timeline{position:relative;padding-left:30px;margin:20px 0}
+.timeline::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#ffd700,#ff8c42)}
+.timeline-item{position:relative;margin-bottom:20px;padding:12px;background:rgba(139,69,19,0.3);border-radius:8px;border-left:3px solid #ffd700}
+.timeline-item::before{content:'⚔';position:absolute;left:-38px;top:12px;font-size:1.2em}
+.timeline-title{color:#ffd700;font-weight:bold;margin-bottom:5px}
+.timeline-text{color:#c9a876;font-size:0.95em;line-height:1.5}
+.ending-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:20px 0}
+.ending-card{background:rgba(0,0,0,0.6);border:3px solid;border-radius:15px;padding:25px;text-align:center;transition:all 0.3s}
+.ending-card:hover{transform:scale(1.05)}
+.ending-card.light{border-color:#ffd700;box-shadow:0 0 25px rgba(255,215,0,0.4)}
+.ending-card.dark{border-color:#ff4500;box-shadow:0 0 25px rgba(255,69,0,0.4)}
+.ending-icon{font-size:4em;margin-bottom:10px}
+.ending-title{font-size:1.5em;font-weight:bold;margin-bottom:10px}
+.ending-card.light .ending-title{color:#ffd700}
+.ending-card.dark .ending-title{color:#ff4500}
+.ending-desc{color:#c9a876;line-height:1.5}
+.pres-nav{display:flex;gap:15px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.pres-btn{background:linear-gradient(135deg,#8b4513,#d4a574);border:2px solid #ffd700;color:#fff8dc;padding:12px 25px;border-radius:10px;cursor:pointer;font-size:1em;font-weight:bold;transition:all 0.3s}
+.pres-btn:hover{transform:translateY(-3px);box-shadow:0 5px 20px rgba(255,215,0,0.5)}
+.pres-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.pres-close{background:linear-gradient(135deg,#8b0000,#ff4500);border-color:#ff4500}
+.slide-counter{color:#ffd700;font-size:1.1em;margin-bottom:15px;font-weight:bold}
+.speaker-box{background:rgba(139,69,19,0.4);border:2px solid #ffd700;border-radius:12px;padding:18px;margin:15px 0;position:relative}
+.speaker-box::before{content:'🎤';position:absolute;top:-12px;left:15px;font-size:1.5em;background:#1a0f08;padding:0 8px}
+.speaker-name{color:#ffd700;font-weight:bold;margin-bottom:8px;margin-top:5px}
+.speaker-text{color:#f5e6c8;font-style:italic;line-height:1.6}
+@media(max-width:768px){
+    .ending-grid{grid-template-columns:1fr}
+    .feature-grid{grid-template-columns:1fr 1fr}
+    .race-grid{grid-template-columns:1fr 1fr}
+    .pres-content{padding:15px;max-height:50vh}
+}
+
+/* ===== ИГРА ===== */
 .screen{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,180,80,0.2),transparent 50%),radial-gradient(circle at 70% 80%,rgba(139,69,19,0.3),transparent 50%),linear-gradient(135deg,#1a0f08,#0a0806,#1a0f08);backdrop-filter:blur(15px);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;padding:20px}
 .hidden{display:none!important}
-
-/* ПРЕЗЕНТАЦИОННЫЙ ЭКРАН */
-#presentation-screen{background:radial-gradient(ellipse at center,#2a1810 0%,#0a0806 70%);z-index:100}
-.presentation-logo{font-size:clamp(2.5em,8vw,5em);font-weight:900;text-align:center;margin-bottom:10px;background:linear-gradient(90deg,#ffd700,#ff8c42,#ffd700,#ff4500,#ffd700);background-size:400% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:logoShine 3s linear infinite;text-shadow:0 0 40px rgba(255,215,0,0.5);filter:drop-shadow(0 0 20px rgba(255,180,80,0.6))}
-@keyframes logoShine{to{background-position:400% center}}
-.presentation-subtitle{font-size:clamp(1em,3.5vw,1.5em);color:#c9a876;text-align:center;font-style:italic;margin-bottom:30px;max-width:700px;line-height:1.5}
-.presentation-lore{background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:15px;padding:20px;margin-bottom:25px;max-width:700px;width:90%;max-height:200px;overflow-y:auto}
-.presentation-lore h3{color:#ffd700;margin-bottom:10px;font-size:1.2em}
-.presentation-lore p{color:#c9a876;line-height:1.6;margin-bottom:8px;font-size:0.95em}
-.presentation-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:700px;width:90%;margin-bottom:25px}
-.feature-card{background:rgba(139,69,19,0.3);border:1px solid #8b4513;border-radius:10px;padding:12px;text-align:center;transition:all 0.3s}
-.feature-card:hover{border-color:#ffd700;transform:translateY(-3px);box-shadow:0 5px 15px rgba(255,215,0,0.3)}
-.feature-icon{font-size:2em;margin-bottom:5px}
-.feature-title{color:#ffd700;font-weight:bold;font-size:0.9em;margin-bottom:3px}
-.feature-desc{color:#c9a876;font-size:0.75em}
-.presentation-controls{background:rgba(0,0,0,0.5);border:1px solid #8b4513;border-radius:10px;padding:15px;margin-bottom:20px;max-width:700px;width:90%;font-size:0.85em}
-.presentation-controls h4{color:#ffd700;margin-bottom:8px}
-.control-row{display:flex;justify-content:space-between;padding:3px 0;color:#c9a876}
-.control-key{color:#ffd700;font-weight:bold}
-
 h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;background:linear-gradient(90deg,#ffd700,#ff8c42,#ffd700);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite;font-weight:900;letter-spacing:2px}
-@keyframes shine{to{background-position:300% center}}
 .subtitle{color:#c9a876;margin-bottom:25px;font-size:clamp(0.9em,3vw,1.1em);text-align:center;max-width:600px;line-height:1.5;font-style:italic;padding:0 10px}
 .btn-primary{background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:2px solid #ffd700;padding:14px 35px;color:#fff8dc;font-size:clamp(0.95em,3.5vw,1.15em);font-weight:bold;border-radius:10px;cursor:pointer;margin:8px;box-shadow:0 5px 25px rgba(139,69,19,0.8);transition:all 0.3s;letter-spacing:1px;text-transform:uppercase}
 .btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 8px 30px rgba(255,215,0,0.6)}
 .btn-primary:disabled{opacity:0.35;cursor:not-allowed;transform:none!important}
 .btn-secondary{background:rgba(139,69,19,0.4);border:1px solid #8b4513;padding:12px 28px;color:#f5e6c8;font-size:clamp(0.85em,3vw,1em);border-radius:10px;cursor:pointer;margin:8px;transition:0.3s}
 .btn-secondary:hover{background:rgba(139,69,19,0.6);border-color:#ffd700;transform:translateY(-2px)}
-
 .choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:1000px;padding:10px;width:98%}
 .card{background:linear-gradient(135deg,rgba(139,69,19,0.4),rgba(26,15,8,0.7));border:2px solid #8b4513;border-radius:12px;padding:14px;cursor:pointer;transition:all 0.3s;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,0.6)}
 .card:hover{transform:translateY(-4px);border-color:#ffd700;box-shadow:0 8px 25px rgba(255,215,0,0.4)}
@@ -48,7 +91,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .card p{font-size:clamp(0.6em,2vw,0.75em);color:#c9a876;line-height:1.2}
 .card .bonus{font-size:clamp(0.55em,1.8vw,0.7em);color:#4caf50;margin-top:4px;font-weight:bold}
 .card .lock-req{font-size:clamp(0.55em,1.8vw,0.7em);color:#ff4500;margin-top:4px;font-weight:bold}
-
 #hud{position:absolute;top:8px;left:8px;pointer-events:none;z-index:12;display:none}
 .player-hud{padding:8px 10px;background:linear-gradient(135deg,rgba(26,15,8,0.95),rgba(139,69,19,0.7));backdrop-filter:blur(8px);border-radius:10px;border:2px solid #ffd700;font-size:10px;min-width:160px;max-width:200px;box-shadow:0 4px 15px rgba(0,0,0,0.8);margin-bottom:5px}
 .player-hud.p2-hud{border-color:#ff4500}
@@ -59,25 +101,18 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .stat-line{display:flex;justify-content:space-between;margin-top:2px;font-size:9px}
 .resources-line{margin-top:3px;color:#ffd700;font-size:9px;font-weight:bold}
 .lives-line{margin-top:2px;color:#ff4500;font-size:9px;font-weight:bold}
-
-#boss-hp-bar{position:absolute;top:60px;left:50%;transform:translateX(-50%);width:min(90vw,400px);background:rgba(0,0,0,0.85);border:2px solid #ff0000;border-radius:10px;padding:8px;display:none;z-index:11;box-shadow:0 0 20px rgba(255,0,0,0.5)}
-#boss-hp-bar .boss-name{color:#ff4444;font-weight:bold;text-align:center;margin-bottom:4px;font-size:clamp(0.8em,3vw,1em);text-shadow:0 0 10px rgba(255,0,0,0.5)}
-#boss-hp-bar .boss-bar-container{width:100%;height:10px;background:rgba(0,0,0,0.7);border-radius:5px;overflow:hidden}
-#boss-hp-bar .boss-bar-fill{height:100%;background:linear-gradient(90deg,#8b0000,#ff0000,#ff4444);transition:width 0.3s}
-
 .top-btn{position:absolute;top:8px;background:rgba(26,15,8,0.9);border:2px solid #ffd700;color:#ffd700;width:38px;height:38px;border-radius:8px;cursor:pointer;font-size:1em;display:none;align-items:center;justify-content:center;z-index:15;pointer-events:auto;transition:all 0.2s}
 .top-btn:hover{transform:scale(1.1);background:rgba(255,215,0,0.2)}
 #pause-btn{right:8px}
 #music-toggle{right:52px}
 #ui-toggle{right:96px}
-
+#pres-btn{right:140px}
 #notifications{position:absolute;top:10%;left:50%;transform:translateX(-50%);text-align:center;z-index:20;max-width:90%;pointer-events:none}
 .notify{background:linear-gradient(135deg,rgba(26,15,8,0.97),rgba(139,69,19,0.85));color:#ffd700;padding:10px 20px;border-radius:12px;margin-bottom:8px;font-weight:bold;animation:fadeUp 3s forwards;border:2px solid #ffd700;font-size:clamp(0.85em,3vw,1.1em);box-shadow:0 5px 20px rgba(0,0,0,0.8)}
 .notify.rare{color:#d8b4fe;border-color:#9370db}
 .notify.epic{color:#ff8c42;border-color:#ff4500}
 .notify.legendary{color:#ffd700;border-color:#ffd700}
 @keyframes fadeUp{0%{opacity:0;transform:translateY(20px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
-
 #mobile-controls{position:absolute;bottom:0;left:0;width:100%;height:180px;display:none;pointer-events:none;z-index:14}
 #mobile-controls.active{display:block!important}
 .joystick-zone{position:absolute;bottom:20px;left:15px;width:100px;height:100px;background:radial-gradient(circle,rgba(139,69,19,0.4),rgba(26,15,8,0.6));border-radius:50%;border:3px solid #ffd700;pointer-events:auto}
@@ -88,7 +123,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .action-btn .btn-emoji{font-size:14px;line-height:1}
 .btn-attack{width:58px;height:58px;border-color:#ff4500;color:#ff4500;font-size:9px;border-width:3px}
 .btn-attack .btn-emoji{font-size:18px}
-
 .panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,500px);max-height:80vh;overflow-y:auto;background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));border:3px solid #ffd700;border-radius:16px;padding:14px;display:none;pointer-events:auto;z-index:70;box-shadow:0 12px 40px rgba(0,0,0,0.9)}
 .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#ffd700;font-size:clamp(0.9em,3.5vw,1.2em);font-weight:bold;position:sticky;top:0;background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));padding:4px 0;z-index:2}
 .panel-close{background:rgba(255,69,0,0.3);border:1px solid #ff4500;color:#ff8c42;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:1em}
@@ -103,7 +137,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .panel-item-cost{color:#ff8c42;font-size:clamp(0.55em,2vw,0.7em)}
 .panel-item.current{border-color:#4caf50}
 .panel-item .lock-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.5em;opacity:0.7}
-
 .quest-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
 .quest-tab{flex:1;min-width:60px;padding:6px 3px;background:rgba(139,69,19,0.4);border:1px solid #8b4513;border-radius:6px;color:#c9a876;cursor:pointer;text-align:center;font-size:clamp(0.6em,2.2vw,0.75em)}
 .quest-tab.active{background:rgba(255,215,0,0.25);border-color:#ffd700;color:#ffd700}
@@ -114,7 +147,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .quest-progress-bar{height:5px;background:rgba(0,0,0,0.7);border-radius:2px;overflow:hidden}
 .quest-progress-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff8c42);transition:width 0.5s}
 .quest-reward{color:#4caf50;font-size:clamp(0.55em,2vw,0.7em);margin-top:3px}
-
+.quest-count{font-size:clamp(0.55em,2vw,0.7em);color:#c9a876}
 .inv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#ffd700;font-weight:bold;font-size:clamp(0.8em,3vw,1em)}
 .inv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}
 .inv-slot{aspect-ratio:1;background:rgba(0,0,0,0.7);border:2px solid #8b4513;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s}
@@ -127,17 +160,14 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .upgrade-btn{width:100%;padding:7px;background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:1px solid #ffd700;color:#fff8dc;border-radius:6px;cursor:pointer;font-size:clamp(0.65em,2.4vw,0.8em);font-weight:bold;margin-top:4px}
 .upgrade-btn:hover{transform:translateY(-1px)}
 .upgrade-btn:disabled{opacity:0.4;cursor:not-allowed}
-
 .stat-row{display:flex;justify-content:space-between;align-items:center;padding:8px;margin:6px 0;background:rgba(0,0,0,0.5);border-radius:8px;border:1px solid #8b4513}
 .stat-row span:first-child{font-size:clamp(0.7em,2.6vw,0.85em)}
 .stat-val{font-size:clamp(0.8em,3vw,0.95em);font-weight:bold;color:#ffd700}
 .stat-btn{width:32px;height:32px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,#8b4513,#d4a574);color:#fff8dc;font-weight:bold;font-size:1.1em;cursor:pointer}
 .stat-btn:hover{transform:scale(1.1)}
-
 .settings-row{display:flex;justify-content:space-between;align-items:center;padding:8px;margin:5px 0;background:rgba(0,0,0,0.5);border-radius:8px;border:1px solid #8b4513;gap:8px}
 .settings-row label{color:#f5e6c8;font-size:clamp(0.7em,2.6vw,0.85em)}
 .settings-row select{background:rgba(139,69,19,0.6);border:1px solid #ffd700;color:#ffd700;padding:5px 8px;border-radius:6px;font-size:clamp(0.65em,2.4vw,0.8em);max-width:50%}
-
 .tutorial-content{max-height:60vh;overflow-y:auto;padding-right:5px}
 .tutorial-content::-webkit-scrollbar{width:6px}
 .tutorial-content::-webkit-scrollbar-thumb{background:#ffd700;border-radius:3px}
@@ -145,28 +175,28 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .tutorial-section h3{color:#ffd700;margin-bottom:6px;font-size:clamp(0.85em,3.2vw,1em)}
 .tutorial-section p{color:#c9a876;line-height:1.5;margin-bottom:5px;font-size:clamp(0.7em,2.6vw,0.85em)}
 .tutorial-key{display:inline-block;background:rgba(255,215,0,0.25);border:1px solid #ffd700;padding:1px 5px;border-radius:4px;color:#ffd700;font-weight:bold;margin:1px 2px}
-
 .minigame-title{color:#ffd700;font-size:clamp(1em,4vw,1.4em);font-weight:bold;margin-bottom:10px;text-align:center}
 .minigame-area{width:100%;height:160px;background:rgba(0,0,0,0.6);border-radius:8px;margin-bottom:10px;position:relative;overflow:hidden;border:2px solid #8b4513}
 .fishing-bar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:80%;max-width:220px;height:20px;background:rgba(255,255,255,0.2);border-radius:10px;border:2px solid rgba(255,255,255,0.3)}
 .fishing-target{position:absolute;top:0;height:100%;background:linear-gradient(90deg,rgba(76,175,80,0.4),rgba(76,175,80,0.8),rgba(76,175,80,0.4));border-radius:10px}
 .fishing-indicator{position:absolute;top:0;width:8px;height:100%;background:linear-gradient(180deg,#ff4500,#ff6347);border-radius:4px}
 .minigame-btn{padding:8px 20px;background:linear-gradient(135deg,#8b4513,#d4a574);border:2px solid #ffd700;color:#fff8dc;border-radius:8px;cursor:pointer;font-size:clamp(0.8em,3vw,1em);font-weight:bold;margin:4px auto;display:block}
-
 #damage-flash{position:absolute;inset:0;background:radial-gradient(circle,transparent 30%,rgba(255,0,0,0.5));pointer-events:none;opacity:0;transition:opacity 0.3s;z-index:11}
 #damage-flash.active{opacity:1}
-
-#dialogue-box{position:absolute;bottom:220px;left:50%;transform:translateX(-50%);width:min(90vw,600px);background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));border:3px solid #ffd700;border-radius:15px;padding:20px;display:none;z-index:80;box-shadow:0 10px 40px rgba(0,0,0,0.9)}
+#boss-hp-bar{position:absolute;top:60px;left:50%;transform:translateX(-50%);width:min(90vw,400px);background:rgba(0,0,0,0.85);border:2px solid #ff0000;border-radius:10px;padding:8px;display:none;z-index:11;box-shadow:0 0 20px rgba(255,0,0,0.5)}
+#boss-hp-bar .boss-name{color:#ff4444;font-weight:bold;text-align:center;margin-bottom:4px;font-size:clamp(0.8em,3vw,1em)}
+#boss-hp-bar .boss-bar-container{width:100%;height:10px;background:rgba(0,0,0,0.7);border-radius:5px;overflow:hidden}
+#boss-hp-bar .boss-bar-fill{height:100%;background:linear-gradient(90deg,#8b0000,#ff0000,#ff4444);transition:width 0.3s}
+#dialogue-box{position:absolute;bottom:200px;left:50%;transform:translateX(-50%);width:min(90vw,600px);background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));border:3px solid #ffd700;border-radius:15px;padding:20px;display:none;z-index:80;box-shadow:0 10px 40px rgba(0,0,0,0.9)}
 #dialogue-box .speaker{color:#ffd700;font-weight:bold;font-size:1.1em;margin-bottom:10px}
 #dialogue-box .text{color:#f5e6c8;font-size:1em;line-height:1.6;margin-bottom:15px}
 #dialogue-box .choices{display:flex;gap:10px;flex-wrap:wrap}
 #dialogue-box .choice-btn{background:rgba(139,69,19,0.6);border:1px solid #ffd700;color:#ffd700;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.9em;transition:all 0.2s}
 #dialogue-box .choice-btn:hover{background:rgba(255,215,0,0.2);transform:scale(1.05)}
-
 #endgame-screen{position:absolute;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#1a0f08 0%,#000 100%);overflow-y:auto;padding:20px}
 #endgame-screen.active{display:flex}
 .endgame-title{font-size:clamp(2em,8vw,4em);color:#ffd700;text-align:center;margin-bottom:20px;text-shadow:0 0 30px rgba(255,215,0,0.8);animation:endgameGlow 2s ease-in-out infinite}
-@keyframes endgameGlow{0%,100%{text-shadow:0 0 30px rgba(255,215,0,0.8)}50%{text-shadow:0 0 60px rgba(255,215,0,1),0 0 100px rgba(255,140,66,0.5)}}
+@keyframes endgameGlow{0%,100%{text-shadow:0 0 30px rgba(255,215,0,0.8)}50%{text-shadow:0 0 60px rgba(255,215,0,1)}}
 .endgame-subtitle{color:#c9a876;font-size:clamp(1em,4vw,1.5em);text-align:center;margin-bottom:30px;font-style:italic}
 .endgame-stats{background:rgba(139,69,19,0.3);border:2px solid #ffd700;border-radius:15px;padding:20px;margin-bottom:30px;max-width:500px;width:90%}
 .endgame-stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,215,0,0.2);font-size:clamp(0.8em,3vw,1em)}
@@ -175,20 +205,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .endgame-stat .value{color:#ffd700;font-weight:bold}
 .endgame-message{color:#ffd700;font-size:clamp(0.9em,3.5vw,1.2em);text-align:center;margin-bottom:30px;max-width:600px;line-height:1.6}
 .endgame-btn{background:linear-gradient(135deg,#ffd700,#ff8c42);border:none;color:#1a0f08;padding:15px 40px;font-size:clamp(1em,4vw,1.3em);font-weight:bold;border-radius:12px;cursor:pointer;margin:10px;transition:all 0.3s;box-shadow:0 5px 25px rgba(255,215,0,0.5)}
-.endgame-btn:hover{transform:scale(1.05);box-shadow:0 8px 35px rgba(255,215,0,0.8)}
-
-.endgame-checklist{background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:12px;padding:15px;margin-bottom:20px;max-width:500px;width:90%}
-.endgame-checklist-title{color:#ffd700;font-size:clamp(0.9em,3.5vw,1.1em);font-weight:bold;margin-bottom:10px;text-align:center}
-.endgame-task{display:flex;align-items:center;padding:6px 0;border-bottom:1px solid rgba(139,69,19,0.3);font-size:clamp(0.75em,2.8vw,0.9em)}
-.endgame-task:last-child{border-bottom:none}
-.endgame-task .task-icon{margin-right:8px;font-size:1.2em}
-.endgame-task .task-text{color:#c9a876;flex:1}
-.endgame-task .task-text.done{color:#4caf50;text-decoration:line-through}
-.endgame-task .task-check{margin-left:8px}
-.endgame-task .task-check.done{color:#4caf50}
-.endgame-task .task-check.pending{color:#ff4500}
-.endgame-progress{margin-top:10px;text-align:center;color:#ffd700;font-size:clamp(0.8em,3vw,1em);font-weight:bold}
-
+.endgame-btn:hover{transform:scale(1.05)}
 @media(max-width:480px){
     .player-hud{min-width:130px;max-width:160px;font-size:8px;padding:5px 7px}
     .action-btn{width:44px;height:44px;font-size:7px}
@@ -201,6 +218,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
     #pause-btn{right:6px}
     #music-toggle{right:44px}
     #ui-toggle{right:82px}
+    #pres-btn{right:120px}
     .panel{padding:12px;max-height:82vh}
     .choice-grid{grid-template-columns:repeat(2,1fr)}
 }
@@ -214,56 +232,34 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
     #pause-btn{right:15px}
     #music-toggle{right:65px}
     #ui-toggle{right:115px}
+    #pres-btn{right:165px}
 }
 </style>
 </head>
 <body>
 
-<!-- ПРЕЗЕНТАЦИОННЫЙ ЭКРАН -->
-<div id="presentation-screen" class="screen">
-<div class="presentation-logo">⚔ ХРОНИКИ ОСКОЛКА ⚔</div>
-<p class="presentation-subtitle">Эпическая сага о последнем герое Эльдории</p>
-<div class="presentation-lore">
-<h3>📖 Легенда мира</h3>
-<p>Тысячи лет назад великий артефакт <b style="color:#ffd700">Осколок Эльдории</b> хранил баланс между светом и тьмой. Но Тёмный Властелин Моргот разбил его на семь частей и рассеял по миру, чтобы никто не смог восстановить его силу.</p>
-<p>Теперь тьма надвигается на земли Эльдории. Ты — последний герой, избранный судьбой собрать все части Осколка и решить судьбу мира: использовать его силу для <b style="color:#4caf50">добра</b> или подчинить себе <b style="color:#ff4500">всё живое</b>.</p>
-<p style="color:#ff8c42;font-weight:bold;margin-top:10px">🎯 Твоя цель: собрать 7 частей Осколка, победить Моргота и выбрать судьбу мира!</p>
+<!-- ПРЕЗЕНТАЦИЯ -->
+<div id="presentation-overlay">
+<div class="pres-slide" id="pres-slide-content"></div>
+<div class="pres-nav">
+<button class="pres-btn" id="pres-prev" onclick="prevSlide()">← Назад</button>
+<span class="slide-counter">Слайд <span id="pres-current">1</span> / <span id="pres-total">12</span></span>
+<button class="pres-btn" id="pres-next" onclick="nextSlide()">Вперёд →</button>
+<button class="pres-btn pres-close" onclick="closePresentation()">✕ Закрыть</button>
 </div>
-<div class="presentation-features">
-<div class="feature-card"><div class="feature-icon">🧝</div><div class="feature-title">5 Рас</div><div class="feature-desc">Уникальные бонусы</div></div>
-<div class="feature-card"><div class="feature-icon">⚔️</div><div class="feature-title">Кооператив</div><div class="feature-desc">Играй с другом</div></div>
-<div class="feature-card"><div class="feature-icon">🔨</div><div class="feature-title">Крафт</div><div class="feature-desc">Создавай оружие</div></div>
-<div class="feature-card"><div class="feature-icon">🐉</div><div class="feature-title">Боссы</div><div class="feature-desc">Эпичные битвы</div></div>
-<div class="feature-card"><div class="feature-icon">📜</div><div class="feature-title">Сюжет</div><div class="feature-desc">Глубокая история</div></div>
-<div class="feature-card"><div class="feature-icon">🏆</div><div class="feature-title">2 Концовки</div><div class="feature-desc">Выбор судьбы</div></div>
-</div>
-<div class="presentation-controls">
-<h4>🎮 Управление</h4>
-<div class="control-row"><span>Движение</span><span class="control-key">WASD / Стрелки</span></div>
-<div class="control-row"><span>Атака / Сбор</span><span class="control-key">Пробел / Enter</span></div>
-<div class="control-row"><span>Квесты</span><span class="control-key">Q</span></div>
-<div class="control-row"><span>Рюкзак</span><span class="control-key">I</span></div>
-<div class="control-row"><span>Крафт</span><span class="control-key">C</span></div>
-<div class="control-row"><span>Магазин</span><span class="control-key">M</span></div>
-<div class="control-row"><span>Сменить расу</span><span class="control-key">R</span></div>
-<div class="control-row"><span>Навыки</span><span class="control-key">L</span></div>
-<div class="control-row"><span>Скрыть UI</span><span class="control-key">H</span></div>
-<div class="control-row"><span>Пауза</span><span class="control-key">Esc</span></div>
-</div>
-<button class="btn-primary" onclick="startGame()" style="font-size:1.3em;padding:18px 50px">⚔ НАЧАТЬ ПРИКЛЮЧЕНИЕ ⚔</button>
 </div>
 
-<!-- ГЛАВНОЕ МЕНЮ -->
-<div id="main-menu" class="screen hidden">
+<!-- ЭКРАНЫ МЕНЮ -->
+<div id="main-menu" class="screen">
 <h1>Хроники Осколка</h1>
-<p class="subtitle">Властелин Эльдории</p>
+<p class="subtitle">Властелин Эльдории — ИСПРАВЛЕННАЯ ВЕРСИЯ</p>
 <button class="btn-primary" onclick="showScreen('mode-menu')">⚔ Начать поход</button>
+<button class="btn-primary" onclick="openPresentation()">📖 Презентация</button>
 <button class="btn-secondary" onclick="loadGame()">💾 Загрузить</button>
 <button class="btn-secondary" onclick="openSettings()">⚙ Настройки</button>
 <button class="btn-secondary" onclick="openTutorial()">📖 Обучение</button>
 </div>
 
-<!-- РЕЖИМ ИГРЫ -->
 <div id="mode-menu" class="screen hidden">
 <h1>Режим похода</h1>
 <p class="subtitle">Выберите режим</p>
@@ -272,15 +268,13 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <button class="btn-secondary" onclick="showScreen('main-menu')">← Назад</button>
 </div>
 
-<!-- ВЫБОР РАСЫ -->
 <div id="race-screen" class="screen hidden">
 <h1 id="race-title">Выбери свой народ</h1>
-<p class="subtitle">Каждая раса даёт уникальный бонус!</p>
+<p class="subtitle" id="race-subtitle">Каждая раса даёт уникальный бонус!</p>
 <div class="choice-grid" id="race-selection"></div>
 <button class="btn-secondary" onclick="showScreen('mode-menu')">← Назад</button>
 </div>
 
-<!-- ПАУЗА -->
 <div id="pause-menu" class="screen hidden">
 <h1>Пауза</h1>
 <button class="btn-primary" onclick="togglePause()">▶ Продолжить</button>
@@ -292,13 +286,11 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <div id="canvas-container"></div>
 <div id="damage-flash"></div>
 
-<!-- HP-БАР БОССА -->
 <div id="boss-hp-bar">
-<div class="boss-name" id="boss-name">🐉 МОРГОТ — ТЁМНЫЙ ВЛАСТЕЛИН</div>
+<div class="boss-name" id="boss-name">🐉 МОРГОТ</div>
 <div class="boss-bar-container"><div class="boss-bar-fill" id="boss-hp-fill" style="width:100%"></div></div>
 </div>
 
-<!-- HUD ИГРОКОВ -->
 <div id="hud">
 <div class="player-hud" id="p1-hud">
 <div class="stat-line"><span>🧙 <span id="race-name">Странник</span></span><span id="hp-text">100/100</span></div>
@@ -318,6 +310,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 </div>
 </div>
 
+<button class="top-btn" id="pres-btn" onclick="openPresentation()">📖</button>
 <button class="top-btn" id="ui-toggle" onclick="toggleUI()">👁️</button>
 <button class="top-btn" id="music-toggle" onclick="toggleMusic()">🎵</button>
 <button class="top-btn" id="pause-btn" onclick="togglePause()">⏸</button>
@@ -325,7 +318,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 
 <div id="notifications"></div>
 
-<!-- МОБИЛЬНОЕ УПРАВЛЕНИЕ -->
 <div id="mobile-controls">
 <div class="joystick-zone" id="joystick"><div class="joystick-knob" id="joystick-knob"></div></div>
 <div class="action-buttons">
@@ -339,14 +331,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 </div>
 </div>
 
-<!-- ДИАЛОГ С NPC -->
-<div id="dialogue-box">
-<div class="speaker" id="dialogue-speaker">Старейшина</div>
-<div class="text" id="dialogue-text">Приветствую тебя, герой...</div>
-<div class="choices" id="dialogue-choices"></div>
-</div>
-
-<!-- ПАНЕЛЬ КВЕСТОВ -->
 <div id="quest-panel" class="panel">
 <div class="panel-header"><span>📜 Журнал</span><button class="panel-close" onclick="toggleQuestPanel()">✕</button></div>
 <div class="quest-tabs">
@@ -359,7 +343,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <div id="quest-list"></div>
 </div>
 
-<!-- ИНВЕНТАРЬ -->
 <div id="inventory-panel" class="panel">
 <div class="inv-header"><span>🎒 Рюкзак (<span id="inv-size-text">10</span>)</span><button class="panel-close" onclick="toggleInventory()">✕</button></div>
 <div class="inv-grid" id="inv-grid"></div>
@@ -370,25 +353,21 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <button class="upgrade-btn" onclick="openAlchemy()">⚗️ Алхимия</button>
 </div>
 
-<!-- КУЗНИЦА -->
 <div id="craft-panel" class="panel">
 <div class="panel-header"><span>🔨 Кузница</span><button class="panel-close" onclick="closePanel('craft-panel')">✕</button></div>
 <div class="panel-grid" id="craft-grid"></div>
 </div>
 
-<!-- МАГАЗИН -->
 <div id="shop-panel" class="panel">
 <div class="panel-header"><span>🏪 Таверна</span><button class="panel-close" onclick="closePanel('shop-panel')">✕</button></div>
 <div class="panel-grid" id="shop-grid"></div>
 </div>
 
-<!-- СМЕНА РАСЫ -->
 <div id="race-change-panel" class="panel">
 <div class="panel-header"><span>🎭 Перевоплощение</span><button class="panel-close" onclick="closePanel('race-change-panel')">✕</button></div>
 <div class="panel-grid" id="race-change-grid"></div>
 </div>
 
-<!-- МИНИ-ИГРЫ -->
 <div id="minigame-panel" class="panel">
 <div class="minigame-title" id="minigame-title">Мини-игра</div>
 <div class="minigame-area" id="minigame-area"></div>
@@ -396,7 +375,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <button class="minigame-btn" onclick="closeMinigame()">Закрыть</button>
 </div>
 
-<!-- ПРОКАЧКА -->
 <div id="level-up-panel" class="panel">
 <div class="panel-header"><span>✨ Новый уровень!</span><button class="panel-close" onclick="closePanel('level-up-panel')">✕</button></div>
 <p style="text-align:center;color:#c9a876;margin-bottom:10px;font-size:0.85em">Очки: <span id="skill-points" style="color:#ffd700;font-weight:bold;font-size:1.1em">0</span></p>
@@ -406,7 +384,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <div class="stat-row"><span>💪 Выносливость</span><span class="stat-val" id="end-val">5</span><button class="stat-btn" onclick="upgradeStat('end')">+</button></div>
 </div>
 
-<!-- НАСТРОЙКИ -->
 <div id="settings-panel" class="panel">
 <div class="panel-header"><span>⚙ Настройки</span><button class="panel-close" onclick="closePanel('settings-panel')">✕</button></div>
 <div class="settings-row"><label>🎨 Графика</label><select id="graphics-quality"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option></select></div>
@@ -415,39 +392,46 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <button class="upgrade-btn" onclick="applyGraphicsSettings()">✅ Применить</button>
 </div>
 
-<!-- ОБУЧЕНИЕ -->
 <div id="tutorial-panel" class="panel">
 <div class="panel-header"><span>📖 Обучение</span><button class="panel-close" onclick="closePanel('tutorial-panel')">✕</button></div>
 <div class="tutorial-content">
-<div class="tutorial-section"><h3>📱 Управление на телефоне</h3>
-<p><b style="color:#ffd700">Жёлтый круг слева</b> — джойстик</p>
+<div class="tutorial-section"><h3>📱 Телефон</h3>
+<p><b style="color:#ffd700">Джойстик слева</b> — движение</p>
 <p><b style="color:#ff4500">Красная кнопка ⚔️</b> — атака/сбор</p>
 <p><b style="color:#ffd700">Кнопки:</b> 📜 Миссии, 🎒 Рюкзак, 🔨 Крафт, 🎭 Раса, 🏪 Магазин, 📊 Навыки</p></div>
-<div class="tutorial-section"><h3>🖥️ Управление на ПК</h3>
+<div class="tutorial-section"><h3>🖥️ ПК — Игрок 1</h3>
 <p><span class="tutorial-key">WASD</span> движение • <span class="tutorial-key">Пробел</span> удар</p>
 <p><span class="tutorial-key">Q</span> миссии • <span class="tutorial-key">I</span> рюкзак • <span class="tutorial-key">C</span> крафт</p>
 <p><span class="tutorial-key">R</span> раса • <span class="tutorial-key">M</span> магазин • <span class="tutorial-key">L</span> навыки</p>
 <p><span class="tutorial-key">H</span> скрыть UI • <span class="tutorial-key">Esc</span> пауза</p></div>
-<div class="tutorial-section"><h3>🎭 Расы</h3>
-<p><b style="color:#88cc44">🍀 Хоббит</b> (ур.5) — +30% дроп</p>
-<p><b style="color:#4488ff">🛡️ Нуменорец</b> — +25% ко всему</p>
-<p><b style="color:#00ff88">🧝 Эльф</b> — +50% дерево</p>
-<p><b style="color:#ff6600">⛏️ Гном</b> — +50% камень</p>
-<p><b style="color:#9370db">🧙 Маг</b> — +25% опыт</p></div>
+<div class="tutorial-section"><h3>🖥️ ПК — Игрок 2 (кооператив)</h3>
+<p><span class="tutorial-key">↑↓←→</span> движение</p>
+<p><span class="tutorial-key">Enter</span> удар/сбор</p></div>
 <div class="tutorial-section"><h3>📖 Сюжет</h3>
 <p>Собери 7 частей Осколка Эльдории, победи Моргота и выбери судьбу мира!</p>
-<p>Поговори со <b style="color:#ffd700">Старейшиной</b> (синий кристалл на карте) чтобы начать сюжет.</p></div>
+<p>Найди <b style="color:#4488ff">синий кристалл</b> в центре карты — это Старейшина.</p></div>
+<div class="tutorial-section"><h3>🎭 Расы</h3>
+<p><b style="color:#88cc44">🍀 Хоббит</b> (ур.5) — +30% дроп, 🪓+⛏️</p>
+<p><b style="color:#4488ff">🛡️ Нуменорец</b> — +25% ко всему, 🪓+⛏️</p>
+<p><b style="color:#00ff88">🧝 Эльф</b> — +50% дерево, 🪓</p>
+<p><b style="color:#ff6600">⛏️ Гном</b> — +50% камень, ⛏️</p>
+<p><b style="color:#9370db">🧙 Маг</b> — +25% опыт, ❌</p></div>
 </div>
 </div>
 
-<!-- ЭКРАН КОНЦОВКИ -->
+<div id="dialogue-box">
+<div class="speaker" id="dialogue-speaker"></div>
+<div class="text" id="dialogue-text"></div>
+<div class="choices" id="dialogue-choices"></div>
+</div>
+
 <div id="endgame-screen">
 <h1 class="endgame-title" id="endgame-title">🏆 ПОБЕДА! 🏆</h1>
-<p class="endgame-subtitle" id="endgame-subtitle">Ты прошёл Хроники Осколка!</p>
+<p class="endgame-subtitle" id="endgame-subtitle"></p>
 <div class="endgame-message" id="endgame-message"></div>
 <div class="endgame-stats" id="endgame-stats"></div>
 <button class="endgame-btn" onclick="restartGame()">🔄 Начать заново</button>
-<button class="endgame-btn" onclick="closeEndgame()" style="background:linear-gradient(135deg,#8b4513,#d4a574);color:#fff8dc">▶ Продолжить играть</button>
+<button class="endgame-btn" onclick="closeEndgame()" style="background:linear-gradient(135deg,#8b4513,#d4a574);color:#fff8dc">▶ Продолжить</button>
 </div>
 
 <script>
@@ -461,6 +445,7 @@ const state = {
     graphics: { quality: 'high', fog: 0.008, shadow: 'high', renderScale: 1 },
     unlockedRaces: ['human', 'elf', 'dwarf', 'wizard'],
     currentRaceId: null,
+    waitingForP2: false,
     p1: {
         race: null, hp: 100, maxHp: 100, mp: 50, maxMp: 50,
         gold: 100, wood: 50, iron: 0, goldOre: 0, diamond: 0,
@@ -474,7 +459,7 @@ const state = {
         lives: 5, maxLives: 5, weaponLevel: 0,
         fishCaught: 0, potionsBrewed: 0, achievements: [],
         hasAxe: false, hasPickaxe: false,
-        racesChanged: 0, shardPieces: 0, storyProgress: 0
+        racesChanged: 0, shardPieces: 0, storyProgress: 0, endgameShown: false
     },
     p2: {
         race: null, hp: 100, maxHp: 100, mp: 50, maxMp: 50,
@@ -489,7 +474,7 @@ const state = {
         lives: 5, maxLives: 5, weaponLevel: 0,
         fishCaught: 0, potionsBrewed: 0, achievements: [],
         hasAxe: false, hasPickaxe: false,
-        racesChanged: 0, shardPieces: 0, storyProgress: 0
+        racesChanged: 0, shardPieces: 0, storyProgress: 0, endgameShown: false
     },
     controls: {
         p1: { up:'KeyW', down:'KeyS', left:'KeyA', right:'KeyD', attack:'Space', quest:'KeyQ', stats:'KeyL', inv:'KeyI', craft:'KeyC', race:'KeyR', shop:'KeyM' },
@@ -610,39 +595,703 @@ const ENDGAME_TASKS = [
     { id: 'quests10', name: 'Выполнить 10 квестов', icon: '📜', check: s => s.questsCompleted >= 10 }
 ];
 
-// ДИАЛОГИ СЮЖЕТА
 const DIALOGUES = {
     elder_intro: {
         speaker: '🧙 Старейшина Элронд',
-        text: 'Приветствую тебя, герой! Тысячи лет назад Тёмный Властелин Моргот разбил великий артефакт — Осколок Эльдории — на семь частей и рассеял их по миру. Теперь тьма надвигается, и только ты можешь собрать осколки и остановить его! Готов ли ты принять этот вызов?',
+        text: 'Приветствую тебя, герой! Тысячи лет назад Тёмный Властелин Моргот разбил великий артефакт — Осколок Эльдории — на семь частей. Теперь тьма надвигается, и только ты можешь собрать осколки и остановить его! Готов ли ты?',
         choices: [
-            { text: '⚔️ Я готов!', action: () => { state.p1.storyProgress = 1; closeDialogue(); notify('📜 Квест получен: Первые шаги!', 'legendary'); startQuest('s2'); }},
+            { text: '⚔️ Я готов!', action: () => { state.p1.storyProgress = 1; closeDialogue(); notify('📜 Квест: Первые шаги!', 'legendary'); startQuest('s2'); }},
             { text: '🤔 Расскажи больше...', action: () => showDialogue('elder_lore') }
         ]
     },
     elder_lore: {
         speaker: '🧙 Старейшина Элронд',
-        text: 'Осколок Эльдории — это источник всей магии в нашем мире. Когда он был цел, земли процветали. Но Моргот, древний злодей, разбил его, чтобы ослабить мир. Каждая часть осколка хранится в разных местах: в лесах, горах, водах, огне, ветре, тьме и свете. Собери все семь и ты сможешь восстановить баланс... или подчинить себе всё!',
+        text: 'Осколок Эльдории — источник всей магии. Моргот разбил его на 7 частей: Лес, Горы, Тьма, Вода, Огонь, Ветер и Свет. Собери все и ты сможешь восстановить баланс... или подчинить мир себе!',
         choices: [
-            { text: '⚔️ Я приму вызов!', action: () => { state.p1.storyProgress = 1; closeDialogue(); notify('📜 Квест получен: Первые шаги!', 'legendary'); startQuest('s2'); }},
+            { text: '⚔️ Я приму вызов!', action: () => { state.p1.storyProgress = 1; closeDialogue(); notify('📜 Квест: Первые шаги!', 'legendary'); startQuest('s2'); }},
             { text: '🔙 Назад', action: () => showDialogue('elder_intro') }
         ]
     },
     final_choice: {
         speaker: '👑 Моргот (побеждён)',
-        text: 'Ты победил меня, герой... Но теперь у тебя есть выбор. Используй силу Осколка для добра — и мир будет процветать вечно. Или подчини его себе — и станешь новым Властелином Эльдории. Что ты выберешь?',
+        text: 'Ты победил меня... Но теперь у тебя есть выбор. Используй Осколок для добра — мир будет процветать. Или подчини его себе — и станешь новым Властелином!',
         choices: [
-            { text: '✨ Использовать для добра (Светлая концовка)', action: () => showEndgameScreen('light') },
-            { text: '🌑 Подчинить себе (Тёмная концовка)', action: () => showEndgameScreen('dark') }
+            { text: '✨ Светлая концовка', action: () => showEndgameScreen('light') },
+            { text: '🌑 Тёмная концовка', action: () => showEndgameScreen('dark') }
         ]
     }
 };
 
-window.startGame = function(){
-    document.getElementById('presentation-screen').classList.add('hidden');
-    document.getElementById('main-menu').classList.remove('hidden');
+// ===== ПРЕЗЕНТАЦИЯ =====
+const PRESENTATION_SLIDES = [
+    {
+        title: '⚔ ХРОНИКИ ОСКОЛКА ⚔',
+        subtitle: 'Эпическая RPG-сага — полное объяснение',
+        content: `
+            <div class="speaker-box">
+                <div class="speaker-name">🎮 Привет, исследователь!</div>
+                <div class="speaker-text">
+                    Сейчас я расскажу тебе ВСЁ об этой игре: от сюжета до кода. 
+                    Ты узнаешь как она работает, что можно делать, и как создать свою собственную RPG!
+                    <br><br>
+                    <span class="highlight">Готов начать путешествие?</span>
+                </div>
+            </div>
+            <p style="margin-top:20px;color:#ffd700;font-size:1.1em">
+                📌 Используй кнопки <b>← Назад</b> и <b>Вперёд →</b> внизу экрана
+            </p>
+        `
+    },
+    {
+        title: '📖 СЮЖЕТ МИРА',
+        subtitle: 'Легенда Эльдории',
+        content: `
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-title">🌍 Давным-давно...</div>
+                    <div class="timeline-text">Великий артефакт <strong>Осколок Эльдории</strong> хранил баланс между светом и тьмой</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">😈 Тёмный Властелин</div>
+                    <div class="timeline-text">Моргот разбил Осколок на <strong>7 частей</strong> и рассеял их по миру</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">🦸 Ты — избранный</div>
+                    <div class="timeline-text">Последний герой, способный собрать осколки и остановить тьму</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">⚔️ Твоя миссия</div>
+                    <div class="timeline-text">Найти все 7 частей, победить Моргота и <strong>выбрать судьбу мира</strong></div>
+                </div>
+            </div>
+            <div class="code-box"><span class="code-comment">// Код квестов в JavaScript</span>
+<span class="code-keyword">const</span> QUESTS = {
+  story: [
+    {id:<span class="code-string">'s1'</span>, title:<span class="code-string">'Пробуждение героя'</span>,
+     desc:<span class="code-string">'Поговори со Старейшиной'</span>,
+     type:<span class="code-string">'talk'</span>, shard:<span class="code-keyword">false</span>, next:<span class="code-string">'s2'</span>},
+    {id:<span class="code-string">'s3'</span>, title:<span class="code-string">'Осколок Леса'</span>,
+     shard:<span class="code-keyword">true</span>} <span class="code-comment">// даёт часть Осколка!</span>
+  ]
+}</div>
+            <p style="color:#c9a876">Каждый квест с <code style="color:#00ff88">shard:true</code> даёт часть Осколка!</p>
+        `
+    },
+    {
+        title: '🎭 5 УНИКАЛЬНЫХ РАС',
+        subtitle: 'Каждая раса — уникальный стиль игры',
+        content: `
+            <div class="race-grid">
+                <div class="race-card">
+                    <div class="race-icon">🍀</div>
+                    <div class="race-name">Хоббит</div>
+                    <div class="race-bonus">+30% к дропу</div>
+                    <div style="font-size:0.8em;color:#ff8c42;margin-top:5px">🔒 Уровень 5</div>
+                    <div style="font-size:0.8em;color:#4caf50">🪓+⛏️</div>
+                </div>
+                <div class="race-card">
+                    <div class="race-icon">🛡️</div>
+                    <div class="race-name">Нуменорец</div>
+                    <div class="race-bonus">+25% ко всему</div>
+                    <div style="font-size:0.8em;color:#4caf50">🪓+⛏️</div>
+                </div>
+                <div class="race-card">
+                    <div class="race-icon">🧝</div>
+                    <div class="race-name">Эльф</div>
+                    <div class="race-bonus">+50% дерево</div>
+                    <div style="font-size:0.8em;color:#4caf50">🪓 Топор</div>
+                </div>
+                <div class="race-card">
+                    <div class="race-icon">⛏️</div>
+                    <div class="race-name">Гном</div>
+                    <div class="race-bonus">+50% камень</div>
+                    <div style="font-size:0.8em;color:#4caf50">⛏️ Кирка</div>
+                </div>
+                <div class="race-card">
+                    <div class="race-icon">🧙</div>
+                    <div class="race-name">Маг</div>
+                    <div class="race-bonus">+25% опыт</div>
+                    <div style="font-size:0.8em;color:#ff4500">❌ Нет инстр.</div>
+                </div>
+            </div>
+            <div class="code-box"><span class="code-comment">// Код расы — объект JavaScript</span>
+{ id:<span class="code-string">'elf'</span>, name:<span class="code-string">'Эльф'</span>, icon:<span class="code-string">'🧝'</span>,
+  hp:90, mp:80, speed:0.32,
+  color:0x00ff88, dmg:12,
+  str:4, agi:7, int:8, end:4,
+  bonus:<span class="code-string">'wood'</span>, bonusValue:1.5,
+  tools:[<span class="code-string">'axe'</span>] } <span class="code-comment">// даёт топор!</span></div>
+            <p style="color:#c9a876"><code style="color:#00ff88">tools:['axe']</code> — даёт топор для рубки деревьев!</p>
+        `
+    },
+    {
+        title: '⚙️ ИГРОВЫЕ МЕХАНИКИ',
+        subtitle: 'Что можно делать в игре',
+        content: `
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">⚔️</div>
+                    <div class="feature-title">Боевая система</div>
+                    <div class="feature-desc">Атака, криты, HP-бары врагов, анимация замаха</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔨</div>
+                    <div class="feature-title">Крафт</div>
+                    <div class="feature-desc">6 рецептов оружия и брони с требованиями</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎣</div>
+                    <div class="feature-title">Рыбалка</div>
+                    <div class="feature-desc">Мини-игра с индикатором и редкой добычей</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚗️</div>
+                    <div class="feature-title">Алхимия</div>
+                    <div class="feature-desc">Варка зелий из ингредиентов</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📜</div>
+                    <div class="feature-title">Квесты</div>
+                    <div class="feature-desc">Сюжетные, ежедневные и побочные задания</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <div class="feature-title">Достижения</div>
+                    <div class="feature-desc">10 достижений с золотыми наградами</div>
+                </div>
+            </div>
+            <div class="code-box"><span class="code-comment">// Как работает крафт</span>
+<span class="code-keyword">function</span> craftItem(id) {
+  <span class="code-keyword">const</span> r = CRAFT_RECIPES.find(x=>x.id===id);
+  <span class="code-comment">// Проверяем ресурсы</span>
+  <span class="code-keyword">const</span> can = Object.entries(r.cost).every(
+    ([res,amt]) => pData[res] >= amt
+  );
+  <span class="code-keyword">if</span>(!can) { notify(<span class="code-string">'Мало ресурсов!'</span>); <span class="code-keyword">return</span>; }
+  <span class="code-comment">// Списываем ресурсы</span>
+  Object.entries(r.cost).forEach(([res,amt]) => {
+    pData[res] -= amt;
+  });
+  <span class="code-comment">// Даём бонус</span>
+  <span class="code-keyword">if</span>(r.damage) pData.damage += r.damage;
+}</div>
+        `
+    },
+    {
+        title: '👥 КООПЕРАТИВ НА ДВОИХ',
+        subtitle: 'Играй с другом на одном компьютере!',
+        content: `
+            <p style="font-size:1.2em;margin-bottom:20px;color:#ffd700">
+                <strong>Split-screen</strong> — экран делится пополам, каждый видит своего персонажа!
+            </p>
+            <div class="feature-grid" style="grid-template-columns:1fr 1fr">
+                <div class="feature-card" style="border-color:#4488ff">
+                    <div class="feature-icon">🎮</div>
+                    <div class="feature-title">Игрок 1</div>
+                    <div class="feature-desc">
+                        <strong>Движение:</strong> WASD<br>
+                        <strong>Атака:</strong> Пробел<br>
+                        <strong>Меню:</strong> Q, I, C, R, M, L
+                    </div>
+                </div>
+                <div class="feature-card" style="border-color:#ff4500">
+                    <div class="feature-icon">🎮</div>
+                    <div class="feature-title">Игрок 2</div>
+                    <div class="feature-desc">
+                        <strong>Движение:</strong> Стрелки ↑↓←→<br>
+                        <strong>Атака:</strong> Enter<br>
+                        <strong>Меню:</strong> U, P, Y, T, H, O
+                    </div>
+                </div>
+            </div>
+            <div class="code-box"><span class="code-comment">// Split-screen рендеринг</span>
+<span class="code-keyword">if</span>(state.mode === 2 && player1 && player2) {
+  <span class="code-keyword">const</span> w = window.innerWidth;
+  <span class="code-keyword">const</span> h = window.innerHeight;
+  <span class="code-keyword">const</span> half = Math.floor(w / 2);
+  
+  <span class="code-comment">// Левая половина — Игрок 1</span>
+  renderer.setViewport(0, 0, half, h);
+  renderer.setScissor(0, 0, half, h);
+  renderer.render(scene, camera);
+  
+  <span class="code-comment">// Правая половина — Игрок 2</span>
+  renderer.setViewport(half, 0, w-half, h);
+  renderer.setScissor(half, 0, w-half, h);
+  renderer.render(scene, camera2);
+}</div>
+            <p style="color:#c9a876">Каждая камера следит за своим игроком!</p>
+        `
+    },
+    {
+        title: '💻 КАК РАБОТАЕТ КОД',
+        subtitle: 'Структура игры',
+        content: `
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🌐</div>
+                    <div class="feature-title">HTML</div>
+                    <div class="feature-desc">Структура страницы — меню, кнопки, панели</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <div class="feature-title">CSS</div>
+                    <div class="feature-desc">Стили — цвета, анимации, адаптивность</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚙️</div>
+                    <div class="feature-title">JavaScript</div>
+                    <div class="feature-desc">Логика — движение, бой, квесты</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎮</div>
+                    <div class="feature-title">Three.js</div>
+                    <div class="feature-desc">3D графика — мир, персонажи, свет</div>
+                </div>
+            </div>
+            <div class="code-box"><span class="code-comment">// Главный игровой цикл — 60 раз в секунду!</span>
+<span class="code-keyword">function</span> animate() {
+  requestAnimationFrame(animate); <span class="code-comment">// следующий кадр</span>
+  <span class="code-keyword">const</span> delta = Math.min((now-lastTime)/1000, 0.1);
+  
+  <span class="code-comment">// 1. Движение игрока</span>
+  <span class="code-keyword">if</span>(keys[<span class="code-string">'KeyW'</span>]) player1.position.z -= speed;
+  
+  <span class="code-comment">// 2. Движение врагов (ИИ)</span>
+  enemies.forEach(e => {
+    <span class="code-keyword">if</span>(distance < aggroRange) chasePlayer();
+  });
+  
+  <span class="code-comment">// 3. Рендеринг 3D мира</span>
+  renderer.render(scene, camera);
+  
+  <span class="code-comment">// 4. Обновление частиц</span>
+  particles.forEach(p => updateParticle(p));
+}</div>
+            <p style="color:#c9a876">Этот цикл работает <strong style="color:#ffd700">60 раз в секунду</strong>!</p>
+        `
+    },
+    {
+        title: '🧍 СОЗДАНИЕ ПЕРСОНАЖА',
+        subtitle: 'Как строится 3D модель',
+        content: `
+            <p style="margin-bottom:20px">Каждый персонаж собирается из <span class="highlight">геометрических фигур</span>:</p>
+            <div class="code-box"><span class="code-comment">// Создаём персонажа из частей</span>
+<span class="code-keyword">function</span> createCharacter(raceData) {
+  <span class="code-keyword">const</span> group = <span class="code-keyword">new</span> THREE.Group(); <span class="code-comment">// контейнер</span>
+  
+  <span class="code-comment">// Ноги — цилиндр</span>
+  <span class="code-keyword">const</span> leg = <span class="code-keyword">new</span> THREE.Mesh(
+    <span class="code-keyword">new</span> THREE.CylinderGeometry(0.2, 0.24, 1.0, 12),
+    <span class="code-keyword">new</span> THREE.MeshStandardMaterial({color: 0x2a1a0a})
+  );
+  leg.position.set(-0.24, 0.5, 0);
+  group.add(leg);
+  
+  <span class="code-comment">// Тело — цилиндр побольше</span>
+  <span class="code-keyword">const</span> body = <span class="code-keyword">new</span> THREE.Mesh(
+    <span class="code-keyword">new</span> THREE.CylinderGeometry(0.45, 0.5, 1.4, 12),
+    armorMaterial
+  );
+  body.position.y = 1.6;
+  group.add(body);
+  
+  <span class="code-comment">// Голова — сфера</span>
+  <span class="code-keyword">const</span> head = <span class="code-keyword">new</span> THREE.Mesh(
+    <span class="code-keyword">new</span> THREE.SphereGeometry(0.45, 24, 24),
+    skinMaterial
+  );
+  head.position.y = 2.5;
+  group.add(head);
+  
+  <span class="code-comment">// Уникальные части расы</span>
+  <span class="code-keyword">if</span>(raceData.id === <span class="code-string">'elf'</span>) {
+    <span class="code-comment">// Добавляем острые уши!</span>
+    <span class="code-keyword">const</span> ear = <span class="code-keyword">new</span> THREE.Mesh(
+      <span class="code-keyword">new</span> THREE.ConeGeometry(0.1, 0.7, 6),
+      skinMaterial
+    );
+    ear.position.set(-0.45, 2.55, 0);
+    ear.rotation.z = 1.7; <span class="code-comment">// наклон</span>
+    group.add(ear);
+  }
+  
+  <span class="code-keyword">return</span> group;
+}</div>
+            <p style="color:#c9a876">Каждая раса добавляет <strong style="color:#ffd700">уникальные детали</strong>: уши эльфа, рога гнома, шляпу мага!</p>
+        `
+    },
+    {
+        title: '🌍 СОЗДАНИЕ МИРА',
+        subtitle: 'Как генерируется ландшафт',
+        content: `
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🌱</div>
+                    <div class="feature-title">250 деревьев</div>
+                    <div class="feature-desc">Ствол + 2 кроны листвы</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🪨</div>
+                    <div class="feature-title">120 камней</div>
+                    <div class="feature-desc">Железо, золото, алмаз</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🌸</div>
+                    <div class="feature-title">120 цветов</div>
+                    <div class="feature-desc">4 разных цвета</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🍄</div>
+                    <div class="feature-title">50 грибов</div>
+                    <div class="feature-desc">Красные мухоморы</div>
+                </div>
+            </div>
+            <div class="code-box"><span class="code-comment">// Создаём землю с рельефом</span>
+<span class="code-keyword">const</span> groundGeo = <span class="code-keyword">new</span> THREE.PlaneGeometry(500, 500, 100, 100);
+<span class="code-keyword">const</span> positions = groundGeo.attributes.position;
+
+<span class="code-keyword">for</span>(<span class="code-keyword">let</span> i = 0; i < positions.count; i++) {
+  <span class="code-keyword">const</span> x = positions.getX(i);
+  <span class="code-keyword">const</span> y = positions.getY(i);
+  
+  <span class="code-comment">// Цвет зависит от позиции (биомы)</span>
+  <span class="code-keyword">let</span> color = <span class="code-keyword">new</span> THREE.Color(0x4a8c3f); <span class="code-comment">// трава</span>
+  <span class="code-keyword">if</span>(x < -80) color = <span class="code-keyword">new</span> THREE.Color(0x6b8cae); <span class="code-comment">// вода</span>
+  <span class="code-keyword">if</span>(x > 80) color = <span class="code-keyword">new</span> THREE.Color(0x5a5a5a); <span class="code-comment">// горы</span>
+  <span class="code-keyword">if</span>(y > 100) color = <span class="code-keyword">new</span> THREE.Color(0x1a1a1a); <span class="code-comment">// пустошь</span>
+  
+  <span class="code-comment">// Рельеф — синусоидальные холмы</span>
+  positions.setZ(i, 
+    Math.sin(x * 0.05) * Math.cos(y * 0.05) * 0.6
+  );
+}
+
+<span class="code-comment">// Создаём деревья случайно</span>
+<span class="code-keyword">for</span>(<span class="code-keyword">let</span> i = 0; i < 250; i++) {
+  <span class="code-keyword">const</span> x = (Math.random() - 0.5) * 450;
+  <span class="code-keyword">const</span> z = (Math.random() - 0.5) * 450;
+  createProp(<span class="code-string">'tree'</span>, x, z);
+}</div>
+            <p style="color:#c9a876">Мир <strong style="color:#ffd700">500×500 единиц</strong> с 4 биомами и рельефом!</p>
+        `
+    },
+    {
+        title: '⚔️ БОЕВАЯ СИСТЕМА',
+        subtitle: 'Как работает атака',
+        content: `
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <div class="feature-title">Дистанция</div>
+                    <div class="feature-desc">Радиус атаки 3 единицы</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💥</div>
+                    <div class="feature-title">Криты</div>
+                    <div class="feature-desc">Шанс = ловкость × 2%</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚔️</div>
+                    <div class="feature-title">Урон</div>
+                    <div class="feature-desc">База + сила × 2</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <div class="feature-title">Броня</div>
+                    <div class="feature-desc">Снижает получаемый урон</div>
+                </div>
+            </div>
+            <div class="code-box"><span class="code-comment">// Функция атаки</span>
+<span class="code-keyword">function</span> performAttack(player, pData) {
+  <span class="code-keyword">const</span> now = Date.now();
+  <span class="code-keyword">if</span>(now - lastAttackTime < 500) <span class="code-keyword">return</span>; <span class="code-comment">// кулдаун</span>
+  lastAttackTime = now;
+  
+  <span class="code-comment">// Анимация замаха</span>
+  <span class="code-keyword">const</span> weapon = player.userData.weapon;
+  weapon.userData.attacking = <span class="code-keyword">true</span>;
+  weapon.userData.attackStart = now;
+  
+  <span class="code-comment">// Расчёт урона</span>
+  <span class="code-keyword">const</span> baseDmg = pData.damage + pData.str * 2;
+  <span class="code-keyword">const</span> isCrit = Math.random() < pData.agi * 0.02;
+  <span class="code-keyword">const</span> dmg = isCrit ? baseDmg * 2 : baseDmg;
+  
+  <span class="code-comment">// Проверяем всех врагов в радиусе</span>
+  enemies.forEach(e => {
+    <span class="code-keyword">if</span>(e.position.distanceTo(player.position) < 3) {
+      e.userData.hp -= dmg;
+      <span class="code-keyword">if</span>(e.userData.hp <= 0) {
+        <span class="code-comment">// Враг умер — даём награду</span>
+        pData.gold += e.userData.goldReward;
+        pData.xp += e.userData.xpReward;
+        <span class="code-keyword">const</span> drop = rollDrop(DROP_TABLE.enemy);
+        <span class="code-keyword">if</span>(drop) addToInventory(drop);
+      }
+    }
+  });
+}</div>
+            <p style="color:#c9a876">Кулдаун <strong style="color:#ffd700">500мс</strong> между атаками, криты зависят от ловкости!</p>
+        `
+    },
+    {
+        title: '📜 СИСТЕМА КВЕСТОВ',
+        subtitle: 'Как работают задания',
+        content: `
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-title">1️⃣ Начало квеста</div>
+                    <div class="timeline-text">Игрок получает задание с целью и наградой</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">2️⃣ Прогресс</div>
+                    <div class="timeline-text">Действия игрока обновляют счётчик (убил врага, собрал ресурс)</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">3️⃣ Завершение</div>
+                    <div class="timeline-text">При достижении цели — награда (опыт, золото, репутация)</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">4️⃣ Следующий квест</div>
+                    <div class="timeline-text">Автоматически начинается следующий квест цепочки</div>
+                </div>
+            </div>
+            <div class="code-box"><span class="code-comment">// Обновление прогресса квеста</span>
+<span class="code-keyword">function</span> updateQuestProgress(type, target, amount) {
+  state.p1.activeQuests.forEach(q => {
+    <span class="code-keyword">if</span>(q.type === type) {
+      <span class="code-comment">// Проверяем соответствие цели</span>
+      <span class="code-keyword">if</span>(target === <span class="code-string">'any'</span> || q.target === target) {
+        q.progress += amount;
+        <span class="code-comment">// Квест выполнен?</span>
+        <span class="code-keyword">if</span>(q.progress >= q.count && !q.completed) {
+          q.completed = <span class="code-keyword">true</span>;
+          completeQuest(q); <span class="code-comment">// даём награду</span>
+          <span class="code-comment">// Удаляем из активных</span>
+          state.p1.activeQuests = 
+            state.p1.activeQuests.filter(x => x.id !== q.id);
+        }
+      }
+    }
+  });
+}</div>
+            <p style="color:#c9a876">Каждое действие (убийство, сбор) проверяет <strong style="color:#ffd700">все активные квесты</strong>!</p>
+        `
+    },
+    {
+        title: '🏆 ДВЕ КОНЦОВКИ',
+        subtitle: 'Выбор судьбы мира',
+        content: `
+            <p style="font-size:1.2em;margin-bottom:20px;text-align:center">
+                После победы над Морготом ты выбираешь судьбу мира!
+            </p>
+            <div class="ending-grid">
+                <div class="ending-card light">
+                    <div class="ending-icon">✨</div>
+                    <div class="ending-title">СВЕТЛАЯ КОНЦОВКА</div>
+                    <div class="ending-desc">
+                        Ты используешь силу Осколка для восстановления баланса. 
+                        Мир процветает, тьма отступает, и твоё имя навсегда вписано 
+                        в историю как имя величайшего героя!
+                        <br><br>
+                        <strong style="color:#4caf50">Мир спасён!</strong>
+                    </div>
+                </div>
+                <div class="ending-card dark">
+                    <div class="ending-icon">🌑</div>
+                    <div class="ending-title">ТЁМНАЯ КОНЦОВКА</div>
+                    <div class="ending-desc">
+                        Ты подчиняешь себе силу Осколка и становишься новым 
+                        правителем Эльдории. Мир содрогнулся под твоей властью... 
+                        Но была ли это победа?
+                        <br><br>
+                        <strong style="color:#ff4500">Ты стал Властелином!</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="code-box"><span class="code-comment">// Выбор концовки</span>
+<span class="code-keyword">function</span> showEndgameScreen(type) {
+  <span class="code-keyword">const</span> screen = document.getElementById(<span class="code-string">'endgame-screen'</span>);
+  screen.classList.add(<span class="code-string">'active'</span>);
+  
+  <span class="code-keyword">if</span>(type === <span class="code-string">'light'</span>) {
+    document.getElementById(<span class="code-string">'endgame-title'</span>).textContent = 
+      <span class="code-string">'✨ СВЕТЛАЯ КОНЦОВКА ✨'</span>;
+    document.getElementById(<span class="code-string">'endgame-message'</span>).textContent = 
+      <span class="code-string">'Ты использовал силу Осколка для добра!'</span>;
+  } <span class="code-keyword">else if</span>(type === <span class="code-string">'dark'</span>) {
+    document.getElementById(<span class="code-string">'endgame-title'</span>).textContent = 
+      <span class="code-string">'🌑 ТЁМНАЯ КОНЦОВКА 🌑'</span>;
+    document.getElementById(<span class="code-string">'endgame-message'</span>).textContent = 
+      <span class="code-string">'Ты подчинил Осколок себе!'</span>;
+  }
+  
+  <span class="code-comment">// Показываем статистику</span>
+  showStats();
+}</div>
+        `
+    },
+    {
+        title: '🎮 КАК ИГРАТЬ',
+        subtitle: 'План на первые 30 минут',
+        content: `
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-title">1. Выбери расу</div>
+                    <div class="timeline-text">Рекомендую <strong>Нуменорца</strong> — сбалансированный воин с обоими инструментами</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">2. Найди Старейшину</div>
+                    <div class="timeline-text">Синий кристалл в центре карты — поговори с ним чтобы начать сюжет</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">3. Убей 5 врагов</div>
+                    <div class="timeline-text">Зелёные орки — первые враги. Подойди и нажми Пробел/⚔️</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">4. Собери ресурсы</div>
+                    <div class="timeline-text">Руби деревья 🪵 и бей камни ⛏️ для крафта</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">5. Скрафти оружие</div>
+                    <div class="timeline-text">Железный меч: 5⛏️ + 50💰 → +20 урона</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">6. Разблокируй Хоббита</div>
+                    <div class="timeline-text">Достигни 5 уровня → смени расу на Хоббита для +30% дропа</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">7. Собери 7 частей Осколка</div>
+                    <div class="timeline-text">Выполняй сюжетные квесты — каждый даёт часть</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-title">8. Победи Моргота!</div>
+                    <div class="timeline-text">Финальный босс с 2000 HP. Выбери судьбу мира!</div>
+                </div>
+            </div>
+            <div class="speaker-box">
+                <div class="speaker-name">💡 Совет</div>
+                <div class="speaker-text">
+                    Открой вкладку <strong>👑 Финал</strong> в журнале квестов — там чеклист всех задач для концовки!
+                </div>
+            </div>
+        `
+    },
+    {
+        title: '🚀 ИТОГИ',
+        subtitle: 'Что мы создали вместе',
+        content: `
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <div class="feature-title">5 рас</div>
+                    <div class="feature-desc">С уникальными бонусами и инструментами</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <div class="feature-title">Кооператив</div>
+                    <div class="feature-desc">Split-screen для двоих на одном ПК</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <div class="feature-title">Сюжет</div>
+                    <div class="feature-desc">10 квестов + 7 частей Осколка</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <div class="feature-title">2 концовки</div>
+                    <div class="feature-desc">Светлая и тёмная судьба мира</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <div class="feature-title">Крафт</div>
+                    <div class="feature-desc">6 рецептов оружия и брони</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <div class="feature-title">Мини-игры</div>
+                    <div class="feature-desc">Рыбалка и алхимия</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <div class="feature-title">Достижения</div>
+                    <div class="feature-desc">10 штук с наградами</div>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">✅</div>
+                    <div class="feature-title">Мобильная версия</div>
+                    <div class="feature-desc">Джойстик + кнопки</div>
+                </div>
+            </div>
+            <div class="speaker-box">
+                <div class="speaker-name">🎉 Поздравляю!</div>
+                <div class="speaker-text">
+                    Ты создал полноценную RPG-игру с 3D графикой, сюжетом, кооперативом и двумя концовками! 
+                    Это настоящий achievement! 🏆
+                    <br><br>
+                    Теперь ты знаешь как работает каждая часть кода и можешь менять игру под себя!
+                </div>
+            </div>
+            <p style="text-align:center;margin-top:20px;color:#ffd700;font-size:1.2em">
+                <strong>Спасибо за игру! ⚔️</strong>
+            </p>
+        `
+    }
+];
+
+let currentSlide = 0;
+
+function renderSlide() {
+    const slide = PRESENTATION_SLIDES[currentSlide];
+    const container = document.getElementById('pres-slide-content');
+    container.innerHTML = `
+        <h1 class="pres-title">${slide.title}</h1>
+        <p class="pres-subtitle">${slide.subtitle}</p>
+        <div class="pres-content">${slide.content}</div>
+    `;
+    document.getElementById('pres-current').textContent = currentSlide + 1;
+    document.getElementById('pres-total').textContent = PRESENTATION_SLIDES.length;
+    document.getElementById('pres-prev').disabled = currentSlide === 0;
+    document.getElementById('pres-next').disabled = currentSlide === PRESENTATION_SLIDES.length - 1;
+}
+
+window.openPresentation = function() {
+    currentSlide = 0;
+    renderSlide();
+    document.getElementById('presentation-overlay').classList.add('active');
+    if(window.stopMusic) window.stopMusic();
 };
 
+window.closePresentation = function() {
+    document.getElementById('presentation-overlay').classList.remove('active');
+    if(window.musicEnabled && window.playMusic) window.playMusic('menu');
+};
+
+window.nextSlide = function() {
+    if(currentSlide < PRESENTATION_SLIDES.length - 1) {
+        currentSlide++;
+        renderSlide();
+    }
+};
+
+window.prevSlide = function() {
+    if(currentSlide > 0) {
+        currentSlide--;
+        renderSlide();
+    }
+};
+
+// Клавиши для презентации
+document.addEventListener('keydown', e => {
+    if(document.getElementById('presentation-overlay').classList.contains('active')) {
+        if(e.code === 'ArrowRight' || e.code === 'Space') nextSlide();
+        if(e.code === 'ArrowLeft') prevSlide();
+        if(e.code === 'Escape') closePresentation();
+    }
+});
+
+// ===== ИГРОВОЙ КОД =====
 window.showScreen = function(id){
     document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
     if(id) document.getElementById(id).classList.remove('hidden');
@@ -652,7 +1301,10 @@ window.closePanel = function(id){ document.getElementById(id).style.display='non
 
 window.selectMode = function(mode){
     state.mode = mode;
+    state.waitingForP2 = false;
     showScreen('race-screen');
+    document.getElementById('race-title').textContent = 'Игрок 1: Выбери расу';
+    document.getElementById('race-subtitle').textContent = 'Каждая раса даёт уникальный бонус!';
     renderRaceSelection();
 };
 
@@ -756,7 +1408,6 @@ function notify(text,rarity='common'){
     setTimeout(()=>{ if(d.parentNode) d.remove(); },2500);
 }
 
-// ДИАЛОГОВАЯ СИСТЕМА
 window.showDialogue = function(dialogueId){
     const d = DIALOGUES[dialogueId];
     if(!d) return;
@@ -874,34 +1525,38 @@ window.initPlayer = function(num,raceId){
     pData.int=race.int; pData.end=race.end;
     pData.hasAxe = race.tools.includes('axe');
     pData.hasPickaxe = race.tools.includes('pickaxe');
+    
     if(scene){
         const model=createDetailedCharacter(race,num===1);
-        model.position.set(num===1?-3:3,0,0);
+        model.position.set(num===1?-3:3, 0.5, 0); // Подняли на 0.5 чтобы не проваливался
         scene.add(model);
         if(num===1) player1=model;
         else player2=model;
     }
-    if(num===1){
+    
+    // КОМПЕРАТИВ: после выбора P1, показываем выбор P2
+    if(num===1 && state.mode===2){
+        state.waitingForP2 = true;
+        document.getElementById('race-title').textContent = 'Игрок 2: Выбери расу';
+        document.getElementById('race-subtitle').textContent = 'Второй игрок выбирает своего героя!';
+        renderRaceSelection();
+        return; // Не начинаем игру пока P2 не выберет
+    }
+    
+    // Начинаем игру только после выбора обоих игроков (или в одиночном режиме)
+    if(num===2 || state.mode===1){
         document.getElementById('race-screen').classList.add('hidden');
         document.getElementById('hud').style.display='block';
         document.querySelectorAll('.top-btn').forEach(b=>b.style.display='flex');
         const mc=document.getElementById('mobile-controls');
         if(mc&&(isMobile||currentDevice==='mobile'||('ontouchstart' in window))) mc.classList.add('active');
-        if(state.mode===1){
-            startQuest('s1');
-            generateDailyQuests();
-            spawnEnemies();
-            spawnMorgoth();
-            updateHUD();
-            window.playMusic('exploration');
-        } else {
-            document.getElementById('race-title').textContent='Игрок 2: Выбери расу';
+        
+        if(state.mode===2){
+            document.getElementById('p2-hud').style.display='block';
         }
-    } else {
-        document.getElementById('race-screen').classList.add('hidden');
-        document.getElementById('hud').style.display='block';
-        document.getElementById('p2-hud').style.display='block';
-        document.querySelectorAll('.top-btn').forEach(b=>b.style.display='flex');
+        
+        startQuest('s1');
+        generateDailyQuests();
         spawnEnemies();
         spawnMorgoth();
         updateHUD();
@@ -1052,7 +1707,7 @@ function createWorld(){
         if(y>100)c=new THREE.Color(0x1a1a1a);
         c.offsetHSL(0,0,(Math.random()-0.5)*0.12);
         gc.push(c.r,c.g,c.b);
-        gp.setZ(i,Math.sin(x*0.05)*Math.cos(y*0.05)*0.6);
+        gp.setZ(i,Math.sin(x*0.05)*Math.cos(y*0.05)*0.3); // Уменьшили рельеф чтобы не проваливаться
     }
     groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(gc,3));
     groundGeo.computeVertexNormals();
@@ -1145,7 +1800,7 @@ function spawnEnemy(type,x,z){
     const isElite=type==='elite';
     const race={id:'orc',color:isElite?0x8b0000:0x448844,dmg:isElite?25:12};
     const enemy=createDetailedCharacter(race,false);
-    enemy.position.set(x,0,z);
+    enemy.position.set(x,0.5,z); // Подняли на 0.5
     const hp=isElite?200:80;
     enemy.userData.enemyType=type;
     enemy.userData.hp=hp; enemy.userData.maxHp=hp;
@@ -1166,7 +1821,7 @@ function spawnMorgoth(){
     if(!scene) return;
     const race={id:'morgoth',color:0x4b0082,dmg:50};
     bossMorgoth=createDetailedCharacter(race,false);
-    bossMorgoth.position.set(0,0,-150);
+    bossMorgoth.position.set(0,0.5,-150);
     bossMorgoth.scale.multiplyScalar(2.5);
     bossMorgoth.userData.enemyType='boss';
     bossMorgoth.userData.hp=2000;
@@ -1554,7 +2209,7 @@ function completeQuest(q){
     state.p1.xp+=q.xp; state.p1.gold+=q.gold; state.p1.reputation+=q.rep;
     if(q.shard){
         state.p1.shardPieces = (state.p1.shardPieces||0) + 1;
-        notify(`✨ Получена часть Осколка! (${state.p1.shardPieces}/7)`, 'legendary');
+        notify(`✨ Часть Осколка! (${state.p1.shardPieces}/7)`, 'legendary');
     }
     notify(`✅ ${q.title}! +${q.xp}XP +${q.gold}💰`);
     playSound('levelup');
@@ -1621,19 +2276,19 @@ function renderEndgame(){
     const list=document.getElementById('quest-list');
     const pData=state.p1;
     let completedCount = 0;
-    let h='<div class="endgame-checklist">';
-    h+='<div class="endgame-checklist-title">👑 СПИСОК ДЕЛ ДЛЯ ФИНАЛА</div>';
+    let h='<div style="background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:12px;padding:15px;margin-bottom:15px">';
+    h+='<div style="color:#ffd700;font-size:1.1em;font-weight:bold;margin-bottom:10px;text-align:center">👑 СПИСОК ДЕЛ ДЛЯ ФИНАЛА</div>';
     h+=`<div style="color:#ffd700;text-align:center;margin-bottom:10px;font-size:0.9em">Собрано частей Осколка: ${pData.shardPieces||0}/7</div>`;
     ENDGAME_TASKS.forEach(task=>{
         const done = task.check(pData);
         if(done) completedCount++;
-        h+=`<div class="endgame-task">
-            <span class="task-icon">${task.icon}</span>
-            <span class="task-text ${done?'done':''}">${task.name}</span>
-            <span class="task-check ${done?'done':'pending'}">${done?'✅':'❌'}</span>
+        h+=`<div style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid rgba(139,69,19,0.3);font-size:0.9em">
+            <span style="margin-right:8px;font-size:1.2em">${task.icon}</span>
+            <span style="color:${done?'#4caf50':'#c9a876'};flex:1;${done?'text-decoration:line-through':''}">${task.name}</span>
+            <span style="color:${done?'#4caf50':'#ff4500'};margin-left:8px">${done?'✅':'❌'}</span>
         </div>`;
     });
-    h+=`<div class="endgame-progress">Выполнено: ${completedCount}/${ENDGAME_TASKS.length}</div>`;
+    h+=`<div style="margin-top:10px;text-align:center;color:#ffd700;font-size:1em;font-weight:bold">Выполнено: ${completedCount}/${ENDGAME_TASKS.length}</div>`;
     h+='</div>';
     if(completedCount === ENDGAME_TASKS.length && (pData.shardPieces||0) >= 7){
         h+='<button class="btn-primary" onclick="startFinalBattle()" style="width:100%;margin-top:10px">⚔️ НАЧАТЬ ФИНАЛЬНУЮ БИТВУ!</button>';
@@ -1645,7 +2300,7 @@ function renderEndgame(){
 
 window.startFinalBattle = function(){
     if(bossMorgoth){
-        bossMorgoth.position.set(player1.position.x, 0, player1.position.z - 30);
+        bossMorgoth.position.set(player1.position.x, 0.5, player1.position.z - 30);
         document.getElementById('boss-hp-bar').style.display='block';
         notify('🐉 МОРГОТ ПОЯВИЛСЯ! БИТВА НАЧИНАЕТСЯ!', 'legendary');
         playSound('boss');
@@ -1918,6 +2573,8 @@ function animate(){
             player1.position.x=clampedX;
             player1.position.z=clampedZ;
         }
+        // НЕ ДАЁМ ПРОВАЛИТЬСЯ ПОД ЗЕМЛЮ
+        if(player1.position.y < 0.5) player1.position.y = 0.5;
         player1.rotation.y=Math.atan2(p1X,p1Z);
         if(player1.userData.legL){player1.userData.legL.rotation.x=Math.sin(time*9)*0.6;player1.userData.legR.rotation.x=-Math.sin(time*9)*0.6;}
         if(player1.userData.armL){player1.userData.armL.rotation.x=-Math.sin(time*9)*0.5;player1.userData.armR.rotation.x=Math.sin(time*9)*0.5;}
@@ -1945,6 +2602,7 @@ function animate(){
                 player2.position.x=clampedX;
                 player2.position.z=clampedZ;
             }
+            if(player2.position.y < 0.5) player2.position.y = 0.5;
             player2.rotation.y=Math.atan2(p2X,p2Z);
             if(player2.userData.legL){player2.userData.legL.rotation.x=Math.sin(time*9)*0.6;player2.userData.legR.rotation.x=-Math.sin(time*9)*0.6;}
             if(player2.userData.armL){player2.userData.armL.rotation.x=-Math.sin(time*9)*0.5;player2.userData.armR.rotation.x=Math.sin(time*9)*0.5;}
@@ -1964,21 +2622,25 @@ function animate(){
     if(player1&&player1.userData.ring)player1.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
     if(player2&&player2.userData.ring)player2.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
 
+    // Камеры
     if(player1){
         const off=new THREE.Vector3(state.cameraDist,state.cameraDist,state.cameraDist);
         camera.position.lerp(player1.position.clone().add(off),0.1);
         camera.lookAt(player1.position);
     }
+    if(player2 && state.mode===2){
+        const off=new THREE.Vector3(state.cameraDist,state.cameraDist,state.cameraDist);
+        camera2.position.lerp(player2.position.clone().add(off),0.1);
+        camera2.lookAt(player2.position);
+    }
 
+    // Рендеринг
     if(state.mode===2 && player1 && player2){
         const w=window.innerWidth,h=window.innerHeight,half=Math.floor(w/2);
         camera.aspect=half/h;
         camera.updateProjectionMatrix();
         camera2.aspect=half/h;
         camera2.updateProjectionMatrix();
-        const off=new THREE.Vector3(state.cameraDist,state.cameraDist,state.cameraDist);
-        camera2.position.lerp(player2.position.clone().add(off),0.1);
-        camera2.lookAt(player2.position);
         renderer.setScissorTest(true);
         renderer.setViewport(0,0,half,h);
         renderer.setScissor(0,0,half,h);
@@ -1993,6 +2655,7 @@ function animate(){
         renderer.render(scene,camera);
     }
 
+    // Враги
     enemies.forEach(e=>{
         if(!player1) return;
         const d=e.position.distanceTo(player1.position);
@@ -2015,7 +2678,7 @@ function animate(){
                 if(state.p1.hp<=0){
                     state.p1.lives--;
                     if(state.p1.lives<=0){notify('💀 ВСЕ ЖИЗНИ ПОТЕРЯНЫ!','legendary');state.isPaused=true;}
-                    else{playSound('death');state.p1.hp=state.p1.maxHp;player1.position.set(0,0,0);notify(`💀 Осталось: ${state.p1.lives}`);}
+                    else{playSound('death');state.p1.hp=state.p1.maxHp;player1.position.set(0,0.5,0);notify(`💀 Осталось: ${state.p1.lives}`);}
                     updateHUD();
                 }
             }
