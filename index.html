@@ -3,157 +3,177 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Хроники Осколка</title>
+<title>Хроники Осколка: Компакт</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
 body{overflow:hidden;background:#000;font-family:Georgia,serif;color:#f5e6c8}
 #canvas-container{width:100vw;height:100vh;position:absolute;inset:0;z-index:1}
 .screen{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,180,80,0.2),transparent 50%),radial-gradient(circle at 70% 80%,rgba(139,69,19,0.3),transparent 50%),linear-gradient(135deg,#1a0f08,#0a0806,#1a0f08);backdrop-filter:blur(15px);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;padding:20px}
 .hidden{display:none!important}
-h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;background:linear-gradient(90deg,#ffd700,#ff8c42,#ffd700);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite;font-weight:900;letter-spacing:2px}
+h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;background:linear-gradient(90deg,#ffd700,#ff8c42,#ffd700);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite;font-weight:900;letter-spacing:2px}
 @keyframes shine{to{background-position:300% center}}
-.subtitle{color:#c9a876;margin-bottom:25px;font-size:clamp(0.9em,3vw,1.1em);text-align:center;max-width:600px;line-height:1.5;font-style:italic;padding:0 10px}
-.btn-primary{background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:2px solid #ffd700;padding:14px 35px;color:#fff8dc;font-size:clamp(0.95em,3.5vw,1.15em);font-weight:bold;border-radius:10px;cursor:pointer;margin:8px;box-shadow:0 5px 25px rgba(139,69,19,0.8);transition:all 0.3s;letter-spacing:1px;text-transform:uppercase}
-.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 8px 30px rgba(255,215,0,0.6)}
-.btn-primary:disabled{opacity:0.35;cursor:not-allowed;filter:grayscale(0.7);transform:none!important}
-.btn-secondary{background:rgba(139,69,19,0.4);border:1px solid #8b4513;padding:12px 28px;color:#f5e6c8;font-size:clamp(0.85em,3vw,1em);border-radius:10px;cursor:pointer;margin:8px;transition:0.3s}
-.btn-secondary:hover{background:rgba(139,69,19,0.6);border-color:#ffd700;transform:translateY(-2px)}
-.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:1000px;padding:10px;width:98%}
-.card{background:linear-gradient(135deg,rgba(139,69,19,0.4),rgba(26,15,8,0.7));border:2px solid #8b4513;border-radius:12px;padding:14px;cursor:pointer;transition:all 0.3s;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,0.6)}
-.card:hover{transform:translateY(-4px);border-color:#ffd700;box-shadow:0 8px 25px rgba(255,215,0,0.4)}
+.subtitle{color:#c9a876;margin-bottom:20px;font-size:clamp(0.85em,3vw,1em);text-align:center;max-width:600px;line-height:1.4;font-style:italic;padding:0 10px}
+.btn-primary{background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:2px solid #ffd700;padding:12px 28px;color:#fff8dc;font-size:clamp(0.9em,3.5vw,1.1em);font-weight:bold;border-radius:10px;cursor:pointer;margin:6px;box-shadow:0 5px 20px rgba(139,69,19,0.8);transition:all 0.3s;letter-spacing:1px;text-transform:uppercase}
+.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 8px 25px rgba(255,215,0,0.6)}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;transform:none!important}
+.btn-secondary{background:rgba(139,69,19,0.4);border:1px solid #8b4513;padding:10px 22px;color:#f5e6c8;font-size:clamp(0.8em,3vw,0.95em);border-radius:10px;cursor:pointer;margin:6px;transition:0.3s}
+.btn-secondary:hover{background:rgba(139,69,19,0.6);border-color:#ffd700}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-width:1000px;padding:8px;width:98%}
+.card{background:linear-gradient(135deg,rgba(139,69,19,0.4),rgba(26,15,8,0.7));border:2px solid #8b4513;border-radius:10px;padding:10px;cursor:pointer;transition:all 0.3s;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.6)}
+.card:hover{transform:translateY(-3px);border-color:#ffd700}
 .card.locked{opacity:0.45;cursor:not-allowed;border-color:#555}
-.card-icon{font-size:clamp(1.8em,6vw,2.8em);margin-bottom:5px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.7));animation:iconFloat 3s ease-in-out infinite}
-@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.card h3{color:#ffd700;margin-bottom:4px;font-size:clamp(0.85em,3vw,1.05em)}
-.card p{font-size:clamp(0.65em,2.3vw,0.8em);color:#c9a876;line-height:1.3}
-.card .bonus{font-size:clamp(0.6em,2vw,0.75em);color:#4caf50;margin-top:4px;font-weight:bold}
-.card .lock-req{font-size:clamp(0.6em,2vw,0.75em);color:#ff4500;margin-top:4px;font-weight:bold}
-.card .lotr-line{font-size:clamp(0.55em,1.9vw,0.72em);color:#9370db;font-style:italic;margin-top:3px}
-#hud{position:absolute;top:10px;left:10px;pointer-events:none;z-index:12;display:none}
-.player-hud{padding:10px 12px;background:linear-gradient(135deg,rgba(26,15,8,0.95),rgba(139,69,19,0.7));backdrop-filter:blur(10px);border-radius:12px;border:2px solid #ffd700;font-size:11px;min-width:180px;max-width:220px;box-shadow:0 5px 20px rgba(0,0,0,0.8)}
-.bar-container{width:100%;height:8px;background:rgba(0,0,0,0.7);border-radius:4px;overflow:hidden;margin-top:4px;border:1px solid rgba(255,215,0,0.4)}
+.card-icon{font-size:clamp(1.6em,5vw,2.5em);margin-bottom:4px;filter:drop-shadow(0 0 6px rgba(255,215,0,0.7))}
+.card h3{color:#ffd700;margin-bottom:3px;font-size:clamp(0.8em,2.8vw,1em)}
+.card p{font-size:clamp(0.6em,2vw,0.75em);color:#c9a876;line-height:1.2}
+.card .bonus{font-size:clamp(0.55em,1.8vw,0.7em);color:#4caf50;margin-top:3px;font-weight:bold}
+.card .lock-req{font-size:clamp(0.55em,1.8vw,0.7em);color:#ff4500;margin-top:3px;font-weight:bold}
+.card .lotr-line{font-size:clamp(0.5em,1.7vw,0.65em);color:#9370db;font-style:italic;margin-top:2px}
+
+/* КОМПАКТНЫЙ HUD */
+#hud{position:absolute;top:8px;left:8px;pointer-events:none;z-index:12;display:none}
+.player-hud{padding:6px 8px;background:linear-gradient(135deg,rgba(26,15,8,0.95),rgba(139,69,19,0.7));backdrop-filter:blur(8px);border-radius:8px;border:2px solid #ffd700;font-size:9px;min-width:140px;max-width:170px;box-shadow:0 4px 12px rgba(0,0,0,0.8)}
+.bar-container{width:100%;height:6px;background:rgba(0,0,0,0.7);border-radius:3px;overflow:hidden;margin-top:3px;border:1px solid rgba(255,215,0,0.3)}
 .hp-fill{height:100%;background:linear-gradient(90deg,#8b0000,#ff4500);transition:width 0.4s}
 .mp-fill{height:100%;background:linear-gradient(90deg,#00008b,#4169e1)}
 .xp-fill{height:100%;background:linear-gradient(90deg,#4b0082,#9370db)}
-.stat-line{display:flex;justify-content:space-between;margin-top:3px;font-size:10px}
-.resources-line{margin-top:4px;color:#ffd700;font-size:10px;font-weight:bold}
-.stats-line{margin-top:3px;color:#ff8c42;font-size:9px}
-.lives-line{margin-top:3px;color:#ff4500;font-size:10px;font-weight:bold}
-.rep-line{margin-top:3px;color:#9370db;font-size:9px}
-.top-btn{position:absolute;top:10px;background:rgba(26,15,8,0.9);border:2px solid #ffd700;color:#ffd700;width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:1.2em;display:none;align-items:center;justify-content:center;z-index:15;pointer-events:auto;transition:all 0.2s}
+.stat-line{display:flex;justify-content:space-between;margin-top:2px;font-size:9px}
+.resources-line{margin-top:3px;color:#ffd700;font-size:9px;font-weight:bold}
+.lives-line{margin-top:2px;color:#ff4500;font-size:9px;font-weight:bold}
+
+/* ИНСТРУМЕНТЫ */
+#tools-display{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(26,15,8,0.9);border:2px solid #ffd700;border-radius:8px;padding:5px 10px;font-size:10px;color:#ffd700;display:none;z-index:12;box-shadow:0 4px 12px rgba(0,0,0,0.8)}
+#tools-display .tool{margin:0 4px}
+#tools-display .tool.active{color:#4caf50;text-shadow:0 0 5px #4caf50}
+#tools-display .tool.locked{color:#ff4500;opacity:0.6}
+
+.top-btn{position:absolute;top:8px;background:rgba(26,15,8,0.9);border:2px solid #ffd700;color:#ffd700;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1em;display:none;align-items:center;justify-content:center;z-index:15;pointer-events:auto;transition:all 0.2s}
 .top-btn:hover{transform:scale(1.1);background:rgba(255,215,0,0.2)}
-#pause-btn{right:10px}
-#music-toggle{right:60px}
-#ui-toggle{right:110px}
-#notifications{position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;z-index:20;max-width:92%;pointer-events:none}
-.notify{background:linear-gradient(135deg,rgba(26,15,8,0.97),rgba(139,69,19,0.85));color:#ffd700;padding:10px 20px;border-radius:12px;margin-bottom:8px;font-weight:bold;animation:fadeUp 3s forwards;border:2px solid #ffd700;font-size:clamp(0.85em,3.5vw,1.1em);box-shadow:0 5px 20px rgba(0,0,0,0.8)}
+#pause-btn{right:8px}
+#music-toggle{right:50px}
+#ui-toggle{right:92px}
+
+#notifications{position:absolute;top:10%;left:50%;transform:translateX(-50%);text-align:center;z-index:20;max-width:90%;pointer-events:none}
+.notify{background:linear-gradient(135deg,rgba(26,15,8,0.97),rgba(139,69,19,0.85));color:#ffd700;padding:8px 16px;border-radius:10px;margin-bottom:6px;font-weight:bold;animation:fadeUp 3s forwards;border:2px solid #ffd700;font-size:clamp(0.8em,3vw,1em);box-shadow:0 4px 15px rgba(0,0,0,0.8)}
 .notify.rare{color:#d8b4fe;border-color:#9370db}
 .notify.epic{color:#ff8c42;border-color:#ff4500}
-.notify.legendary{color:#ffd700;border-color:#ffd700}
-@keyframes fadeUp{0%{opacity:0;transform:translateY(20px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
-#mobile-controls{position:absolute;bottom:0;left:0;width:100%;height:200px;display:none;pointer-events:none;z-index:14}
+.notify.legendary{color:#ffd700;border-color:#ffd700;font-size:clamp(0.9em,3.5vw,1.2em)}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(15px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-15px)}}
+
+#mobile-controls{position:absolute;bottom:0;left:0;width:100%;height:180px;display:none;pointer-events:none;z-index:14}
 #mobile-controls.active{display:block!important}
-.joystick-zone{position:absolute;bottom:25px;left:20px;width:120px;height:120px;background:radial-gradient(circle,rgba(139,69,19,0.4),rgba(26,15,8,0.6));border-radius:50%;border:3px solid #ffd700;pointer-events:auto}
-.joystick-knob{position:absolute;top:50%;left:50%;width:52px;height:52px;background:radial-gradient(circle at 30% 30%,#ffd700,#8b4513);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 15px rgba(255,215,0,0.7);border:2px solid #fff8dc}
-.action-buttons{position:absolute;bottom:25px;right:15px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;pointer-events:auto}
-.action-btn{width:56px;height:56px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,rgba(26,15,8,0.9),rgba(139,69,19,0.7));color:#ffd700;font-weight:bold;font-size:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;box-shadow:0 3px 10px rgba(0,0,0,0.6)}
+.joystick-zone{position:absolute;bottom:20px;left:15px;width:100px;height:100px;background:radial-gradient(circle,rgba(139,69,19,0.4),rgba(26,15,8,0.6));border-radius:50%;border:3px solid #ffd700;pointer-events:auto}
+.joystick-knob{position:absolute;top:50%;left:50%;width:44px;height:44px;background:radial-gradient(circle at 30% 30%,#ffd700,#8b4513);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 12px rgba(255,215,0,0.7);border:2px solid #fff8dc}
+.action-buttons{position:absolute;bottom:20px;right:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;pointer-events:auto}
+.action-btn{width:48px;height:48px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,rgba(26,15,8,0.9),rgba(139,69,19,0.7));color:#ffd700;font-weight:bold;font-size:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;box-shadow:0 3px 8px rgba(0,0,0,0.6)}
 .action-btn:active{transform:scale(0.88)}
-.action-btn .btn-emoji{font-size:16px;line-height:1}
-.btn-attack{width:68px;height:68px;border-color:#ff4500;color:#ff4500;font-size:10px;border-width:3px}
-.btn-attack .btn-emoji{font-size:20px}
-.panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(94vw,550px);max-height:82vh;overflow-y:auto;background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));border:3px solid #ffd700;border-radius:18px;padding:18px;display:none;pointer-events:auto;z-index:70;box-shadow:0 15px 50px rgba(0,0,0,0.9)}
-.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:#ffd700;font-size:clamp(1em,4vw,1.4em);font-weight:bold}
-.panel-close{background:rgba(255,69,0,0.3);border:1px solid #ff4500;color:#ff8c42;width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:1.1em}
-.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
-.panel-item{padding:12px;background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:10px;cursor:pointer;transition:all 0.2s;position:relative}
+.action-btn .btn-emoji{font-size:14px;line-height:1}
+.btn-attack{width:58px;height:58px;border-color:#ff4500;color:#ff4500;font-size:9px;border-width:3px}
+.btn-attack .btn-emoji{font-size:18px}
+
+/* ПАНЕЛИ С ПРОКРУТКОЙ */
+.panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,500px);max-height:80vh;overflow-y:auto;background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));border:3px solid #ffd700;border-radius:16px;padding:14px;display:none;pointer-events:auto;z-index:70;box-shadow:0 12px 40px rgba(0,0,0,0.9)}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#ffd700;font-size:clamp(0.9em,3.5vw,1.2em);font-weight:bold;position:sticky;top:0;background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));padding:4px 0;z-index:2}
+.panel-close{background:rgba(255,69,0,0.3);border:1px solid #ff4500;color:#ff8c42;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:1em;flex-shrink:0}
+.panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
+.panel-item{padding:10px;background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:8px;cursor:pointer;transition:all 0.2s;position:relative}
 .panel-item:hover{border-color:#ffd700;background:rgba(255,215,0,0.12)}
-.panel-item.can{border-color:#4caf50;box-shadow:0 0 12px rgba(76,175,80,0.5)}
+.panel-item:active{transform:scale(0.95)}
+.panel-item.can{border-color:#4caf50;box-shadow:0 0 10px rgba(76,175,80,0.5)}
 .panel-item.cant,.panel-item.locked{opacity:0.45}
-.panel-item-name{color:#ffd700;font-weight:bold;margin-bottom:4px;font-size:clamp(0.8em,3vw,0.95em)}
-.panel-item-desc{color:#c9a876;font-size:clamp(0.65em,2.4vw,0.8em);margin-bottom:6px}
-.panel-item-cost{color:#ff8c42;font-size:clamp(0.6em,2.2vw,0.75em)}
+.panel-item-name{color:#ffd700;font-weight:bold;margin-bottom:3px;font-size:clamp(0.75em,2.8vw,0.9em)}
+.panel-item-desc{color:#c9a876;font-size:clamp(0.6em,2.2vw,0.75em);margin-bottom:4px;line-height:1.2}
+.panel-item-cost{color:#ff8c42;font-size:clamp(0.55em,2vw,0.7em)}
+.panel-item .tool-req{color:#ff8c42;font-size:clamp(0.55em,2vw,0.7em);margin-top:3px}
+.panel-item .tool-req.have{color:#4caf50}
 .panel-item.current{border-color:#4caf50}
-.panel-item .lock-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.8em;opacity:0.7}
-.panel-status{font-size:clamp(0.6em,2.2vw,0.72em);margin-top:4px}
-.quest-tabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
-.quest-tab{flex:1;min-width:70px;padding:7px 4px;background:rgba(139,69,19,0.4);border:1px solid #8b4513;border-radius:8px;color:#c9a876;cursor:pointer;text-align:center;font-size:clamp(0.65em,2.4vw,0.8em)}
+.panel-item .lock-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.5em;opacity:0.7}
+.panel-status{font-size:clamp(0.55em,2vw,0.7em);margin-top:3px}
+
+.quest-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.quest-tab{flex:1;min-width:60px;padding:6px 3px;background:rgba(139,69,19,0.4);border:1px solid #8b4513;border-radius:6px;color:#c9a876;cursor:pointer;text-align:center;font-size:clamp(0.6em,2.2vw,0.75em)}
 .quest-tab.active{background:rgba(255,215,0,0.25);border-color:#ffd700;color:#ffd700}
-.quest-item{padding:10px;margin-bottom:8px;background:rgba(0,0,0,0.5);border-radius:10px;border-left:4px solid #ffd700}
+.quest-item{padding:8px;margin-bottom:6px;background:rgba(0,0,0,0.5);border-radius:8px;border-left:3px solid #ffd700}
 .quest-item.completed{border-left-color:#4caf50;opacity:0.7}
-.quest-title{color:#ffd700;font-weight:bold;margin-bottom:3px;font-size:clamp(0.8em,3vw,0.95em)}
-.quest-desc{color:#c9a876;font-size:clamp(0.65em,2.4vw,0.8em);margin-bottom:5px}
-.quest-progress-bar{height:6px;background:rgba(0,0,0,0.7);border-radius:3px;overflow:hidden}
+.quest-title{color:#ffd700;font-weight:bold;margin-bottom:2px;font-size:clamp(0.75em,2.8vw,0.9em)}
+.quest-desc{color:#c9a876;font-size:clamp(0.6em,2.2vw,0.75em);margin-bottom:4px}
+.quest-progress-bar{height:5px;background:rgba(0,0,0,0.7);border-radius:2px;overflow:hidden}
 .quest-progress-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff8c42);transition:width 0.5s}
-.quest-reward{color:#4caf50;font-size:clamp(0.6em,2.2vw,0.72em);margin-top:4px}
-.quest-count{font-size:clamp(0.6em,2.2vw,0.72em);color:#c9a876;margin-top:2px}
-.inv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#ffd700;font-weight:bold;font-size:clamp(0.85em,3.2vw,1.05em)}
-.inv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
-.inv-slot{aspect-ratio:1;background:rgba(0,0,0,0.7);border:2px solid #8b4513;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s}
-.inv-slot:hover{border-color:#ffd700;transform:scale(1.08)}
-.inv-slot .slot-icon{font-size:clamp(1em,4vw,1.5em)}
-.inv-slot .name{font-size:clamp(0.45em,1.6vw,0.6em);color:#c9a876;text-align:center}
+.quest-reward{color:#4caf50;font-size:clamp(0.55em,2vw,0.7em);margin-top:3px}
+.quest-count{font-size:clamp(0.55em,2vw,0.7em);color:#c9a876}
+
+.inv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#ffd700;font-weight:bold;font-size:clamp(0.8em,3vw,1em)}
+.inv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}
+.inv-slot{aspect-ratio:1;background:rgba(0,0,0,0.7);border:2px solid #8b4513;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s}
+.inv-slot:hover{border-color:#ffd700;transform:scale(1.05)}
+.inv-slot:active{transform:scale(0.95)}
+.inv-slot .slot-icon{font-size:clamp(0.9em,3.5vw,1.3em)}
+.inv-slot .name{font-size:clamp(0.4em,1.4vw,0.55em);color:#c9a876;text-align:center;line-height:1}
 .inv-slot.rare{border-color:#9370db}
 .inv-slot.epic{border-color:#ff4500}
 .inv-slot.legendary{border-color:#ffd700}
-.upgrade-btn{width:100%;padding:8px;background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:1px solid #ffd700;color:#fff8dc;border-radius:8px;cursor:pointer;font-size:clamp(0.7em,2.6vw,0.85em);font-weight:bold;margin-top:5px}
-.upgrade-btn:hover{transform:translateY(-2px)}
+.upgrade-btn{width:100%;padding:7px;background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:1px solid #ffd700;color:#fff8dc;border-radius:6px;cursor:pointer;font-size:clamp(0.65em,2.4vw,0.8em);font-weight:bold;margin-top:4px}
+.upgrade-btn:hover{transform:translateY(-1px)}
 .upgrade-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
-.stat-row{display:flex;justify-content:space-between;align-items:center;padding:10px;margin:8px 0;background:rgba(0,0,0,0.5);border-radius:10px;border:1px solid #8b4513}
-.stat-row span:first-child{font-size:clamp(0.75em,2.8vw,0.9em)}
-.stat-val{font-size:clamp(0.85em,3.2vw,1em);font-weight:bold;color:#ffd700}
-.stat-btn{width:36px;height:36px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,#8b4513,#d4a574);color:#fff8dc;font-weight:bold;font-size:1.2em;cursor:pointer}
-.stat-btn:hover{transform:scale(1.15)}
+
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:8px;margin:6px 0;background:rgba(0,0,0,0.5);border-radius:8px;border:1px solid #8b4513}
+.stat-row span:first-child{font-size:clamp(0.7em,2.6vw,0.85em)}
+.stat-val{font-size:clamp(0.8em,3vw,0.95em);font-weight:bold;color:#ffd700}
+.stat-btn{width:32px;height:32px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,#8b4513,#d4a574);color:#fff8dc;font-weight:bold;font-size:1.1em;cursor:pointer}
+.stat-btn:hover{transform:scale(1.1)}
 .stat-btn:disabled{opacity:0.3;cursor:not-allowed;transform:none}
-.settings-row{display:flex;justify-content:space-between;align-items:center;padding:10px;margin:6px 0;background:rgba(0,0,0,0.5);border-radius:10px;border:1px solid #8b4513;gap:10px}
-.settings-row label{color:#f5e6c8;font-size:clamp(0.75em,2.8vw,0.9em)}
-.settings-row select{background:rgba(139,69,19,0.6);border:1px solid #ffd700;color:#ffd700;padding:6px 10px;border-radius:8px;font-size:clamp(0.7em,2.6vw,0.85em);max-width:55%}
+
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:8px;margin:5px 0;background:rgba(0,0,0,0.5);border-radius:8px;border:1px solid #8b4513;gap:8px}
+.settings-row label{color:#f5e6c8;font-size:clamp(0.7em,2.6vw,0.85em)}
+.settings-row select{background:rgba(139,69,19,0.6);border:1px solid #ffd700;color:#ffd700;padding:5px 8px;border-radius:6px;font-size:clamp(0.65em,2.4vw,0.8em);max-width:50%}
 .settings-row select option{background:#1a0f08}
-.tutorial-section{margin-bottom:16px}
-.tutorial-section h3{color:#ffd700;margin-bottom:8px;font-size:clamp(0.9em,3.4vw,1.1em)}
-.tutorial-section p{color:#c9a876;line-height:1.6;margin-bottom:6px;font-size:clamp(0.75em,2.8vw,0.9em)}
-.tutorial-key{display:inline-block;background:rgba(255,215,0,0.25);border:1px solid #ffd700;padding:2px 7px;border-radius:5px;color:#ffd700;font-weight:bold;margin:1px 2px}
-#durability-display{position:absolute;top:60px;right:10px;background:rgba(0,0,0,0.75);border:2px solid #ffd700;border-radius:10px;padding:8px 12px;color:#ffd700;font-size:12px;font-weight:bold;display:none;z-index:11}
-.durability-bar{width:100%;height:6px;background:rgba(255,255,255,0.2);border-radius:3px;margin-top:4px;overflow:hidden}
-.durability-fill{height:100%;background:linear-gradient(90deg,#ff4500,#ffd700);transition:width 0.3s}
-#save-indicator{position:absolute;bottom:15px;left:15px;padding:8px 16px;background:rgba(26,15,8,0.95);border:2px solid #4caf50;border-radius:10px;color:#4caf50;font-size:12px;display:none;z-index:14;font-weight:bold}
-.ui-hidden #hud,.ui-hidden #mobile-controls,.ui-hidden #notifications,.ui-hidden #save-indicator,.ui-hidden #durability-display{display:none!important}
-.ui-hidden .top-btn{display:none!important}
-#show-ui-btn{position:absolute;top:10px;right:10px;background:rgba(26,15,8,0.9);border:2px solid #ffd700;color:#ffd700;width:42px;height:42px;border-radius:10px;cursor:pointer;font-size:1.2em;display:none;align-items:center;justify-content:center;z-index:100}
-.ui-hidden #show-ui-btn{display:flex!important}
-.minigame-title{color:#ffd700;font-size:clamp(1.1em,4.5vw,1.6em);font-weight:bold;margin-bottom:14px;text-align:center}
-.minigame-area{width:100%;height:180px;background:rgba(0,0,0,0.6);border-radius:10px;margin-bottom:14px;position:relative;overflow:hidden;border:2px solid #8b4513}
-.fishing-bar{position:absolute;bottom:25px;left:50%;transform:translateX(-50%);width:80%;max-width:250px;height:22px;background:rgba(255,255,255,0.2);border-radius:11px;border:2px solid rgba(255,255,255,0.3)}
-.fishing-target{position:absolute;top:0;height:100%;background:linear-gradient(90deg,rgba(76,175,80,0.4),rgba(76,175,80,0.8),rgba(76,175,80,0.4));border-radius:11px}
-.fishing-indicator{position:absolute;top:0;width:10px;height:100%;background:linear-gradient(180deg,#ff4500,#ff6347);border-radius:5px}
-.minigame-btn{padding:10px 26px;background:linear-gradient(135deg,#8b4513,#d4a574);border:2px solid #ffd700;color:#fff8dc;border-radius:10px;cursor:pointer;font-size:clamp(0.85em,3.3vw,1.05em);font-weight:bold;margin:5px auto;display:block}
+
+/* ОБУЧЕНИЕ С ПРОКРУТКОЙ */
+.tutorial-content{max-height:60vh;overflow-y:auto;padding-right:5px}
+.tutorial-content::-webkit-scrollbar{width:6px}
+.tutorial-content::-webkit-scrollbar-track{background:rgba(0,0,0,0.3);border-radius:3px}
+.tutorial-content::-webkit-scrollbar-thumb{background:#ffd700;border-radius:3px}
+.tutorial-section{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(139,69,19,0.3)}
+.tutorial-section:last-child{border-bottom:none}
+.tutorial-section h3{color:#ffd700;margin-bottom:6px;font-size:clamp(0.85em,3.2vw,1em)}
+.tutorial-section p{color:#c9a876;line-height:1.5;margin-bottom:5px;font-size:clamp(0.7em,2.6vw,0.85em)}
+.tutorial-key{display:inline-block;background:rgba(255,215,0,0.25);border:1px solid #ffd700;padding:1px 5px;border-radius:4px;color:#ffd700;font-weight:bold;margin:1px 2px;font-size:0.9em}
+
+.minigame-title{color:#ffd700;font-size:clamp(1em,4vw,1.4em);font-weight:bold;margin-bottom:10px;text-align:center}
+.minigame-area{width:100%;height:160px;background:rgba(0,0,0,0.6);border-radius:8px;margin-bottom:10px;position:relative;overflow:hidden;border:2px solid #8b4513}
+.fishing-bar{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);width:80%;max-width:220px;height:20px;background:rgba(255,255,255,0.2);border-radius:10px;border:2px solid rgba(255,255,255,0.3)}
+.fishing-target{position:absolute;top:0;height:100%;background:linear-gradient(90deg,rgba(76,175,80,0.4),rgba(76,175,80,0.8),rgba(76,175,80,0.4));border-radius:10px}
+.fishing-indicator{position:absolute;top:0;width:8px;height:100%;background:linear-gradient(180deg,#ff4500,#ff6347);border-radius:4px}
+.minigame-btn{padding:8px 20px;background:linear-gradient(135deg,#8b4513,#d4a574);border:2px solid #ffd700;color:#fff8dc;border-radius:8px;cursor:pointer;font-size:clamp(0.8em,3vw,1em);font-weight:bold;margin:4px auto;display:block}
+.minigame-btn:active{transform:scale(0.95)}
+
 #damage-flash{position:absolute;inset:0;background:radial-gradient(circle,transparent 30%,rgba(255,0,0,0.5));pointer-events:none;opacity:0;transition:opacity 0.3s;z-index:11}
 #damage-flash.active{opacity:1}
+
 @media(max-width:480px){
-    .player-hud{min-width:160px;max-width:190px;font-size:9px;padding:8px 10px}
-    .stat-line,.resources-line,.stats-line,.lives-line,.rep-line{font-size:8px}
-    .action-btn{width:50px;height:50px;font-size:8px}
-    .action-btn .btn-emoji{font-size:14px}
-    .btn-attack{width:60px;height:60px;font-size:9px}
-    .btn-attack .btn-emoji{font-size:18px}
-    .joystick-zone{width:105px;height:105px}
-    .joystick-knob{width:46px;height:46px}
-    .top-btn{width:38px;height:38px;font-size:1em}
-    #pause-btn{right:8px}
-    #music-toggle{right:52px}
-    #ui-toggle{right:96px}
-    .panel{padding:14px;max-height:85vh}
+    .player-hud{min-width:130px;max-width:160px;font-size:8px;padding:5px 7px}
+    .action-btn{width:44px;height:44px;font-size:7px}
+    .action-btn .btn-emoji{font-size:12px}
+    .btn-attack{width:52px;height:52px;font-size:8px}
+    .btn-attack .btn-emoji{font-size:16px}
+    .joystick-zone{width:90px;height:90px}
+    .joystick-knob{width:40px;height:40px}
+    .top-btn{width:34px;height:34px;font-size:0.9em}
+    #pause-btn{right:6px}
+    #music-toggle{right:44px}
+    #ui-toggle{right:82px}
+    .panel{padding:12px;max-height:82vh}
     .choice-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(min-width:769px){
-    .player-hud{min-width:260px;font-size:12px;padding:14px 18px}
-    .action-btn{width:70px;height:70px;font-size:12px}
-    .btn-attack{width:85px;height:85px;font-size:14px}
-    .joystick-zone{width:150px;height:150px}
-    .joystick-knob{width:65px;height:65px}
-    .top-btn{width:48px;height:48px;font-size:1.5em}
-    #pause-btn{right:20px}
-    #music-toggle{right:80px}
-    #ui-toggle{right:140px}
+    .player-hud{min-width:200px;font-size:10px;padding:10px 14px}
+    .action-btn{width:60px;height:60px;font-size:10px}
+    .btn-attack{width:75px;height:75px;font-size:12px}
+    .joystick-zone{width:130px;height:130px}
+    .joystick-knob{width:56px;height:56px}
+    .top-btn{width:42px;height:42px;font-size:1.3em}
+    #pause-btn{right:15px}
+    #music-toggle{right:65px}
+    #ui-toggle{right:115px}
 }
 </style>
 </head>
@@ -161,15 +181,15 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 
 <div id="device-menu" class="screen">
 <h1>Хроники Осколка</h1>
-<p class="subtitle">Выберите ваше устройство</p>
+<p class="subtitle">Выберите устройство</p>
 <button class="btn-primary" onclick="selectDevice('pc')">🖥️ Компьютер</button>
 <button class="btn-primary" onclick="selectDevice('mobile')">📱 Телефон</button>
-<p style="color:#c9a876;margin-top:15px;font-size:0.8em;text-align:center">На телефоне интерфейс будет компактным,<br>а кооператив отключён (нужен большой экран)</p>
+<p style="color:#c9a876;margin-top:12px;font-size:0.75em;text-align:center">На телефоне кооператив отключён</p>
 </div>
 
 <div id="main-menu" class="screen hidden">
 <h1>Хроники Осколка</h1>
-<p class="subtitle">Властелин Эльдории</p>
+<p class="subtitle">Властелин Эльдории — Компакт</p>
 <button class="btn-primary" onclick="showScreen('mode-menu')">⚔ Начать поход</button>
 <button class="btn-secondary" onclick="loadGame()">💾 Загрузить</button>
 <button class="btn-secondary" onclick="openSettings()">⚙ Настройки</button>
@@ -178,7 +198,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 
 <div id="mode-menu" class="screen hidden">
 <h1>Режим похода</h1>
-<p class="subtitle">Выберите режим игры</p>
+<p class="subtitle">Выберите режим</p>
 <button class="btn-primary" onclick="selectMode(1)">🧙 Одинокий странник</button>
 <button class="btn-primary" id="btn-2p" onclick="tryCoop()">⚔ Братство (2 игрока)</button>
 <button class="btn-secondary" onclick="showScreen('main-menu')">← Назад</button>
@@ -186,7 +206,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 
 <div id="race-screen" class="screen hidden">
 <h1 id="race-title">Выбери свой народ</h1>
-<p class="subtitle">Каждая раса даёт уникальный бонус!</p>
+<p class="subtitle">Каждая раса даёт уникальный бонус и инструмент!</p>
 <div class="choice-grid" id="race-selection"></div>
 <button class="btn-secondary" onclick="showScreen('mode-menu')">← Назад</button>
 </div>
@@ -202,9 +222,9 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <div id="canvas-container"></div>
 <div id="damage-flash"></div>
 
-<div id="durability-display">
-<div>🔨 <span id="durability-percent">100</span>%</div>
-<div class="durability-bar"><div class="durability-fill" id="durability-fill" style="width:100%"></div></div>
+<div id="tools-display">
+<span class="tool" id="tool-axe">🪓 Топор</span>
+<span class="tool" id="tool-pick">⛏️ Кирка</span>
 </div>
 
 <div id="hud">
@@ -216,19 +236,16 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <div class="stat-line"><span>✨ Ур.<span id="level-text">1</span></span><span id="xp-text">0/100</span></div>
 <div class="bar-container"><div class="bar-fill xp-fill" id="xp-bar" style="width:0%"></div></div>
 <div class="resources-line">💰<span id="gold-text">0</span> 🪵<span id="wood-text">0</span> ⛏️<span id="iron-text">0</span> 🥇<span id="gold-ore-text">0</span> 💎<span id="diamond-text">0</span></div>
-<div class="stats-line">⚔<span id="str-text">5</span> 🏃<span id="agi-text">5</span> 🧠<span id="int-text">5</span> 💪<span id="end-text">5</span></div>
-<div class="lives-line">❤️ Жизни: <span id="lives-text">5</span>/5</div>
-<div class="rep-line">⭐ <span id="rep-text">0</span> | 🎒<span id="inv-text">0/10</span></div>
+<div class="lives-line">❤️ <span id="lives-text">5</span>/5</div>
 </div>
 </div>
 
 <button class="top-btn" id="ui-toggle" onclick="toggleUI()">👁️</button>
 <button class="top-btn" id="music-toggle" onclick="toggleMusic()">🎵</button>
 <button class="top-btn" id="pause-btn" onclick="togglePause()">⏸</button>
-<button id="show-ui-btn" onclick="toggleUI()">👁️</button>
+<button id="show-ui-btn" onclick="toggleUI()" style="position:absolute;top:8px;right:8px;background:rgba(26,15,8,0.9);border:2px solid #ffd700;color:#ffd700;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1em;display:none;align-items:center;justify-content:center;z-index:100">👁️</button>
 
 <div id="notifications"></div>
-<div id="save-indicator">💾 Сохранено</div>
 
 <div id="mobile-controls">
 <div class="joystick-zone" id="joystick"><div class="joystick-knob" id="joystick-knob"></div></div>
@@ -258,7 +275,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <div class="inv-header"><span>🎒 Рюкзак (<span id="inv-size-text">10</span>)</span><button class="panel-close" onclick="toggleInventory()">✕</button></div>
 <div class="inv-grid" id="inv-grid"></div>
 <button class="upgrade-btn" id="upgrade-inv-btn" onclick="upgradeInventory()">⬆ Улучшить рюкзак</button>
-<button class="upgrade-btn" onclick="openCraft()">🔨 Крафт оружия</button>
+<button class="upgrade-btn" onclick="openCraft()">🔨 Крафт</button>
 <button class="upgrade-btn" onclick="openShop()">🏪 Магазин</button>
 <button class="upgrade-btn" onclick="openFishing()">🎣 Рыбалка</button>
 <button class="upgrade-btn" onclick="openAlchemy()">⚗️ Алхимия</button>
@@ -288,7 +305,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 
 <div id="level-up-panel" class="panel">
 <div class="panel-header"><span>✨ Новый уровень!</span><button class="panel-close" onclick="closePanel('level-up-panel')">✕</button></div>
-<p style="text-align:center;color:#c9a876;margin-bottom:12px;font-size:0.9em">Очки навыков: <span id="skill-points" style="color:#ffd700;font-weight:bold;font-size:1.2em">0</span></p>
+<p style="text-align:center;color:#c9a876;margin-bottom:10px;font-size:0.85em">Очки: <span id="skill-points" style="color:#ffd700;font-weight:bold;font-size:1.1em">0</span></p>
 <div class="stat-row"><span>⚔️ Сила</span><span class="stat-val" id="str-val">5</span><button class="stat-btn" onclick="upgradeStat('str')">+</button></div>
 <div class="stat-row"><span>🏃 Ловкость</span><span class="stat-val" id="agi-val">5</span><button class="stat-btn" onclick="upgradeStat('agi')">+</button></div>
 <div class="stat-row"><span>🧠 Интеллект</span><span class="stat-val" id="int-val">5</span><button class="stat-btn" onclick="upgradeStat('int')">+</button></div>
@@ -297,25 +314,34 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 
 <div id="settings-panel" class="panel">
 <div class="panel-header"><span>⚙ Настройки</span><button class="panel-close" onclick="closePanel('settings-panel')">✕</button></div>
-<div class="settings-row"><label>🎨 Графика</label><select id="graphics-quality"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option><option value="ultra">Ультра</option></select></div>
+<div class="settings-row"><label>🎨 Графика</label><select id="graphics-quality"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option></select></div>
 <div class="settings-row"><label>🌫️ Туман</label><select id="fog-density"><option value="0.015">Близко</option><option value="0.008">Средне</option><option value="0.004">Далеко</option></select></div>
-<div class="settings-row"><label>🌑 Тени</label><select id="shadow-quality"><option value="off">Выкл</option><option value="low">1024</option><option value="medium">2048</option><option value="high">4096</option></select></div>
 <div class="settings-row"><label>🎵 Музыка</label><select id="music-volume"><option value="0">Выкл</option><option value="0.3">Тихо</option><option value="0.5">Средне</option><option value="0.8">Громко</option></select></div>
 <button class="upgrade-btn" onclick="applyGraphicsSettings()">✅ Применить</button>
 </div>
 
 <div id="tutorial-panel" class="panel">
 <div class="panel-header"><span>📖 Обучение</span><button class="panel-close" onclick="closePanel('tutorial-panel')">✕</button></div>
+<div class="tutorial-content">
 <div class="tutorial-section"><h3>📱 Управление на телефоне</h3>
 <p><b style="color:#ffd700">Жёлтый круг слева</b> — джойстик, тяни пальцем для движения</p>
-<p><b style="color:#ff4500">Красная кнопка ⚔️ Удар</b> — атаковать врагов и рубить деревья/камни</p>
-<p><b style="color:#ffd700">Кнопки справа:</b> 📜 Миссии, 🎒 Рюкзак, 🔨 Крафт, 🎭 Раса, 🏪 Магазин, 📊 Навыки</p>
-<p><b style="color:#ffd700">Сверху:</b> 👁️ скрыть интерфейс, 🎵 музыка, ⏸ пауза</p></div>
+<p><b style="color:#ff4500">Красная кнопка ⚔️</b> — атака / сбор ресурсов</p>
+<p><b style="color:#ffd700">Кнопки:</b> 📜 Миссии, 🎒 Рюкзак, 🔨 Крафт, 🎭 Раса, 🏪 Магазин, 📊 Навыки</p>
+<p><b style="color:#ffd700">Сверху:</b> 👁️ скрыть UI, 🎵 музыка, ⏸ пауза</p>
+<p><b style="color:#4caf50">Тап по предмету</b> в рюкзаке — использовать</p>
+<p><b style="color:#4caf50">Тап по рецепту</b> — скрафтить/купить</p></div>
 <div class="tutorial-section"><h3>🖥️ Управление на ПК</h3>
 <p><span class="tutorial-key">WASD</span> движение • <span class="tutorial-key">Пробел</span> удар/сбор</p>
 <p><span class="tutorial-key">Q</span> миссии • <span class="tutorial-key">I</span> рюкзак • <span class="tutorial-key">C</span> крафт</p>
 <p><span class="tutorial-key">R</span> раса • <span class="tutorial-key">M</span> магазин • <span class="tutorial-key">L</span> навыки</p>
 <p><span class="tutorial-key">H</span> скрыть UI • <span class="tutorial-key">Esc</span> пауза</p></div>
+<div class="tutorial-section"><h3>🛠️ Инструменты</h3>
+<p><b style="color:#88cc44">🍀 Хоббит</b> — топор + кирка (ур.5)</p>
+<p><b style="color:#4488ff">🛡️ Нуменорец</b> — топор + кирка</p>
+<p><b style="color:#00ff88">🧝 Эльф</b> — топор (быстро рубит деревья)</p>
+<p><b style="color:#ff6600">⛏️ Гном</b> — кирка (быстро добывает камень)</p>
+<p><b style="color:#9370db">🧙 Маг</b> — нет инструментов (слаб в добыче)</p>
+<p style="color:#ff8c42;margin-top:5px">⚠️ Без нужного инструмента добыча в 2 раза медленнее!</p></div>
 <div class="tutorial-section"><h3>🎭 Расы</h3>
 <p><b style="color:#88cc44">🍀 Хоббит</b> (ур.5) — +30% дроп</p>
 <p><b style="color:#4488ff">🛡️ Нуменорец</b> — +25% ко всему</p>
@@ -323,17 +349,16 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <p><b style="color:#ff6600">⛏️ Гном</b> — +50% камень</p>
 <p><b style="color:#9370db">🧙 Маг</b> — +25% опыт</p></div>
 <div class="tutorial-section"><h3>💎 Камни</h3>
-<p>Серые — железо (50 ударов) • Жёлтые — золото (80) • Голубые — алмаз (100)</p>
-<p>Прочность показана в правом верхнем углу 🔨</p></div>
+<p>Серые — железо (50 уд) • Жёлтые — золото (80) • Голубые — алмаз (100)</p></div>
+<div class="tutorial-section"><h3>🔨 Крафт</h3>
+<p>⚔️ Железный: 5⛏️+50💰 → +20 | 🗡️ Золотой: 5🥇+100💰 → +35</p>
+<p>💎 Алмазный: 5💠+200💰 → +60 | ⚡ Легендарный: 3💠+3🥇+500💰 → +100</p></div>
 <div class="tutorial-section"><h3>❤️ Жизни</h3>
-<p>5 жизней. Смерть = минус одна жизнь и возрождение. Все 5 кончились = игра окончена.</p></div>
+<p>5 жизней. Смерть = минус одна. Все 5 = конец.</p></div>
+</div>
 </div>
 
-<!-- ============================================ -->
-<!-- ГЛОБАЛЬНЫЕ ФУНКЦИИ МЕНЮ (работают БЕЗ Three.js) -->
-<!-- ============================================ -->
 <script>
-// Состояние игры
 let currentDevice = null;
 const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 const isSmallScreen = window.innerWidth < 768;
@@ -355,17 +380,18 @@ const state = {
         activeQuests: [], completedQuests: [], dailyQuests: [], dailyReset: 0,
         inventory: [], inventorySize: 10, inventoryLevel: 1,
         lives: 5, maxLives: 5, weaponLevel: 0,
-        fishCaught: 0, potionsBrewed: 0, achievements: []
+        fishCaught: 0, potionsBrewed: 0, achievements: [],
+        hasAxe: false, hasPickaxe: false
     },
     controls: { p1: { up:'KeyW', down:'KeyS', left:'KeyA', right:'KeyD', attack:'Space', quest:'KeyQ', stats:'KeyL', inv:'KeyI', craft:'KeyC', race:'KeyR', shop:'KeyM' } }
 };
 
 const RACES = [
-    { id:'hobbit', name:'Хоббит', icon:'🍀', desc:'Маленький, но удачливый', hp:80, mp:60, speed:0.35, color:0x88cc44, dmg:10, str:3, agi:8, int:6, end:5, bonus:'drop', bonusValue:1.3, bonusName:'+30% к дропу', unlockLevel:5, lotr:'Хранитель Кольца' },
-    { id:'human', name:'Нуменорец', icon:'🛡️', desc:'Сбалансированный воин', hp:120, mp:50, speed:0.25, color:0x4488ff, dmg:15, str:6, agi:5, int:5, end:6, bonus:'all', bonusValue:1.25, bonusName:'+25% ко всему', unlockLevel:1, lotr:'Наследник Исилдура' },
-    { id:'elf', name:'Эльф', icon:'🧝', desc:'Мастер магии и леса', hp:90, mp:80, speed:0.32, color:0x00ff88, dmg:12, str:4, agi:7, int:8, end:4, bonus:'wood', bonusValue:1.5, bonusName:'+50% к дереву', unlockLevel:1, lotr:'Эльф Ривенделла' },
-    { id:'dwarf', name:'Гном', icon:'⛏️', desc:'Непревзойдённый шахтёр', hp:180, mp:40, speed:0.18, color:0xff6600, dmg:18, str:8, agi:3, int:4, end:8, bonus:'stone', bonusValue:1.5, bonusName:'+50% к камню', unlockLevel:1, lotr:'Гном из Эребора' },
-    { id:'wizard', name:'Маг', icon:'🧙', desc:'Повелитель стихий', hp:70, mp:120, speed:0.22, color:0x9370db, dmg:8, str:3, agi:5, int:10, end:4, bonus:'xp', bonusValue:1.25, bonusName:'+25% к опыту', unlockLevel:1, lotr:'Майар Средиземья' }
+    { id:'hobbit', name:'Хоббит', icon:'🍀', desc:'Маленький, но удачливый', hp:80, mp:60, speed:0.35, color:0x88cc44, dmg:10, str:3, agi:8, int:6, end:5, bonus:'drop', bonusValue:1.3, bonusName:'+30% к дропу', unlockLevel:5, lotr:'Хранитель Кольца', tools:['axe','pickaxe'] },
+    { id:'human', name:'Нуменорец', icon:'🛡️', desc:'Сбалансированный воин', hp:120, mp:50, speed:0.25, color:0x4488ff, dmg:15, str:6, agi:5, int:5, end:6, bonus:'all', bonusValue:1.25, bonusName:'+25% ко всему', unlockLevel:1, lotr:'Наследник Исилдура', tools:['axe','pickaxe'] },
+    { id:'elf', name:'Эльф', icon:'🧝', desc:'Мастер магии и леса', hp:90, mp:80, speed:0.32, color:0x00ff88, dmg:12, str:4, agi:7, int:8, end:4, bonus:'wood', bonusValue:1.5, bonusName:'+50% к дереву', unlockLevel:1, lotr:'Эльф Ривенделла', tools:['axe'] },
+    { id:'dwarf', name:'Гном', icon:'⛏️', desc:'Непревзойдённый шахтёр', hp:180, mp:40, speed:0.18, color:0xff6600, dmg:18, str:8, agi:3, int:4, end:8, bonus:'stone', bonusValue:1.5, bonusName:'+50% к камню', unlockLevel:1, lotr:'Гном из Эребора', tools:['pickaxe'] },
+    { id:'wizard', name:'Маг', icon:'🧙', desc:'Повелитель стихий', hp:70, mp:120, speed:0.22, color:0x9370db, dmg:8, str:3, agi:5, int:10, end:4, bonus:'xp', bonusValue:1.25, bonusName:'+25% к опыту', unlockLevel:1, lotr:'Майар Средиземья', tools:[] }
 ];
 
 const DROP_TABLE = {
@@ -397,12 +423,12 @@ const DROP_TABLE = {
 };
 
 const CRAFT_RECIPES = [
-    {id:'iron_sword',name:'Железный меч',icon:'⚔️',cost:{iron:5,gold:50},damage:20,desc:'+20 урона',rarity:'common'},
-    {id:'gold_sword',name:'Золотой меч',icon:'🗡️',cost:{goldOre:5,gold:100},damage:35,desc:'+35 урона',rarity:'rare'},
-    {id:'diamond_sword',name:'Алмазный меч',icon:'💎',cost:{diamond:5,gold:200},damage:60,desc:'+60 урона',rarity:'epic'},
-    {id:'legendary_blade',name:'Легендарный клинок',icon:'⚡',cost:{diamond:3,goldOre:3,gold:500},damage:100,desc:'+100 урона',rarity:'legendary'},
-    {id:'iron_armor',name:'Железная броня',icon:'🛡️',cost:{iron:8,gold:80},armor:15,desc:'+15 брони',rarity:'common'},
-    {id:'gold_armor',name:'Золотая броня',icon:'👑',cost:{goldOre:8,gold:150},armor:30,desc:'+30 брони',rarity:'rare'}
+    {id:'iron_sword',name:'Железный меч',icon:'⚔️',cost:{iron:5,gold:50},damage:20,desc:'+20 урона',rarity:'common',toolReq:null},
+    {id:'gold_sword',name:'Золотой меч',icon:'🗡️',cost:{goldOre:5,gold:100},damage:35,desc:'+35 урона',rarity:'rare',toolReq:'pickaxe'},
+    {id:'diamond_sword',name:'Алмазный меч',icon:'💎',cost:{diamond:5,gold:200},damage:60,desc:'+60 урона',rarity:'epic',toolReq:'pickaxe'},
+    {id:'legendary_blade',name:'Легендарный клинок',icon:'⚡',cost:{diamond:3,goldOre:3,gold:500},damage:100,desc:'+100 урона',rarity:'legendary',toolReq:'pickaxe'},
+    {id:'iron_armor',name:'Железная броня',icon:'🛡️',cost:{iron:8,gold:80},armor:15,desc:'+15 брони',rarity:'common',toolReq:null},
+    {id:'gold_armor',name:'Золотая броня',icon:'👑',cost:{goldOre:8,gold:150},armor:30,desc:'+30 брони',rarity:'rare',toolReq:'pickaxe'}
 ];
 
 const SHOP_ITEMS = [
@@ -457,7 +483,6 @@ const QUESTS = {
     ]
 };
 
-// ===== НАВИГАЦИЯ МЕНЮ =====
 window.selectDevice = function(device){
     currentDevice = device;
     if(device === 'mobile'){
@@ -495,7 +520,7 @@ window.selectMode = function(mode){
 
 window.tryCoop = function(){
     if(currentDevice === 'mobile' || isMobile){
-        notify('⚔ Кооператив доступен только на компьютере!', 'epic');
+        notify('⚔ Кооператив только на ПК!', 'epic');
         return;
     }
     selectMode(2);
@@ -508,13 +533,15 @@ function renderRaceSelection(){
     RACES.forEach(r => {
         const u = state.unlockedRaces.includes(r.id);
         const can = state.p1.level >= r.unlockLevel;
+        const toolsText = r.tools.length > 0 ? '🛠️ ' + r.tools.map(t=>t==='axe'?'топор':'кирка').join('+') : '❌ нет инструментов';
         const card = document.createElement('div');
         card.className = 'card' + (u ? '' : ' locked');
         card.innerHTML =
             `<div class="card-icon">${r.icon}</div>` +
             `<h3>${r.name}</h3>` +
             `<p>${r.desc}</p>` +
-            `<p style="margin-top:6px;font-size:0.75em;color:#ffd700">⚔${r.str} 🏃${r.agi} 🧠${r.int} 💪${r.end}</p>` +
+            `<p style="margin-top:4px;font-size:0.7em;color:#ffd700">⚔${r.str} 🏃${r.agi} 🧠${r.int} 💪${r.end}</p>` +
+            `<p style="font-size:0.65em;color:#ff8c42">${toolsText}</p>` +
             `<div class="bonus">${r.bonusName}</div>` +
             `<div class="lotr-line">${r.lotr}</div>` +
             (u ? '' : `<div class="lock-req">🔒 Уровень ${r.unlockLevel}</div>`);
@@ -538,7 +565,7 @@ function renderRaceSelection(){
 window.toggleUI = function(){
     document.body.classList.toggle('ui-hidden');
     const hidden = document.body.classList.contains('ui-hidden');
-    notify(hidden ? '👁️ Интерфейс скрыт' : '👁️ Интерфейс показан', 'rare');
+    notify(hidden ? '👁️ UI скрыт' : '👁️ UI показан', 'rare');
 };
 
 window.togglePause = function(){
@@ -558,7 +585,6 @@ window.openSettings = function(){
     document.getElementById('settings-panel').style.display='block';
     document.getElementById('graphics-quality').value=state.graphics.quality;
     document.getElementById('fog-density').value=state.graphics.fog;
-    document.getElementById('shadow-quality').value=state.graphics.shadow;
     document.getElementById('music-volume').value=window.musicVolume||0.5;
 };
 
@@ -566,7 +592,6 @@ window.applyGraphicsSettings = function(){
     state.graphics.quality=document.getElementById('graphics-quality').value;
     state.graphics.fog=parseFloat(document.getElementById('fog-density').value);
     if(window.scene) window.scene.fog.density=state.graphics.fog;
-    state.graphics.shadow=document.getElementById('shadow-quality').value;
     window.musicVolume=parseFloat(document.getElementById('music-volume').value);
     if(window.musicVolume===0){window.musicEnabled=false;if(window.stopMusic)window.stopMusic();}
     else{window.musicEnabled=true;if(window.playMusic)window.playMusic(window.currentMusicType||'menu');}
@@ -579,8 +604,6 @@ window.openTutorial = function(){ document.getElementById('tutorial-panel').styl
 window.saveGame = function(){
     try{
         localStorage.setItem('eldoria_save',JSON.stringify(state));
-        const i=document.getElementById('save-indicator');
-        i.style.display='block'; setTimeout(()=>i.style.display='none',2000);
         notify('💾 Сохранено!');
     }catch(e){ notify('Ошибка!'); }
 };
@@ -601,31 +624,19 @@ function notify(text,rarity='common'){
     const d=document.createElement('div');
     d.className='notify '+rarity; d.textContent=text;
     document.getElementById('notifications').appendChild(d);
-    setTimeout(()=>{ if(d.parentNode) d.remove(); },3000);
+    setTimeout(()=>{ if(d.parentNode) d.remove(); },2500);
 }
 
-function showDurability(percent){
-    const el=document.getElementById('durability-display');
-    document.getElementById('durability-percent').textContent=percent;
-    document.getElementById('durability-fill').style.width=percent+'%';
-    el.style.display='block';
-    clearTimeout(window._durT);
-    window._durT=setTimeout(()=>{ el.style.display='none'; },1500);
-}
-</script>
-
-<!-- ============================================ -->
-<!-- THREE.JS И ИГРА (загружается отдельно) -->
-<!-- ============================================ -->
-<script type="module">
-import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
-
-// Делаем функции доступными глобально
 window.musicEnabled = true;
 window.musicVolume = 0.5;
 window.currentMusicType = 'menu';
-let musicInterval = null;
+</script>
+
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
 let audioCtx = null;
+let musicInterval = null;
 
 function getAudioCtx(){
     if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
@@ -645,7 +656,7 @@ function playSound(type){
         rare:{t:'sine',f:[600,900,1200],d:0.5,v:0.25}, legendary:{t:'sine',f:[500,800,1100,1400],d:0.6,v:0.3},
         craft:{t:'triangle',f:[300,500,700,900],d:0.4,v:0.25}, death:{t:'sawtooth',f:[200,50],d:0.8,v:0.4},
         unlock:{t:'sine',f:[400,600,800,1000,1200],d:0.8,v:0.3}, transform:{t:'sine',f:[300,500,700,900,1100,1300,1500],d:1.5,v:0.4},
-        boss:{t:'sawtooth',f:[100,50],d:2,v:0.5}, error:{t:'square',f:[150,100],d:0.2,v:0.2}
+        error:{t:'square',f:[150,100],d:0.2,v:0.2}
     };
     const s=sounds[type]||sounds.hit;
     osc.type=s.t; osc.frequency.setValueAtTime(s.f[0],now);
@@ -685,7 +696,6 @@ window.playMusic = function(type){
 
 window.stopMusic = function(){ if(musicInterval){clearInterval(musicInterval);musicInterval=null;} };
 
-// ===== THREE.JS ПЕРЕМЕННЫЕ =====
 let scene, camera, renderer;
 let player1 = null;
 let worldObjects=[], enemies=[], particles=[], ambientParticles=[];
@@ -706,6 +716,8 @@ window.initPlayer = function(num,raceId){
     pData.damage=race.dmg; pData.speed=race.speed;
     pData.str=race.str; pData.agi=race.agi;
     pData.int=race.int; pData.end=race.end;
+    pData.hasAxe = race.tools.includes('axe');
+    pData.hasPickaxe = race.tools.includes('pickaxe');
     if(scene){
         if(player1) scene.remove(player1);
         const model=createDetailedCharacter(race,true);
@@ -715,15 +727,27 @@ window.initPlayer = function(num,raceId){
     }
     document.getElementById('race-screen').classList.add('hidden');
     document.getElementById('hud').style.display='block';
+    document.getElementById('tools-display').style.display='block';
     document.querySelectorAll('.top-btn').forEach(b=>b.style.display='flex');
     const mc=document.getElementById('mobile-controls');
     if(mc&&(isMobile||currentDevice==='mobile'||('ontouchstart' in window))) mc.classList.add('active');
+    updateToolsDisplay();
     startQuest('s1');
     generateDailyQuests();
     spawnEnemies();
     updateHUD();
     window.playMusic('exploration');
 };
+
+function updateToolsDisplay(){
+    const pData=state.p1;
+    const axeEl=document.getElementById('tool-axe');
+    const pickEl=document.getElementById('tool-pick');
+    if(pData.hasAxe){axeEl.classList.add('active');axeEl.classList.remove('locked');}
+    else{axeEl.classList.remove('active');axeEl.classList.add('locked');}
+    if(pData.hasPickaxe){pickEl.classList.add('active');pickEl.classList.remove('locked');}
+    else{pickEl.classList.remove('active');pickEl.classList.add('locked');}
+}
 
 function createDetailedCharacter(raceData,isPlayer){
     const group=new THREE.Group();
@@ -736,11 +760,6 @@ function createDetailedCharacter(raceData,isPlayer){
     const legL=new THREE.Mesh(legGeo,matDark); legL.position.set(-0.24,0.5,0); legL.castShadow=true; legL.name='legL';
     const legR=legL.clone(); legR.position.set(0.24,0.5,0); legR.name='legR';
     group.add(legL,legR);
-    const bootGeo=new THREE.BoxGeometry(0.28,0.3,0.35);
-    const bootMat=new THREE.MeshStandardMaterial({color:0x1a0f08,roughness:0.7});
-    const bootL=new THREE.Mesh(bootGeo,bootMat); bootL.position.set(-0.24,0.15,0.05); bootL.castShadow=true;
-    const bootR=bootL.clone(); bootR.position.set(0.24,0.15,0.05);
-    group.add(bootL,bootR);
     const body=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.5,1.4,12),matArmor);
     body.position.y=1.6; body.castShadow=true; body.name='body';
     group.add(body);
@@ -880,12 +899,12 @@ function createWorld(){
     const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.8}));
     ground.rotation.x=-Math.PI/2; ground.receiveShadow=true;
     scene.add(ground);
-    for(let i=0;i<300;i++) createProp('tree',(Math.random()-0.5)*450,(Math.random()-0.5)*450);
-    for(let i=0;i<150;i++) createProp('rock',(Math.random()-0.5)*450,(Math.random()-0.5)*450);
-    for(let i=0;i<150;i++) createProp('flower',(Math.random()-0.5)*400,(Math.random()-0.5)*400);
-    for(let i=0;i<60;i++) createProp('mushroom',(Math.random()-0.5)*400,(Math.random()-0.5)*400);
+    for(let i=0;i<250;i++) createProp('tree',(Math.random()-0.5)*450,(Math.random()-0.5)*450);
+    for(let i=0;i<120;i++) createProp('rock',(Math.random()-0.5)*450,(Math.random()-0.5)*450);
+    for(let i=0;i<120;i++) createProp('flower',(Math.random()-0.5)*400,(Math.random()-0.5)*400);
+    for(let i=0;i<50;i++) createProp('mushroom',(Math.random()-0.5)*400,(Math.random()-0.5)*400);
     createProp('race_master',20,20);
-    for(let i=0;i<40;i++) createAmbientParticle();
+    for(let i=0;i<30;i++) createAmbientParticle();
 }
 
 function createProp(type,x,z){
@@ -898,7 +917,7 @@ function createProp(type,x,z){
         const l2=new THREE.Mesh(new THREE.SphereGeometry(2.0,12,12),new THREE.MeshStandardMaterial({color:0x3a7a3a}));
         l2.position.set(1.2,3.7,0.6); l2.castShadow=true;
         g.add(t,l1,l2);
-        g.userData={type:'prop',hp:5,maxHp:5,resource:'wood',amount:5,collisionRadius:1.5};
+        g.userData={type:'prop',hp:5,maxHp:5,resource:'wood',amount:5,collisionRadius:1.5,needsTool:'axe'};
     } else if(type==='rock'){
         const rt=Math.random();
         let rc=0x777777,hp=50,rs='iron',am=1;
@@ -909,7 +928,7 @@ function createProp(type,x,z){
         const s=new THREE.Mesh(new THREE.SphereGeometry(0.25,8,8),new THREE.MeshStandardMaterial({color:rc,emissive:rc,emissiveIntensity:0.8}));
         s.position.set(0.6,0.9,0.4);
         g.add(r,s);
-        g.userData={type:'prop',hp:hp,maxHp:hp,resource:rs,amount:am,collisionRadius:1.2};
+        g.userData={type:'prop',hp:hp,maxHp:hp,resource:rs,amount:am,collisionRadius:1.2,needsTool:'pickaxe'};
     } else if(type==='race_master'){
         const c=new THREE.Mesh(new THREE.OctahedronGeometry(1.8,1),new THREE.MeshStandardMaterial({color:0x9400d3,emissive:0x9400d3,emissiveIntensity:2.0,transparent:true,opacity:0.9}));
         c.position.y=2.2; c.castShadow=true;
@@ -945,11 +964,11 @@ function createAmbientParticle(){
 
 function spawnEnemies(){
     if(!scene) return;
-    for(let i=0;i<40;i++){
+    for(let i=0;i<35;i++){
         const d=Math.random()*100+20, a=Math.random()*Math.PI*2;
         spawnEnemy('normal',Math.cos(a)*d,Math.sin(a)*d);
     }
-    for(let i=0;i<20;i++){
+    for(let i=0;i<15;i++){
         const d=Math.random()*100+120, a=Math.random()*Math.PI*2;
         spawnEnemy('elite',Math.cos(a)*d,Math.sin(a)*d);
     }
@@ -973,13 +992,6 @@ function spawnEnemy(type,x,z){
     enemy.userData.maxChaseTime=15;
     enemy.userData.isEnemy=true;
     enemy.userData.collisionRadius=0.8;
-    const hpBarBg = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.2), new THREE.MeshBasicMaterial({color: 0x333333, side: THREE.DoubleSide}));
-    hpBarBg.position.y = 3.5;
-    enemy.add(hpBarBg);
-    const hpBarFill = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 0.15), new THREE.MeshBasicMaterial({color: 0xff0000, side: THREE.DoubleSide}));
-    hpBarFill.position.y = 3.5; hpBarFill.position.z = 0.01;
-    enemy.add(hpBarFill);
-    enemy.userData.hpBarFill = hpBarFill;
     scene.add(enemy); enemies.push(enemy);
 }
 
@@ -1097,7 +1109,6 @@ function renderInventory(){
     const pData=state.p1;
     const grid=document.getElementById('inv-grid');
     document.getElementById('inv-size-text').textContent=pData.inventorySize;
-    document.getElementById('inv-text').textContent=`${pData.inventory.length}/${pData.inventorySize}`;
     const uc=pData.inventoryLevel*200, uw=pData.inventoryLevel*10;
     const btn=document.getElementById('upgrade-inv-btn');
     btn.textContent=`⬆ Улучшить (+5) — ${uc}💰 ${uw}🪵`;
@@ -1130,11 +1141,14 @@ window.openCraft=function(){
             if(res==='diamond')return pData.diamond>=amt;
             return false;
         });
+        const hasTool = !r.toolReq || (r.toolReq==='axe'?pData.hasAxe:pData.hasPickaxe);
+        const toolText = r.toolReq ? (hasTool ? `<div class="tool-req have">✅ ${r.toolReq==='axe'?'топор':'кирка'}</div>` : `<div class="tool-req">❌ Нужен ${r.toolReq==='axe'?'топор':'кирка'}</div>`) : '';
         const ct=Object.entries(r.cost).map(([res,amt])=>{
             if(res==='gold')return`${amt}💰`;if(res==='iron')return`${amt}⛏️`;
             if(res==='goldOre')return`${amt}🥇`;if(res==='diamond')return`${amt}💠`;return'';
         }).join(' + ');
-        h+=`<div class="panel-item ${can?'can':'cant'}" onclick="craftItem('${r.id}')"><div class="panel-item-name">${r.icon} ${r.name}</div><div class="panel-item-desc">${r.desc}</div><div class="panel-item-cost">${ct}</div></div>`;
+        const canCraft = can && hasTool;
+        h+=`<div class="panel-item ${canCraft?'can':'cant'}" onclick="craftItem('${r.id}')"><div class="panel-item-name">${r.icon} ${r.name}</div><div class="panel-item-desc">${r.desc}</div><div class="panel-item-cost">${ct}</div>${toolText}</div>`;
     });
     grid.innerHTML=h;
     document.getElementById('craft-panel').style.display='block';
@@ -1150,7 +1164,9 @@ window.craftItem=function(id){
         if(res==='diamond')return pData.diamond>=amt;
         return false;
     });
+    const hasTool = !r.toolReq || (r.toolReq==='axe'?pData.hasAxe:pData.hasPickaxe);
     if(!can){notify('Мало ресурсов!');playSound('error');return;}
+    if(!hasTool){notify(`❌ Нужен ${r.toolReq==='axe'?'топор 🪓':'кирка ⛏️'}!`,'rare');playSound('error');return;}
     Object.entries(r.cost).forEach(([res,amt])=>{
         if(res==='gold')pData.gold-=amt;
         if(res==='iron')pData.iron-=amt;
@@ -1172,7 +1188,6 @@ window.openShop=function(){
     });
     grid.innerHTML=h;
     document.getElementById('shop-panel').style.display='block';
-    window.playMusic('shop');
 };
 
 window.buyItem=function(id){
@@ -1192,13 +1207,14 @@ window.openRaceChange=function(){
         const isU=state.unlockedRaces.includes(race.id);
         const isC=state.currentRaceId===race.id;
         const canU=pData.level>=race.unlockLevel;
+        const toolsText = race.tools.length > 0 ? '🛠️ ' + race.tools.map(t=>t==='axe'?'топор':'кирка').join('+') : '❌ нет';
         let st='';
         if(isC) st='<div class="panel-status" style="color:#4caf50">✓ Текущая</div>';
         else if(!isU){
             if(canU) st='<div class="panel-status" style="color:#4caf50">🔓 Нажми!</div>';
             else st=`<div class="panel-status" style="color:#ff4500">🔒 Ур. ${race.unlockLevel}</div>`;
         }
-        h+=`<div class="panel-item ${isC?'current':''} ${!isU?'locked':''}" onclick="changeRace('${race.id}')" style="position:relative">${!isU?'<div class="lock-icon">🔒</div>':''}<div class="panel-item-name">${race.icon} ${race.name}</div><div class="panel-item-desc">${race.bonusName}</div>${st}</div>`;
+        h+=`<div class="panel-item ${isC?'current':''} ${!isU?'locked':''}" onclick="changeRace('${race.id}')" style="position:relative">${!isU?'<div class="lock-icon">🔒</div>':''}<div class="panel-item-name">${race.icon} ${race.name}</div><div class="panel-item-desc">${race.bonusName}</div><div class="panel-item-cost">${toolsText}</div>${st}</div>`;
     });
     grid.innerHTML=h;
     document.getElementById('race-change-panel').style.display='block';
@@ -1218,6 +1234,8 @@ window.changeRace=function(newRaceId){
     pData.damage=race.dmg; pData.speed=race.speed;
     pData.str=race.str; pData.agi=race.agi;
     pData.int=race.int; pData.end=race.end;
+    pData.hasAxe = race.tools.includes('axe');
+    pData.hasPickaxe = race.tools.includes('pickaxe');
     if(scene&&player1){
         const pos=player1.position.clone();
         scene.remove(player1);
@@ -1226,6 +1244,7 @@ window.changeRace=function(newRaceId){
         scene.add(model);
         player1=model;
     }
+    updateToolsDisplay();
     notify(`🎭 Ты теперь ${race.name}!`,'legendary');
     playSound('transform');
     updateHUD();
@@ -1278,9 +1297,9 @@ window.openAlchemy=function(){
             const has=it&&it.count>=c;
             return`<span style="color:${has?'#4caf50':'#ff4500'}">${c}x ${i}</span>`;
         }).join(', ');
-        h+=`<div class="panel-item" onclick="brewPotion('${r.id}')" style="margin-bottom:8px;grid-column:span 2"><div class="panel-item-name">${r.icon} ${r.name}</div><div class="panel-item-desc">${r.desc}</div><div class="panel-item-cost">${ing}</div></div>`;
+        h+=`<div class="panel-item" onclick="brewPotion('${r.id}')" style="margin-bottom:6px;grid-column:span 2"><div class="panel-item-name">${r.icon} ${r.name}</div><div class="panel-item-desc">${r.desc}</div><div class="panel-item-cost">${ing}</div></div>`;
     });
-    document.getElementById('minigame-area').innerHTML=`<div style="padding:10px;overflow-y:auto;height:100%">${h}</div>`;
+    document.getElementById('minigame-area').innerHTML=`<div style="padding:8px;overflow-y:auto;height:100%">${h}</div>`;
     document.getElementById('minigame-action').style.display='none';
     document.getElementById('minigame-panel').style.display='block';
 };
@@ -1375,7 +1394,7 @@ function renderQuests(){
     if(currentQuestTab==='story') qs=state.p1.activeQuests.filter(q=>QUESTS.story.find(x=>x.id===q.id));
     else if(currentQuestTab==='daily') qs=state.p1.dailyQuests;
     else qs=state.p1.activeQuests.filter(q=>QUESTS.side.find(x=>x.id===q.id));
-    if(qs.length===0){list.innerHTML='<p style="color:#c9a876;text-align:center;padding:15px;font-size:0.85em">Нет активных миссий</p>';return;}
+    if(qs.length===0){list.innerHTML='<p style="color:#c9a876;text-align:center;padding:12px;font-size:0.8em">Нет миссий</p>';return;}
     list.innerHTML=qs.map(q=>{
         const p=Math.min(q.count,q.progress||0);
         const pc=p/q.count*100;
@@ -1436,11 +1455,6 @@ function performAttack(player,pData){
             e.userData.hp-=dmg;
             playSound('hit');
             createParticle(e.position,0xff3333,10);
-            if(e.userData.hpBarFill){
-                const pct=Math.max(0,e.userData.hp/e.userData.maxHp);
-                e.userData.hpBarFill.scale.x=pct;
-                e.userData.hpBarFill.position.x=-(1-pct)*0.725;
-            }
             if(isCrit) notify(`💥 КРИТ! ${Math.floor(dmg)}`);
             if(e.userData.hp<=0){
                 scene.remove(e);
@@ -1464,10 +1478,19 @@ function performAttack(player,pData){
     });
     worldObjects.forEach(obj=>{
         if(obj.position.distanceTo(player.position)<range&&obj.userData.resource){
-            obj.userData.hp--;
+            // Проверка инструмента
+            const needsTool = obj.userData.needsTool;
+            const hasTool = needsTool==='axe'?pData.hasAxe:(needsTool==='pickaxe'?pData.hasPickaxe:true);
+            const toolMultiplier = hasTool ? 1 : 0.5; // Без инструмента в 2 раза медленнее
+            
+            obj.userData.hp -= toolMultiplier;
             playSound('hit');
             createParticle(obj.position,0xffff00,4);
-            showDurability(Math.ceil(obj.userData.hp/obj.userData.maxHp*100));
+            
+            if(!hasTool){
+                notify(`⚠️ Нужен ${needsTool==='axe'?'топор 🪓':'кирка ⛏️'}!`,'epic');
+            }
+            
             if(obj.userData.hp<=0){
                 const rb=pData.race?getRaceBonus(pData.race.id,obj.userData.resource==='wood'?'wood':'stone'):1;
                 const am=Math.ceil(obj.userData.amount*rb);
@@ -1525,7 +1548,7 @@ function createParticle(pos,color,count){
 }
 
 window.openLevelUp=function(){
-    if(state.p1.skillPoints<=0){notify('Нет очков навыков!');return;}
+    if(state.p1.skillPoints<=0){notify('Нет очков!');return;}
     document.getElementById('skill-points').textContent=state.p1.skillPoints;
     document.getElementById('str-val').textContent=state.p1.str;
     document.getElementById('agi-val').textContent=state.p1.agi;
@@ -1568,12 +1591,6 @@ function updateHUD(){
     document.getElementById('iron-text').textContent=pData.iron;
     document.getElementById('gold-ore-text').textContent=pData.goldOre;
     document.getElementById('diamond-text').textContent=pData.diamond;
-    document.getElementById('str-text').textContent=pData.str;
-    document.getElementById('agi-text').textContent=pData.agi;
-    document.getElementById('int-text').textContent=pData.int;
-    document.getElementById('end-text').textContent=pData.end;
-    document.getElementById('rep-text').textContent=pData.reputation;
-    document.getElementById('inv-text').textContent=`${pData.inventory.length}/${pData.inventorySize}`;
     document.getElementById('lives-text').textContent=pData.lives;
 }
 
@@ -1673,7 +1690,6 @@ function animate(){
         if(!player1) return;
         const d=e.position.distanceTo(player1.position);
         const hd=Math.sqrt(Math.pow(e.position.x-e.userData.homeX,2)+Math.pow(e.position.z-e.userData.homeZ,2));
-        if(e.userData.hpBarFill) e.userData.hpBarFill.lookAt(camera.position);
         if(d<e.userData.aggroRange&&hd<50){
             const dir=new THREE.Vector3().subVectors(player1.position,e.position).normalize();
             e.position.x+=dir.x*e.userData.speed;
@@ -1692,7 +1708,7 @@ function animate(){
                 if(state.p1.hp<=0){
                     state.p1.lives--;
                     if(state.p1.lives<=0){notify('💀 ВСЕ ЖИЗНИ ПОТЕРЯНЫ!','legendary');state.isPaused=true;}
-                    else{playSound('death');state.p1.hp=state.p1.maxHp;player1.position.set(0,0,0);notify(`💀 Осталось жизней: ${state.p1.lives}`);}
+                    else{playSound('death');state.p1.hp=state.p1.maxHp;player1.position.set(0,0,0);notify(`💀 Осталось: ${state.p1.lives}`);}
                     updateHUD();
                 }
             }
@@ -1739,7 +1755,6 @@ function animate(){
     }
 }
 
-// Запуск игры
 try {
     initThreeJS();
 } catch(e) {
