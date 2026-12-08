@@ -3,16 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Хроники Осколка: MORTAL REALM</title>
+<title>Хроники Осколка: MORTAL REALM — ПОЛНАЯ ВЕРСИЯ</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
 body{overflow:hidden;background:#000;font-family:Georgia,serif;color:#f5e6c8}
 #canvas-container{width:100vw;height:100vh;position:absolute;inset:0;z-index:1}
+#loading-screen{position:absolute;inset:0;z-index:1000;background:radial-gradient(ellipse at center,#1a0a2e 0%,#000 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ff4500}
+#loading-screen h1{font-size:3em;margin-bottom:20px;text-shadow:0 0 30px rgba(255,69,0,0.8)}
+#loading-screen .loader{width:60px;height:60px;border:4px solid #333;border-top:4px solid #ff4500;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading-screen p{margin-top:20px;color:#8b7355;font-size:1.1em}
+#error-screen{position:absolute;inset:0;z-index:1001;background:rgba(0,0,0,0.95);display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px;color:#ff4500}
+#error-screen h2{font-size:2em;margin-bottom:20px}
+#error-screen p{color:#c9a876;margin-bottom:20px;text-align:center;max-width:600px}
+#error-screen button{background:#8b0000;border:2px solid #ff4500;color:#fff;padding:15px 30px;font-size:1.1em;border-radius:10px;cursor:pointer}
 
-/* ===== МРАЧНАЯ ТЕМА ===== */
 .screen{position:absolute;inset:0;background:radial-gradient(ellipse at center,#1a0a2e 0%,#0a0520 50%,#000 100%);backdrop-filter:blur(15px);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;padding:20px}
 .hidden{display:none!important}
-h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;background:linear-gradient(90deg,#8b0000,#ff4500,#8b0000);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite;font-weight:900;letter-spacing:2px;text-shadow:0 0 30px rgba(139,0,0,0.5)}
+h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;background:linear-gradient(90deg,#ff4500,#ff8c42,#ff4500);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite;font-weight:900;letter-spacing:2px}
 @keyframes shine{to{background-position:300% center}}
 .subtitle{color:#8b7355;margin-bottom:25px;font-size:clamp(0.9em,3vw,1.1em);text-align:center;max-width:600px;line-height:1.5;font-style:italic;padding:0 10px}
 .btn-primary{background:linear-gradient(135deg,#4a0000,#8b0000,#4a0000);border:2px solid #ff4500;padding:14px 35px;color:#fff8dc;font-size:clamp(0.95em,3.5vw,1.15em);font-weight:bold;border-radius:10px;cursor:pointer;margin:8px;box-shadow:0 5px 25px rgba(139,0,0,0.8);transition:all 0.3s;letter-spacing:1px;text-transform:uppercase}
@@ -133,8 +141,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 #dialogue-box .choices{display:flex;gap:10px;flex-wrap:wrap}
 #dialogue-box .choice-btn{background:rgba(74,0,0,0.6);border:1px solid #ff4500;color:#ff4500;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.9em;transition:all 0.2s}
 #dialogue-box .choice-btn:hover{background:rgba(255,69,0,0.2);transform:scale(1.05)}
-
-/* ===== КАТ-СЦЕНЫ ===== */
 #cutscene-overlay{position:absolute;inset:0;z-index:250;background:rgba(0,0,0,0.95);display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px}
 #cutscene-overlay.active{display:flex}
 .cutscene-text{color:#ff4500;font-size:clamp(1.2em,4vw,2em);text-align:center;margin-bottom:30px;max-width:800px;line-height:1.6;text-shadow:0 0 20px rgba(255,69,0,0.5);animation:cutsceneFade 2s ease-in}
@@ -142,7 +148,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .cutscene-subtitle{color:#8b7355;font-size:clamp(0.9em,3vw,1.3em);text-align:center;margin-bottom:40px;font-style:italic}
 .cutscene-btn{background:linear-gradient(135deg,#4a0000,#8b0000);border:2px solid #ff4500;color:#fff8dc;padding:15px 40px;font-size:1.2em;font-weight:bold;border-radius:10px;cursor:pointer;transition:all 0.3s}
 .cutscene-btn:hover{transform:scale(1.05);box-shadow:0 0 30px rgba(255,69,0,0.5)}
-
 #endgame-screen{position:absolute;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#1a0a2e 0%,#000 100%);overflow-y:auto;padding:20px}
 #endgame-screen.active{display:flex}
 .endgame-title{font-size:clamp(2em,8vw,4em);color:#ff4500;text-align:center;margin-bottom:20px;text-shadow:0 0 30px rgba(255,69,0,0.8);animation:endgameGlow 2s ease-in-out infinite}
@@ -156,8 +161,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .endgame-message{color:#ff4500;font-size:clamp(0.9em,3.5vw,1.2em);text-align:center;margin-bottom:30px;max-width:600px;line-height:1.6}
 .endgame-btn{background:linear-gradient(135deg,#ff4500,#ff8c42);border:none;color:#1a0a2e;padding:15px 40px;font-size:clamp(1em,4vw,1.3em);font-weight:bold;border-radius:12px;cursor:pointer;margin:10px;transition:all 0.3s;box-shadow:0 5px 25px rgba(255,69,0,0.5)}
 .endgame-btn:hover{transform:scale(1.05)}
-
-/* ===== ПРЕЗЕНТАЦИЯ ===== */
 #presentation-overlay{position:absolute;inset:0;z-index:300;background:radial-gradient(ellipse at center,#1a0a2e 0%,#000 100%);display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 #presentation-overlay.active{display:flex}
 .pres-slide{max-width:900px;width:100%;animation:slideIn 0.6s ease-out}
@@ -207,8 +210,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .speaker-box::before{content:'🎤';position:absolute;top:-12px;left:15px;font-size:1.5em;background:#1a0a2e;padding:0 8px}
 .speaker-name{color:#ff4500;font-weight:bold;margin-bottom:8px;margin-top:5px}
 .speaker-text{color:#f5e6c8;font-style:italic;line-height:1.6}
-
-/* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
 @media(max-width:768px){
     .ending-grid{grid-template-columns:1fr}
     .feature-grid{grid-template-columns:1fr 1fr}
@@ -228,7 +229,6 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
     #pres-btn{right:120px}
     .panel{padding:12px;max-height:82vh}
     .choice-grid{grid-template-columns:repeat(2,1fr)}
-    .cutscene-text{font-size:1.2em!important;padding:0 20px}
 }
 @media(min-width:769px){
     .player-hud{min-width:200px;font-size:10px;padding:10px 14px}
@@ -246,7 +246,18 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 </head>
 <body>
 
-<!-- ПРЕЗЕНТАЦИЯ -->
+<div id="loading-screen">
+<h1>⚔ ХРОНИКИ ОСКОЛКА ⚔</h1>
+<div class="loader"></div>
+<p>Загрузка мира Эльдории...</p>
+</div>
+
+<div id="error-screen">
+<h2>⚠️ Ошибка загрузки 3D мира</h2>
+<p>Three.js не смог загрузиться. Проверь интернет и обнови страницу.</p>
+<button onclick="location.reload()">🔄 Перезагрузить</button>
+</div>
+
 <div id="presentation-overlay">
 <div class="pres-slide" id="pres-slide-content"></div>
 <div class="pres-nav">
@@ -257,14 +268,12 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 </div>
 </div>
 
-<!-- КАТ-СЦЕНА -->
 <div id="cutscene-overlay">
 <div class="cutscene-text" id="cutscene-text"></div>
 <div class="cutscene-subtitle" id="cutscene-subtitle"></div>
 <button class="cutscene-btn" onclick="closeCutscene()">Продолжить ▶</button>
 </div>
 
-<!-- МЕНЮ -->
 <div id="main-menu" class="screen">
 <h1>Хроники Осколка</h1>
 <p class="subtitle">MORTAL REALM — Мрачная сага</p>
@@ -424,7 +433,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <p><span class="tutorial-key">Enter</span> удар/сбор</p></div>
 <div class="tutorial-section"><h3>📖 Сюжет</h3>
 <p>Собери 7 частей Осколка Эльдории, победи Моргота и выбери судьбу мира!</p>
-<p>Найди <b style="color:#4488ff">синий кристалл</b> в центре карты — это Старейшина.</p></div>
+<p>Найди <b style="color:#4488ff">синий кристалл</b> в центре карты — Старейшина.</p></div>
 <div class="tutorial-section"><h3>🎭 Расы</h3>
 <p><b style="color:#88cc44">🍀 Хоббит</b> (ур.5) — +30% дроп, 🪓+⛏️</p>
 <p><b style="color:#4488ff">🛡️ Нуменорец</b> — +25% ко всему, 🪓+⛏️</p>
@@ -638,7 +647,6 @@ const DIALOGUES = {
     }
 };
 
-// КАТ-СЦЕНЫ
 const CUTSCENES = {
     intro: {
         text: 'Тысячи лет назад великий артефакт Осколок Эльдории хранил баланс между светом и тьмой...',
@@ -678,7 +686,6 @@ window.closeCutscene = function(){
     currentCutscene = null;
 };
 
-// ПРЕЗЕНТАЦИЯ
 const PRESENTATION_SLIDES = [
     {
         title: '⚔ ХРОНИКИ ОСКОЛКА ⚔',
@@ -1012,10 +1019,10 @@ const PRESENTATION_SLIDES = [
   <span class="code-keyword">const</span> y = positions.getY(i);
   
   <span class="code-comment">// Цвет зависит от позиции (биомы)</span>
-  <span class="code-keyword">let</span> color = <span class="code-keyword">new</span> THREE.Color(0x4a8c3f); <span class="code-comment">// трава</span>
-  <span class="code-keyword">if</span>(x < -80) color = <span class="code-keyword">new</span> THREE.Color(0x6b8cae); <span class="code-comment">// вода</span>
-  <span class="code-keyword">if</span>(x > 80) color = <span class="code-keyword">new</span> THREE.Color(0x5a5a5a); <span class="code-comment">// горы</span>
-  <span class="code-keyword">if</span>(y > 100) color = <span class="code-keyword">new</span> THREE.Color(0x1a1a1a); <span class="code-comment">// пустошь</span>
+  <span class="code-keyword">let</span> color = <span class="code-keyword">new</span> THREE.Color(0x2a1a0a); <span class="code-comment">// тёмная земля</span>
+  <span class="code-keyword">if</span>(x < -80) color = <span class="code-keyword">new</span> THREE.Color(0x1a2a3a); <span class="code-comment">// тёмная вода</span>
+  <span class="code-keyword">if</span>(x > 80) color = <span class="code-keyword">new</span> THREE.Color(0x3a3a3a); <span class="code-comment">// тёмные горы</span>
+  <span class="code-keyword">if</span>(y > 100) color = <span class="code-keyword">new</span> THREE.Color(0x0a0a0a); <span class="code-comment">// чёрная пустошь</span>
   
   <span class="code-comment">// Рельеф — синусоидальные холмы</span>
   positions.setZ(i, 
@@ -1355,7 +1362,6 @@ window.showScreen = function(id){
 window.closePanel = function(id){ document.getElementById(id).style.display='none'; };
 
 window.selectMode = function(mode){
-    // ИСПРАВЛЕНИЕ БАГА #6: Блокировка кооператива на мобильном
     if(mode === 2 && (currentDevice === 'mobile' || isMobile)){
         notify('⚔ Кооператив доступен только на компьютере!', 'epic');
         return;
@@ -1370,7 +1376,6 @@ window.selectMode = function(mode){
     renderRaceSelection();
 };
 
-// ИСПРАВЛЕНИЕ БАГА #1: Запрет одинаковых рас в кооперативе + исправление зависания P2
 function renderRaceSelection(){
     const g = document.getElementById('race-selection');
     if(!g) return;
@@ -1380,7 +1385,6 @@ function renderRaceSelection(){
         const can = state.p1.level >= r.unlockLevel;
         const toolsText = r.tools.length > 0 ? '🛠️ ' + r.tools.map(t=>t==='axe'?'топор':'кирка').join('+') : '❌ нет';
         
-        // ИСПРАВЛЕНИЕ: проверяем, выбрана ли раса другим игроком
         const isTakenByP1 = state.mode === 2 && state.waitingForP2 && state.p1RaceId === r.id;
         const isTakenByP2 = state.mode === 2 && !state.waitingForP2 && state.p2RaceId === r.id;
         const isTaken = isTakenByP1 || isTakenByP2;
@@ -1396,10 +1400,9 @@ function renderRaceSelection(){
             `<div class="bonus">${r.bonusName}</div>` +
             (isTaken ? `<div class="taken-label">❌ Выбрано другим игроком</div>` : '') +
             (u ? '' : `<div class="lock-req">🔒 Уровень ${r.unlockLevel}</div>`);
-        
         card.onclick = function(){
             if(isTaken){
-                notify('❌ Эта раса уже выбрана другим игроком!', 'epic');
+                notify('❌ Эта раса уже выбрана!', 'epic');
                 return;
             }
             if(!u){
@@ -1470,7 +1473,6 @@ window.saveGame = function(){
     }catch(e){ notify('Ошибка!'); }
 };
 
-// ИСПРАВЛЕНИЕ БАГА #2: Загрузка игры с кооперативом
 window.loadGame = function(){
     const save=localStorage.getItem('eldoria_save');
     if(save){
@@ -1480,7 +1482,6 @@ window.loadGame = function(){
             showScreen('race-screen');
             if(state.p1.race && window.initPlayer){
                 window.initPlayer(1, state.p1.race.id);
-                // ИСПРАВЛЕНИЕ: если mode===2 и p2 выбрал расу, создаём player2
                 if(state.mode === 2 && state.p2.race){
                     setTimeout(() => {
                         if(window.initPlayer) window.initPlayer(2, state.p2.race.id);
@@ -1602,7 +1603,6 @@ let lastMusicCheck = 0;
 const WORLD_SIZE = 240;
 let bossMorgoth = null;
 
-// ИСПРАВЛЕНИЕ БАГА #1 и #2: Правильная инициализация игроков в кооперативе
 window.initPlayer = function(num,raceId){
     const race=RACES.find(r=>r.id===raceId);
     if(!race) return;
@@ -1627,21 +1627,18 @@ window.initPlayer = function(num,raceId){
         else player2=model;
     }
     
-    // ИСПРАВЛЕНИЕ: при mode===2 и num===1, ждём выбора P2
     if(num===1 && state.mode===2){
         state.waitingForP2 = true;
         document.getElementById('race-title').textContent = 'Игрок 2: Выбери расу';
         document.getElementById('race-subtitle').textContent = 'Второй игрок выбирает своего героя!';
         renderRaceSelection();
-        return; // Не начинаем игру пока P2 не выберет
+        return;
     }
     
-    // ИСПРАВЛЕНИЕ: сбрасываем флаг после выбора P2
     if(num===2){
         state.waitingForP2 = false;
     }
     
-    // Начинаем игру только после выбора обоих игроков (или в одиночном режиме)
     if(num===2 || state.mode===1){
         document.getElementById('race-screen').classList.add('hidden');
         document.getElementById('hud').style.display='block';
@@ -1660,7 +1657,6 @@ window.initPlayer = function(num,raceId){
         updateHUD();
         window.playMusic('exploration');
         
-        // ИСПРАВЛЕНИЕ: показываем вступительную кат-сцену
         setTimeout(() => {
             if(num===1 || state.mode===1) showCutscene('intro');
         }, 500);
@@ -1799,16 +1795,15 @@ function getRaceBonus(raceId,resourceType){
     return 1;
 }
 
-// МРАЧНЫЙ МИР
 function createWorld(){
     const groundGeo=new THREE.PlaneGeometry(500,500,100,100);
     const gc=[]; const gp=groundGeo.attributes.position;
     for(let i=0;i<gp.count;i++){
         const x=gp.getX(i),y=gp.getY(i);
-        let c=new THREE.Color(0x2a1a0a); // Тёмная земля
-        if(x<-80)c=new THREE.Color(0x1a2a3a); // Тёмная вода
-        if(x>80)c=new THREE.Color(0x3a3a3a); // Тёмные горы
-        if(y>100)c=new THREE.Color(0x0a0a0a); // Чёрная пустошь
+        let c=new THREE.Color(0x2a1a0a);
+        if(x<-80)c=new THREE.Color(0x1a2a3a);
+        if(x>80)c=new THREE.Color(0x3a3a3a);
+        if(y>100)c=new THREE.Color(0x0a0a0a);
         c.offsetHSL(0,0,(Math.random()-0.5)*0.08);
         gc.push(c.r,c.g,c.b);
         gp.setZ(i,Math.sin(x*0.05)*Math.cos(y*0.05)*0.3);
@@ -1955,10 +1950,8 @@ function checkCollisionWithWorld(newPos,radius){
     return false;
 }
 
-// ИСПРАВЛЕНИЕ БАГА #3: PreventDefault для стрелок
 function setupInputHandlers(){
     window.addEventListener('keydown',e=>{
-        // ИСПРАВЛЕНИЕ: предотвращаем скролл страницы стрелками
         if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)){
             e.preventDefault();
         }
@@ -2319,7 +2312,6 @@ function completeQuest(q){
     if(q.shard){
         state.p1.shardPieces = (state.p1.shardPieces||0) + 1;
         notify(`✨ Часть Осколка! (${state.p1.shardPieces}/7)`, 'legendary');
-        // ИСПРАВЛЕНИЕ: показываем кат-сцену при получении части Осколка
         if(state.p1.shardPieces < 7) showCutscene('shard_found');
     }
     notify(`✅ ${q.title}! +${q.xp}XP +${q.gold}💰`);
@@ -2625,44 +2617,49 @@ function updateHUD(){
     }
 }
 
-// МРАЧНАЯ ИНИЦИАЛИЗАЦИЯ THREE.JS
 function initThreeJS(){
-    scene=new THREE.Scene();
-    // МРАЧНЫЙ ФОН
-    scene.background=new THREE.Color(0x1a0a2e);
-    scene.fog=new THREE.FogExp2(0x0a0520,0.012);
-    camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,500);
-    camera.position.set(18,18,18);
-    camera2=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,500);
-    camera2.position.set(18,18,18);
-    renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-    renderer.setSize(window.innerWidth,window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio*state.graphics.renderScale,2));
-    renderer.shadowMap.enabled=true;
-    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-    renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=0.8; // МРАЧНЕЕ
-    document.getElementById('canvas-container').appendChild(renderer.domElement);
-    scene.add(new THREE.HemisphereLight(0x4444aa,0x220022,0.6));
-    const dirLight=new THREE.DirectionalLight(0xff4400,1.2); // КРАСНОЕ ОСВЕЩЕНИЕ
-    dirLight.position.set(100,150,100);
-    dirLight.castShadow=true;
-    dirLight.shadow.mapSize.set(2048,2048);
-    dirLight.shadow.camera.left=-150; dirLight.shadow.camera.right=150;
-    dirLight.shadow.camera.top=150; dirLight.shadow.camera.bottom=-150;
-    scene.add(dirLight);
-    // Дополнительное красное освещение
-    const redLight=new THREE.DirectionalLight(0xff0000,0.3);
-    redLight.position.set(-50,50,-50);
-    scene.add(redLight);
-    createWorld();
-    setupInputHandlers();
-    animate();
-    setInterval(()=>{
-        if(player1 && !state.isPaused){
-            try{ localStorage.setItem('eldoria_save',JSON.stringify(state)); }catch(e){}
-        }
-    }, 30000);
+    try {
+        scene=new THREE.Scene();
+        scene.background=new THREE.Color(0x1a0a2e);
+        scene.fog=new THREE.FogExp2(0x0a0520,0.012);
+        camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,500);
+        camera.position.set(18,18,18);
+        camera2=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,500);
+        camera2.position.set(18,18,18);
+        renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+        renderer.setSize(window.innerWidth,window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio*state.graphics.renderScale,2));
+        renderer.shadowMap.enabled=true;
+        renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+        renderer.toneMapping=THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure=0.8;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+        scene.add(new THREE.HemisphereLight(0x4444aa,0x220022,0.6));
+        const dirLight=new THREE.DirectionalLight(0xff4400,1.2);
+        dirLight.position.set(100,150,100);
+        dirLight.castShadow=true;
+        dirLight.shadow.mapSize.set(2048,2048);
+        dirLight.shadow.camera.left=-150; dirLight.shadow.camera.right=150;
+        dirLight.shadow.camera.top=150; dirLight.shadow.camera.bottom=-150;
+        scene.add(dirLight);
+        const redLight=new THREE.DirectionalLight(0xff0000,0.3);
+        redLight.position.set(-50,50,-50);
+        scene.add(redLight);
+        createWorld();
+        setupInputHandlers();
+        animate();
+        setInterval(()=>{
+            if(player1 && !state.isPaused){
+                try{ localStorage.setItem('eldoria_save',JSON.stringify(state)); }catch(e){}
+            }
+        }, 30000);
+        // Скрываем загрузочный экран
+        document.getElementById('loading-screen').style.display='none';
+    } catch(e) {
+        console.error('Three.js ошибка:', e);
+        document.getElementById('loading-screen').style.display='none';
+        document.getElementById('error-screen').style.display='flex';
+    }
 }
 
 let lastTime=Date.now();
@@ -2903,7 +2900,8 @@ try {
     initThreeJS();
 } catch(e) {
     console.error('Three.js ошибка:', e);
-    notify('⚠️ 3D не загрузился. Меню работает!', 'epic');
+    document.getElementById('loading-screen').style.display='none';
+    document.getElementById('error-screen').style.display='flex';
 }
 </script>
 </body>
