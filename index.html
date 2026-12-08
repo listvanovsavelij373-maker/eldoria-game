@@ -3,36 +3,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Хроники Осколка: Компакт</title>
+<title>Хроники Осколка: Эпическая Сага</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
 body{overflow:hidden;background:#000;font-family:Georgia,serif;color:#f5e6c8}
 #canvas-container{width:100vw;height:100vh;position:absolute;inset:0;z-index:1}
 .screen{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,180,80,0.2),transparent 50%),radial-gradient(circle at 70% 80%,rgba(139,69,19,0.3),transparent 50%),linear-gradient(135deg,#1a0f08,#0a0806,#1a0f08);backdrop-filter:blur(15px);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-y:auto;padding:20px}
 .hidden{display:none!important}
-h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;background:linear-gradient(90deg,#ffd700,#ff8c42,#ffd700);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite;font-weight:900;letter-spacing:2px}
-@keyframes shine{to{background-position:300% center}}
-.subtitle{color:#c9a876;margin-bottom:20px;font-size:clamp(0.85em,3vw,1em);text-align:center;max-width:600px;line-height:1.4;font-style:italic;padding:0 10px}
-.btn-primary{background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:2px solid #ffd700;padding:12px 28px;color:#fff8dc;font-size:clamp(0.9em,3.5vw,1.1em);font-weight:bold;border-radius:10px;cursor:pointer;margin:6px;box-shadow:0 5px 20px rgba(139,69,19,0.8);transition:all 0.3s;letter-spacing:1px;text-transform:uppercase}
-.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 8px 25px rgba(255,215,0,0.6)}
-.btn-primary:disabled{opacity:0.35;cursor:not-allowed;transform:none!important}
-.btn-secondary{background:rgba(139,69,19,0.4);border:1px solid #8b4513;padding:10px 22px;color:#f5e6c8;font-size:clamp(0.8em,3vw,0.95em);border-radius:10px;cursor:pointer;margin:6px;transition:0.3s}
-.btn-secondary:hover{background:rgba(139,69,19,0.6);border-color:#ffd700}
-.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-width:1000px;padding:8px;width:98%}
-.card{background:linear-gradient(135deg,rgba(139,69,19,0.4),rgba(26,15,8,0.7));border:2px solid #8b4513;border-radius:10px;padding:10px;cursor:pointer;transition:all 0.3s;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.6)}
-.card:hover{transform:translateY(-3px);border-color:#ffd700}
-.card.locked{opacity:0.45;cursor:not-allowed;border-color:#555}
-.card-icon{font-size:clamp(1.6em,5vw,2.5em);margin-bottom:4px;filter:drop-shadow(0 0 6px rgba(255,215,0,0.7))}
-.card h3{color:#ffd700;margin-bottom:3px;font-size:clamp(0.8em,2.8vw,1em)}
-.card p{font-size:clamp(0.6em,2vw,0.75em);color:#c9a876;line-height:1.2}
-.card .bonus{font-size:clamp(0.55em,1.8vw,0.7em);color:#4caf50;margin-top:3px;font-weight:bold}
-.card .lock-req{font-size:clamp(0.55em,1.8vw,0.7em);color:#ff4500;margin-top:3px;font-weight:bold}
-.card .lotr-line{font-size:clamp(0.5em,1.7vw,0.65em);color:#9370db;font-style:italic;margin-top:2px}
 
-/* КОМПАКТНЫЙ HUD */
+/* ПРЕЗЕНТАЦИОННЫЙ ЭКРАН */
+#presentation-screen{background:radial-gradient(ellipse at center,#2a1810 0%,#0a0806 70%);z-index:100}
+.presentation-logo{font-size:clamp(2.5em,8vw,5em);font-weight:900;text-align:center;margin-bottom:10px;background:linear-gradient(90deg,#ffd700,#ff8c42,#ffd700,#ff4500,#ffd700);background-size:400% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:logoShine 3s linear infinite;text-shadow:0 0 40px rgba(255,215,0,0.5);filter:drop-shadow(0 0 20px rgba(255,180,80,0.6))}
+@keyframes logoShine{to{background-position:400% center}}
+.presentation-subtitle{font-size:clamp(1em,3.5vw,1.5em);color:#c9a876;text-align:center;font-style:italic;margin-bottom:30px;max-width:700px;line-height:1.5}
+.presentation-lore{background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:15px;padding:20px;margin-bottom:25px;max-width:700px;width:90%;max-height:200px;overflow-y:auto}
+.presentation-lore h3{color:#ffd700;margin-bottom:10px;font-size:1.2em}
+.presentation-lore p{color:#c9a876;line-height:1.6;margin-bottom:8px;font-size:0.95em}
+.presentation-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:700px;width:90%;margin-bottom:25px}
+.feature-card{background:rgba(139,69,19,0.3);border:1px solid #8b4513;border-radius:10px;padding:12px;text-align:center;transition:all 0.3s}
+.feature-card:hover{border-color:#ffd700;transform:translateY(-3px);box-shadow:0 5px 15px rgba(255,215,0,0.3)}
+.feature-icon{font-size:2em;margin-bottom:5px}
+.feature-title{color:#ffd700;font-weight:bold;font-size:0.9em;margin-bottom:3px}
+.feature-desc{color:#c9a876;font-size:0.75em}
+.presentation-controls{background:rgba(0,0,0,0.5);border:1px solid #8b4513;border-radius:10px;padding:15px;margin-bottom:20px;max-width:700px;width:90%;font-size:0.85em}
+.presentation-controls h4{color:#ffd700;margin-bottom:8px}
+.control-row{display:flex;justify-content:space-between;padding:3px 0;color:#c9a876}
+.control-key{color:#ffd700;font-weight:bold}
+
+h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;background:linear-gradient(90deg,#ffd700,#ff8c42,#ffd700);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shine 4s linear infinite;font-weight:900;letter-spacing:2px}
+@keyframes shine{to{background-position:300% center}}
+.subtitle{color:#c9a876;margin-bottom:25px;font-size:clamp(0.9em,3vw,1.1em);text-align:center;max-width:600px;line-height:1.5;font-style:italic;padding:0 10px}
+.btn-primary{background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:2px solid #ffd700;padding:14px 35px;color:#fff8dc;font-size:clamp(0.95em,3.5vw,1.15em);font-weight:bold;border-radius:10px;cursor:pointer;margin:8px;box-shadow:0 5px 25px rgba(139,69,19,0.8);transition:all 0.3s;letter-spacing:1px;text-transform:uppercase}
+.btn-primary:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 8px 30px rgba(255,215,0,0.6)}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;transform:none!important}
+.btn-secondary{background:rgba(139,69,19,0.4);border:1px solid #8b4513;padding:12px 28px;color:#f5e6c8;font-size:clamp(0.85em,3vw,1em);border-radius:10px;cursor:pointer;margin:8px;transition:0.3s}
+.btn-secondary:hover{background:rgba(139,69,19,0.6);border-color:#ffd700;transform:translateY(-2px)}
+
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:1000px;padding:10px;width:98%}
+.card{background:linear-gradient(135deg,rgba(139,69,19,0.4),rgba(26,15,8,0.7));border:2px solid #8b4513;border-radius:12px;padding:14px;cursor:pointer;transition:all 0.3s;text-align:center;box-shadow:0 5px 15px rgba(0,0,0,0.6)}
+.card:hover{transform:translateY(-4px);border-color:#ffd700;box-shadow:0 8px 25px rgba(255,215,0,0.4)}
+.card.locked{opacity:0.45;cursor:not-allowed;border-color:#555}
+.card-icon{font-size:clamp(1.8em,5vw,2.5em);margin-bottom:5px;filter:drop-shadow(0 0 8px rgba(255,215,0,0.7))}
+.card h3{color:#ffd700;margin-bottom:4px;font-size:clamp(0.85em,2.8vw,1em)}
+.card p{font-size:clamp(0.6em,2vw,0.75em);color:#c9a876;line-height:1.2}
+.card .bonus{font-size:clamp(0.55em,1.8vw,0.7em);color:#4caf50;margin-top:4px;font-weight:bold}
+.card .lock-req{font-size:clamp(0.55em,1.8vw,0.7em);color:#ff4500;margin-top:4px;font-weight:bold}
+
 #hud{position:absolute;top:8px;left:8px;pointer-events:none;z-index:12;display:none}
-.player-hud{padding:6px 8px;background:linear-gradient(135deg,rgba(26,15,8,0.95),rgba(139,69,19,0.7));backdrop-filter:blur(8px);border-radius:8px;border:2px solid #ffd700;font-size:9px;min-width:140px;max-width:170px;box-shadow:0 4px 12px rgba(0,0,0,0.8)}
-.bar-container{width:100%;height:6px;background:rgba(0,0,0,0.7);border-radius:3px;overflow:hidden;margin-top:3px;border:1px solid rgba(255,215,0,0.3)}
+.player-hud{padding:8px 10px;background:linear-gradient(135deg,rgba(26,15,8,0.95),rgba(139,69,19,0.7));backdrop-filter:blur(8px);border-radius:10px;border:2px solid #ffd700;font-size:10px;min-width:160px;max-width:200px;box-shadow:0 4px 15px rgba(0,0,0,0.8);margin-bottom:5px}
+.player-hud.p2-hud{border-color:#ff4500}
+.bar-container{width:100%;height:7px;background:rgba(0,0,0,0.7);border-radius:4px;overflow:hidden;margin-top:3px;border:1px solid rgba(255,215,0,0.3)}
 .hp-fill{height:100%;background:linear-gradient(90deg,#8b0000,#ff4500);transition:width 0.4s}
 .mp-fill{height:100%;background:linear-gradient(90deg,#00008b,#4169e1)}
 .xp-fill{height:100%;background:linear-gradient(90deg,#4b0082,#9370db)}
@@ -40,54 +60,49 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 .resources-line{margin-top:3px;color:#ffd700;font-size:9px;font-weight:bold}
 .lives-line{margin-top:2px;color:#ff4500;font-size:9px;font-weight:bold}
 
-/* ИНСТРУМЕНТЫ */
-#tools-display{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:rgba(26,15,8,0.9);border:2px solid #ffd700;border-radius:8px;padding:5px 10px;font-size:10px;color:#ffd700;display:none;z-index:12;box-shadow:0 4px 12px rgba(0,0,0,0.8)}
-#tools-display .tool{margin:0 4px}
-#tools-display .tool.active{color:#4caf50;text-shadow:0 0 5px #4caf50}
-#tools-display .tool.locked{color:#ff4500;opacity:0.6}
+#boss-hp-bar{position:absolute;top:60px;left:50%;transform:translateX(-50%);width:min(90vw,400px);background:rgba(0,0,0,0.85);border:2px solid #ff0000;border-radius:10px;padding:8px;display:none;z-index:11;box-shadow:0 0 20px rgba(255,0,0,0.5)}
+#boss-hp-bar .boss-name{color:#ff4444;font-weight:bold;text-align:center;margin-bottom:4px;font-size:clamp(0.8em,3vw,1em);text-shadow:0 0 10px rgba(255,0,0,0.5)}
+#boss-hp-bar .boss-bar-container{width:100%;height:10px;background:rgba(0,0,0,0.7);border-radius:5px;overflow:hidden}
+#boss-hp-bar .boss-bar-fill{height:100%;background:linear-gradient(90deg,#8b0000,#ff0000,#ff4444);transition:width 0.3s}
 
-.top-btn{position:absolute;top:8px;background:rgba(26,15,8,0.9);border:2px solid #ffd700;color:#ffd700;width:36px;height:36px;border-radius:8px;cursor:pointer;font-size:1em;display:none;align-items:center;justify-content:center;z-index:15;pointer-events:auto;transition:all 0.2s}
+.top-btn{position:absolute;top:8px;background:rgba(26,15,8,0.9);border:2px solid #ffd700;color:#ffd700;width:38px;height:38px;border-radius:8px;cursor:pointer;font-size:1em;display:none;align-items:center;justify-content:center;z-index:15;pointer-events:auto;transition:all 0.2s}
 .top-btn:hover{transform:scale(1.1);background:rgba(255,215,0,0.2)}
 #pause-btn{right:8px}
-#music-toggle{right:50px}
-#ui-toggle{right:92px}
+#music-toggle{right:52px}
+#ui-toggle{right:96px}
 
 #notifications{position:absolute;top:10%;left:50%;transform:translateX(-50%);text-align:center;z-index:20;max-width:90%;pointer-events:none}
-.notify{background:linear-gradient(135deg,rgba(26,15,8,0.97),rgba(139,69,19,0.85));color:#ffd700;padding:8px 16px;border-radius:10px;margin-bottom:6px;font-weight:bold;animation:fadeUp 3s forwards;border:2px solid #ffd700;font-size:clamp(0.8em,3vw,1em);box-shadow:0 4px 15px rgba(0,0,0,0.8)}
+.notify{background:linear-gradient(135deg,rgba(26,15,8,0.97),rgba(139,69,19,0.85));color:#ffd700;padding:10px 20px;border-radius:12px;margin-bottom:8px;font-weight:bold;animation:fadeUp 3s forwards;border:2px solid #ffd700;font-size:clamp(0.85em,3vw,1.1em);box-shadow:0 5px 20px rgba(0,0,0,0.8)}
 .notify.rare{color:#d8b4fe;border-color:#9370db}
 .notify.epic{color:#ff8c42;border-color:#ff4500}
-.notify.legendary{color:#ffd700;border-color:#ffd700;font-size:clamp(0.9em,3.5vw,1.2em)}
-@keyframes fadeUp{0%{opacity:0;transform:translateY(15px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-15px)}}
+.notify.legendary{color:#ffd700;border-color:#ffd700}
+@keyframes fadeUp{0%{opacity:0;transform:translateY(20px)}10%{opacity:1;transform:translateY(0)}80%{opacity:1}100%{opacity:0;transform:translateY(-20px)}}
 
 #mobile-controls{position:absolute;bottom:0;left:0;width:100%;height:180px;display:none;pointer-events:none;z-index:14}
 #mobile-controls.active{display:block!important}
 .joystick-zone{position:absolute;bottom:20px;left:15px;width:100px;height:100px;background:radial-gradient(circle,rgba(139,69,19,0.4),rgba(26,15,8,0.6));border-radius:50%;border:3px solid #ffd700;pointer-events:auto}
 .joystick-knob{position:absolute;top:50%;left:50%;width:44px;height:44px;background:radial-gradient(circle at 30% 30%,#ffd700,#8b4513);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 12px rgba(255,215,0,0.7);border:2px solid #fff8dc}
 .action-buttons{position:absolute;bottom:20px;right:10px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;pointer-events:auto}
-.action-btn{width:48px;height:48px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,rgba(26,15,8,0.9),rgba(139,69,19,0.7));color:#ffd700;font-weight:bold;font-size:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s;box-shadow:0 3px 8px rgba(0,0,0,0.6)}
+.action-btn{width:48px;height:48px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,rgba(26,15,8,0.9),rgba(139,69,19,0.7));color:#ffd700;font-weight:bold;font-size:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s}
 .action-btn:active{transform:scale(0.88)}
 .action-btn .btn-emoji{font-size:14px;line-height:1}
 .btn-attack{width:58px;height:58px;border-color:#ff4500;color:#ff4500;font-size:9px;border-width:3px}
 .btn-attack .btn-emoji{font-size:18px}
 
-/* ПАНЕЛИ С ПРОКРУТКОЙ */
 .panel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,500px);max-height:80vh;overflow-y:auto;background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));border:3px solid #ffd700;border-radius:16px;padding:14px;display:none;pointer-events:auto;z-index:70;box-shadow:0 12px 40px rgba(0,0,0,0.9)}
 .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;color:#ffd700;font-size:clamp(0.9em,3.5vw,1.2em);font-weight:bold;position:sticky;top:0;background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));padding:4px 0;z-index:2}
-.panel-close{background:rgba(255,69,0,0.3);border:1px solid #ff4500;color:#ff8c42;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:1em;flex-shrink:0}
+.panel-close{background:rgba(255,69,0,0.3);border:1px solid #ff4500;color:#ff8c42;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:1em}
 .panel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}
-.panel-item{padding:10px;background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:8px;cursor:pointer;transition:all 0.2s;position:relative}
+.panel-item{padding:10px;background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:8px;cursor:pointer;transition:all 0.2s}
 .panel-item:hover{border-color:#ffd700;background:rgba(255,215,0,0.12)}
 .panel-item:active{transform:scale(0.95)}
 .panel-item.can{border-color:#4caf50;box-shadow:0 0 10px rgba(76,175,80,0.5)}
 .panel-item.cant,.panel-item.locked{opacity:0.45}
 .panel-item-name{color:#ffd700;font-weight:bold;margin-bottom:3px;font-size:clamp(0.75em,2.8vw,0.9em)}
-.panel-item-desc{color:#c9a876;font-size:clamp(0.6em,2.2vw,0.75em);margin-bottom:4px;line-height:1.2}
+.panel-item-desc{color:#c9a876;font-size:clamp(0.6em,2.2vw,0.75em);margin-bottom:4px}
 .panel-item-cost{color:#ff8c42;font-size:clamp(0.55em,2vw,0.7em)}
-.panel-item .tool-req{color:#ff8c42;font-size:clamp(0.55em,2vw,0.7em);margin-top:3px}
-.panel-item .tool-req.have{color:#4caf50}
 .panel-item.current{border-color:#4caf50}
 .panel-item .lock-icon{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:1.5em;opacity:0.7}
-.panel-status{font-size:clamp(0.55em,2vw,0.7em);margin-top:3px}
 
 .quest-tabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
 .quest-tab{flex:1;min-width:60px;padding:6px 3px;background:rgba(139,69,19,0.4);border:1px solid #8b4513;border-radius:6px;color:#c9a876;cursor:pointer;text-align:center;font-size:clamp(0.6em,2.2vw,0.75em)}
@@ -99,44 +114,37 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 .quest-progress-bar{height:5px;background:rgba(0,0,0,0.7);border-radius:2px;overflow:hidden}
 .quest-progress-fill{height:100%;background:linear-gradient(90deg,#ffd700,#ff8c42);transition:width 0.5s}
 .quest-reward{color:#4caf50;font-size:clamp(0.55em,2vw,0.7em);margin-top:3px}
-.quest-count{font-size:clamp(0.55em,2vw,0.7em);color:#c9a876}
 
 .inv-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#ffd700;font-weight:bold;font-size:clamp(0.8em,3vw,1em)}
 .inv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}
 .inv-slot{aspect-ratio:1;background:rgba(0,0,0,0.7);border:2px solid #8b4513;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s}
 .inv-slot:hover{border-color:#ffd700;transform:scale(1.05)}
-.inv-slot:active{transform:scale(0.95)}
 .inv-slot .slot-icon{font-size:clamp(0.9em,3.5vw,1.3em)}
-.inv-slot .name{font-size:clamp(0.4em,1.4vw,0.55em);color:#c9a876;text-align:center;line-height:1}
+.inv-slot .name{font-size:clamp(0.4em,1.4vw,0.55em);color:#c9a876;text-align:center}
 .inv-slot.rare{border-color:#9370db}
 .inv-slot.epic{border-color:#ff4500}
 .inv-slot.legendary{border-color:#ffd700}
 .upgrade-btn{width:100%;padding:7px;background:linear-gradient(135deg,#8b4513,#d4a574,#8b4513);border:1px solid #ffd700;color:#fff8dc;border-radius:6px;cursor:pointer;font-size:clamp(0.65em,2.4vw,0.8em);font-weight:bold;margin-top:4px}
 .upgrade-btn:hover{transform:translateY(-1px)}
-.upgrade-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.upgrade-btn:disabled{opacity:0.4;cursor:not-allowed}
 
 .stat-row{display:flex;justify-content:space-between;align-items:center;padding:8px;margin:6px 0;background:rgba(0,0,0,0.5);border-radius:8px;border:1px solid #8b4513}
 .stat-row span:first-child{font-size:clamp(0.7em,2.6vw,0.85em)}
 .stat-val{font-size:clamp(0.8em,3vw,0.95em);font-weight:bold;color:#ffd700}
 .stat-btn{width:32px;height:32px;border-radius:50%;border:2px solid #ffd700;background:linear-gradient(135deg,#8b4513,#d4a574);color:#fff8dc;font-weight:bold;font-size:1.1em;cursor:pointer}
 .stat-btn:hover{transform:scale(1.1)}
-.stat-btn:disabled{opacity:0.3;cursor:not-allowed;transform:none}
 
 .settings-row{display:flex;justify-content:space-between;align-items:center;padding:8px;margin:5px 0;background:rgba(0,0,0,0.5);border-radius:8px;border:1px solid #8b4513;gap:8px}
 .settings-row label{color:#f5e6c8;font-size:clamp(0.7em,2.6vw,0.85em)}
 .settings-row select{background:rgba(139,69,19,0.6);border:1px solid #ffd700;color:#ffd700;padding:5px 8px;border-radius:6px;font-size:clamp(0.65em,2.4vw,0.8em);max-width:50%}
-.settings-row select option{background:#1a0f08}
 
-/* ОБУЧЕНИЕ С ПРОКРУТКОЙ */
 .tutorial-content{max-height:60vh;overflow-y:auto;padding-right:5px}
 .tutorial-content::-webkit-scrollbar{width:6px}
-.tutorial-content::-webkit-scrollbar-track{background:rgba(0,0,0,0.3);border-radius:3px}
 .tutorial-content::-webkit-scrollbar-thumb{background:#ffd700;border-radius:3px}
 .tutorial-section{margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(139,69,19,0.3)}
-.tutorial-section:last-child{border-bottom:none}
 .tutorial-section h3{color:#ffd700;margin-bottom:6px;font-size:clamp(0.85em,3.2vw,1em)}
 .tutorial-section p{color:#c9a876;line-height:1.5;margin-bottom:5px;font-size:clamp(0.7em,2.6vw,0.85em)}
-.tutorial-key{display:inline-block;background:rgba(255,215,0,0.25);border:1px solid #ffd700;padding:1px 5px;border-radius:4px;color:#ffd700;font-weight:bold;margin:1px 2px;font-size:0.9em}
+.tutorial-key{display:inline-block;background:rgba(255,215,0,0.25);border:1px solid #ffd700;padding:1px 5px;border-radius:4px;color:#ffd700;font-weight:bold;margin:1px 2px}
 
 .minigame-title{color:#ffd700;font-size:clamp(1em,4vw,1.4em);font-weight:bold;margin-bottom:10px;text-align:center}
 .minigame-area{width:100%;height:160px;background:rgba(0,0,0,0.6);border-radius:8px;margin-bottom:10px;position:relative;overflow:hidden;border:2px solid #8b4513}
@@ -144,10 +152,42 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 .fishing-target{position:absolute;top:0;height:100%;background:linear-gradient(90deg,rgba(76,175,80,0.4),rgba(76,175,80,0.8),rgba(76,175,80,0.4));border-radius:10px}
 .fishing-indicator{position:absolute;top:0;width:8px;height:100%;background:linear-gradient(180deg,#ff4500,#ff6347);border-radius:4px}
 .minigame-btn{padding:8px 20px;background:linear-gradient(135deg,#8b4513,#d4a574);border:2px solid #ffd700;color:#fff8dc;border-radius:8px;cursor:pointer;font-size:clamp(0.8em,3vw,1em);font-weight:bold;margin:4px auto;display:block}
-.minigame-btn:active{transform:scale(0.95)}
 
 #damage-flash{position:absolute;inset:0;background:radial-gradient(circle,transparent 30%,rgba(255,0,0,0.5));pointer-events:none;opacity:0;transition:opacity 0.3s;z-index:11}
 #damage-flash.active{opacity:1}
+
+#dialogue-box{position:absolute;bottom:220px;left:50%;transform:translateX(-50%);width:min(90vw,600px);background:linear-gradient(135deg,rgba(26,15,8,0.98),rgba(139,69,19,0.9));border:3px solid #ffd700;border-radius:15px;padding:20px;display:none;z-index:80;box-shadow:0 10px 40px rgba(0,0,0,0.9)}
+#dialogue-box .speaker{color:#ffd700;font-weight:bold;font-size:1.1em;margin-bottom:10px}
+#dialogue-box .text{color:#f5e6c8;font-size:1em;line-height:1.6;margin-bottom:15px}
+#dialogue-box .choices{display:flex;gap:10px;flex-wrap:wrap}
+#dialogue-box .choice-btn{background:rgba(139,69,19,0.6);border:1px solid #ffd700;color:#ffd700;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:0.9em;transition:all 0.2s}
+#dialogue-box .choice-btn:hover{background:rgba(255,215,0,0.2);transform:scale(1.05)}
+
+#endgame-screen{position:absolute;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#1a0f08 0%,#000 100%);overflow-y:auto;padding:20px}
+#endgame-screen.active{display:flex}
+.endgame-title{font-size:clamp(2em,8vw,4em);color:#ffd700;text-align:center;margin-bottom:20px;text-shadow:0 0 30px rgba(255,215,0,0.8);animation:endgameGlow 2s ease-in-out infinite}
+@keyframes endgameGlow{0%,100%{text-shadow:0 0 30px rgba(255,215,0,0.8)}50%{text-shadow:0 0 60px rgba(255,215,0,1),0 0 100px rgba(255,140,66,0.5)}}
+.endgame-subtitle{color:#c9a876;font-size:clamp(1em,4vw,1.5em);text-align:center;margin-bottom:30px;font-style:italic}
+.endgame-stats{background:rgba(139,69,19,0.3);border:2px solid #ffd700;border-radius:15px;padding:20px;margin-bottom:30px;max-width:500px;width:90%}
+.endgame-stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,215,0,0.2);font-size:clamp(0.8em,3vw,1em)}
+.endgame-stat:last-child{border-bottom:none}
+.endgame-stat .label{color:#c9a876}
+.endgame-stat .value{color:#ffd700;font-weight:bold}
+.endgame-message{color:#ffd700;font-size:clamp(0.9em,3.5vw,1.2em);text-align:center;margin-bottom:30px;max-width:600px;line-height:1.6}
+.endgame-btn{background:linear-gradient(135deg,#ffd700,#ff8c42);border:none;color:#1a0f08;padding:15px 40px;font-size:clamp(1em,4vw,1.3em);font-weight:bold;border-radius:12px;cursor:pointer;margin:10px;transition:all 0.3s;box-shadow:0 5px 25px rgba(255,215,0,0.5)}
+.endgame-btn:hover{transform:scale(1.05);box-shadow:0 8px 35px rgba(255,215,0,0.8)}
+
+.endgame-checklist{background:rgba(0,0,0,0.5);border:2px solid #8b4513;border-radius:12px;padding:15px;margin-bottom:20px;max-width:500px;width:90%}
+.endgame-checklist-title{color:#ffd700;font-size:clamp(0.9em,3.5vw,1.1em);font-weight:bold;margin-bottom:10px;text-align:center}
+.endgame-task{display:flex;align-items:center;padding:6px 0;border-bottom:1px solid rgba(139,69,19,0.3);font-size:clamp(0.75em,2.8vw,0.9em)}
+.endgame-task:last-child{border-bottom:none}
+.endgame-task .task-icon{margin-right:8px;font-size:1.2em}
+.endgame-task .task-text{color:#c9a876;flex:1}
+.endgame-task .task-text.done{color:#4caf50;text-decoration:line-through}
+.endgame-task .task-check{margin-left:8px}
+.endgame-task .task-check.done{color:#4caf50}
+.endgame-task .task-check.pending{color:#ff4500}
+.endgame-progress{margin-top:10px;text-align:center;color:#ffd700;font-size:clamp(0.8em,3vw,1em);font-weight:bold}
 
 @media(max-width:480px){
     .player-hud{min-width:130px;max-width:160px;font-size:8px;padding:5px 7px}
@@ -179,38 +219,68 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 </head>
 <body>
 
-<div id="device-menu" class="screen">
-<h1>Хроники Осколка</h1>
-<p class="subtitle">Выберите устройство</p>
-<button class="btn-primary" onclick="selectDevice('pc')">🖥️ Компьютер</button>
-<button class="btn-primary" onclick="selectDevice('mobile')">📱 Телефон</button>
-<p style="color:#c9a876;margin-top:12px;font-size:0.75em;text-align:center">На телефоне кооператив отключён</p>
+<!-- ПРЕЗЕНТАЦИОННЫЙ ЭКРАН -->
+<div id="presentation-screen" class="screen">
+<div class="presentation-logo">⚔ ХРОНИКИ ОСКОЛКА ⚔</div>
+<p class="presentation-subtitle">Эпическая сага о последнем герое Эльдории</p>
+<div class="presentation-lore">
+<h3>📖 Легенда мира</h3>
+<p>Тысячи лет назад великий артефакт <b style="color:#ffd700">Осколок Эльдории</b> хранил баланс между светом и тьмой. Но Тёмный Властелин Моргот разбил его на семь частей и рассеял по миру, чтобы никто не смог восстановить его силу.</p>
+<p>Теперь тьма надвигается на земли Эльдории. Ты — последний герой, избранный судьбой собрать все части Осколка и решить судьбу мира: использовать его силу для <b style="color:#4caf50">добра</b> или подчинить себе <b style="color:#ff4500">всё живое</b>.</p>
+<p style="color:#ff8c42;font-weight:bold;margin-top:10px">🎯 Твоя цель: собрать 7 частей Осколка, победить Моргота и выбрать судьбу мира!</p>
+</div>
+<div class="presentation-features">
+<div class="feature-card"><div class="feature-icon">🧝</div><div class="feature-title">5 Рас</div><div class="feature-desc">Уникальные бонусы</div></div>
+<div class="feature-card"><div class="feature-icon">⚔️</div><div class="feature-title">Кооператив</div><div class="feature-desc">Играй с другом</div></div>
+<div class="feature-card"><div class="feature-icon">🔨</div><div class="feature-title">Крафт</div><div class="feature-desc">Создавай оружие</div></div>
+<div class="feature-card"><div class="feature-icon">🐉</div><div class="feature-title">Боссы</div><div class="feature-desc">Эпичные битвы</div></div>
+<div class="feature-card"><div class="feature-icon">📜</div><div class="feature-title">Сюжет</div><div class="feature-desc">Глубокая история</div></div>
+<div class="feature-card"><div class="feature-icon">🏆</div><div class="feature-title">2 Концовки</div><div class="feature-desc">Выбор судьбы</div></div>
+</div>
+<div class="presentation-controls">
+<h4>🎮 Управление</h4>
+<div class="control-row"><span>Движение</span><span class="control-key">WASD / Стрелки</span></div>
+<div class="control-row"><span>Атака / Сбор</span><span class="control-key">Пробел / Enter</span></div>
+<div class="control-row"><span>Квесты</span><span class="control-key">Q</span></div>
+<div class="control-row"><span>Рюкзак</span><span class="control-key">I</span></div>
+<div class="control-row"><span>Крафт</span><span class="control-key">C</span></div>
+<div class="control-row"><span>Магазин</span><span class="control-key">M</span></div>
+<div class="control-row"><span>Сменить расу</span><span class="control-key">R</span></div>
+<div class="control-row"><span>Навыки</span><span class="control-key">L</span></div>
+<div class="control-row"><span>Скрыть UI</span><span class="control-key">H</span></div>
+<div class="control-row"><span>Пауза</span><span class="control-key">Esc</span></div>
+</div>
+<button class="btn-primary" onclick="startGame()" style="font-size:1.3em;padding:18px 50px">⚔ НАЧАТЬ ПРИКЛЮЧЕНИЕ ⚔</button>
 </div>
 
+<!-- ГЛАВНОЕ МЕНЮ -->
 <div id="main-menu" class="screen hidden">
 <h1>Хроники Осколка</h1>
-<p class="subtitle">Властелин Эльдории — Компакт</p>
+<p class="subtitle">Властелин Эльдории</p>
 <button class="btn-primary" onclick="showScreen('mode-menu')">⚔ Начать поход</button>
 <button class="btn-secondary" onclick="loadGame()">💾 Загрузить</button>
 <button class="btn-secondary" onclick="openSettings()">⚙ Настройки</button>
 <button class="btn-secondary" onclick="openTutorial()">📖 Обучение</button>
 </div>
 
+<!-- РЕЖИМ ИГРЫ -->
 <div id="mode-menu" class="screen hidden">
 <h1>Режим похода</h1>
 <p class="subtitle">Выберите режим</p>
 <button class="btn-primary" onclick="selectMode(1)">🧙 Одинокий странник</button>
-<button class="btn-primary" id="btn-2p" onclick="tryCoop()">⚔ Братство (2 игрока)</button>
+<button class="btn-primary" id="btn-2p" onclick="selectMode(2)">⚔ Братство (2 игрока)</button>
 <button class="btn-secondary" onclick="showScreen('main-menu')">← Назад</button>
 </div>
 
+<!-- ВЫБОР РАСЫ -->
 <div id="race-screen" class="screen hidden">
 <h1 id="race-title">Выбери свой народ</h1>
-<p class="subtitle">Каждая раса даёт уникальный бонус и инструмент!</p>
+<p class="subtitle">Каждая раса даёт уникальный бонус!</p>
 <div class="choice-grid" id="race-selection"></div>
 <button class="btn-secondary" onclick="showScreen('mode-menu')">← Назад</button>
 </div>
 
+<!-- ПАУЗА -->
 <div id="pause-menu" class="screen hidden">
 <h1>Пауза</h1>
 <button class="btn-primary" onclick="togglePause()">▶ Продолжить</button>
@@ -222,13 +292,15 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 <div id="canvas-container"></div>
 <div id="damage-flash"></div>
 
-<div id="tools-display">
-<span class="tool" id="tool-axe">🪓 Топор</span>
-<span class="tool" id="tool-pick">⛏️ Кирка</span>
+<!-- HP-БАР БОССА -->
+<div id="boss-hp-bar">
+<div class="boss-name" id="boss-name">🐉 МОРГОТ — ТЁМНЫЙ ВЛАСТЕЛИН</div>
+<div class="boss-bar-container"><div class="boss-bar-fill" id="boss-hp-fill" style="width:100%"></div></div>
 </div>
 
+<!-- HUD ИГРОКОВ -->
 <div id="hud">
-<div class="player-hud">
+<div class="player-hud" id="p1-hud">
 <div class="stat-line"><span>🧙 <span id="race-name">Странник</span></span><span id="hp-text">100/100</span></div>
 <div class="bar-container"><div class="bar-fill hp-fill" id="hp-bar" style="width:100%"></div></div>
 <div class="stat-line"><span>💧 Мана</span><span id="mp-text">50/50</span></div>
@@ -237,6 +309,12 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 <div class="bar-container"><div class="bar-fill xp-fill" id="xp-bar" style="width:0%"></div></div>
 <div class="resources-line">💰<span id="gold-text">0</span> 🪵<span id="wood-text">0</span> ⛏️<span id="iron-text">0</span> 🥇<span id="gold-ore-text">0</span> 💎<span id="diamond-text">0</span></div>
 <div class="lives-line">❤️ <span id="lives-text">5</span>/5</div>
+</div>
+<div class="player-hud p2-hud" id="p2-hud" style="display:none">
+<div class="stat-line"><span>⚔ Игрок 2</span><span id="p2-hp-text">100/100</span></div>
+<div class="bar-container"><div class="bar-fill hp-fill" id="p2-hp-bar" style="width:100%"></div></div>
+<div class="stat-line"><span>✨ Ур.<span id="p2-level-text">1</span></span><span id="p2-xp-text">0/100</span></div>
+<div class="bar-container"><div class="bar-fill xp-fill" id="p2-xp-bar" style="width:0%"></div></div>
 </div>
 </div>
 
@@ -247,6 +325,7 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 
 <div id="notifications"></div>
 
+<!-- МОБИЛЬНОЕ УПРАВЛЕНИЕ -->
 <div id="mobile-controls">
 <div class="joystick-zone" id="joystick"><div class="joystick-knob" id="joystick-knob"></div></div>
 <div class="action-buttons">
@@ -260,6 +339,14 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 </div>
 </div>
 
+<!-- ДИАЛОГ С NPC -->
+<div id="dialogue-box">
+<div class="speaker" id="dialogue-speaker">Старейшина</div>
+<div class="text" id="dialogue-text">Приветствую тебя, герой...</div>
+<div class="choices" id="dialogue-choices"></div>
+</div>
+
+<!-- ПАНЕЛЬ КВЕСТОВ -->
 <div id="quest-panel" class="panel">
 <div class="panel-header"><span>📜 Журнал</span><button class="panel-close" onclick="toggleQuestPanel()">✕</button></div>
 <div class="quest-tabs">
@@ -267,10 +354,12 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 <div class="quest-tab" onclick="switchQuestTab('daily',this)">День</div>
 <div class="quest-tab" onclick="switchQuestTab('side',this)">Побочн.</div>
 <div class="quest-tab" onclick="switchQuestTab('achieve',this)">🏆</div>
+<div class="quest-tab" onclick="switchQuestTab('endgame',this)" style="background:rgba(255,215,0,0.2);border-color:#ffd700;color:#ffd700">👑 Финал</div>
 </div>
 <div id="quest-list"></div>
 </div>
 
+<!-- ИНВЕНТАРЬ -->
 <div id="inventory-panel" class="panel">
 <div class="inv-header"><span>🎒 Рюкзак (<span id="inv-size-text">10</span>)</span><button class="panel-close" onclick="toggleInventory()">✕</button></div>
 <div class="inv-grid" id="inv-grid"></div>
@@ -281,21 +370,25 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 <button class="upgrade-btn" onclick="openAlchemy()">⚗️ Алхимия</button>
 </div>
 
+<!-- КУЗНИЦА -->
 <div id="craft-panel" class="panel">
 <div class="panel-header"><span>🔨 Кузница</span><button class="panel-close" onclick="closePanel('craft-panel')">✕</button></div>
 <div class="panel-grid" id="craft-grid"></div>
 </div>
 
+<!-- МАГАЗИН -->
 <div id="shop-panel" class="panel">
 <div class="panel-header"><span>🏪 Таверна</span><button class="panel-close" onclick="closePanel('shop-panel')">✕</button></div>
 <div class="panel-grid" id="shop-grid"></div>
 </div>
 
+<!-- СМЕНА РАСЫ -->
 <div id="race-change-panel" class="panel">
 <div class="panel-header"><span>🎭 Перевоплощение</span><button class="panel-close" onclick="closePanel('race-change-panel')">✕</button></div>
 <div class="panel-grid" id="race-change-grid"></div>
 </div>
 
+<!-- МИНИ-ИГРЫ -->
 <div id="minigame-panel" class="panel">
 <div class="minigame-title" id="minigame-title">Мини-игра</div>
 <div class="minigame-area" id="minigame-area"></div>
@@ -303,6 +396,7 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 <button class="minigame-btn" onclick="closeMinigame()">Закрыть</button>
 </div>
 
+<!-- ПРОКАЧКА -->
 <div id="level-up-panel" class="panel">
 <div class="panel-header"><span>✨ Новый уровень!</span><button class="panel-close" onclick="closePanel('level-up-panel')">✕</button></div>
 <p style="text-align:center;color:#c9a876;margin-bottom:10px;font-size:0.85em">Очки: <span id="skill-points" style="color:#ffd700;font-weight:bold;font-size:1.1em">0</span></p>
@@ -312,6 +406,7 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 <div class="stat-row"><span>💪 Выносливость</span><span class="stat-val" id="end-val">5</span><button class="stat-btn" onclick="upgradeStat('end')">+</button></div>
 </div>
 
+<!-- НАСТРОЙКИ -->
 <div id="settings-panel" class="panel">
 <div class="panel-header"><span>⚙ Настройки</span><button class="panel-close" onclick="closePanel('settings-panel')">✕</button></div>
 <div class="settings-row"><label>🎨 Графика</label><select id="graphics-quality"><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option></select></div>
@@ -320,42 +415,39 @@ h1{font-size:clamp(1.6em,6vw,3em);margin-bottom:12px;text-align:center;backgroun
 <button class="upgrade-btn" onclick="applyGraphicsSettings()">✅ Применить</button>
 </div>
 
+<!-- ОБУЧЕНИЕ -->
 <div id="tutorial-panel" class="panel">
 <div class="panel-header"><span>📖 Обучение</span><button class="panel-close" onclick="closePanel('tutorial-panel')">✕</button></div>
 <div class="tutorial-content">
 <div class="tutorial-section"><h3>📱 Управление на телефоне</h3>
-<p><b style="color:#ffd700">Жёлтый круг слева</b> — джойстик, тяни пальцем для движения</p>
-<p><b style="color:#ff4500">Красная кнопка ⚔️</b> — атака / сбор ресурсов</p>
-<p><b style="color:#ffd700">Кнопки:</b> 📜 Миссии, 🎒 Рюкзак, 🔨 Крафт, 🎭 Раса, 🏪 Магазин, 📊 Навыки</p>
-<p><b style="color:#ffd700">Сверху:</b> 👁️ скрыть UI, 🎵 музыка, ⏸ пауза</p>
-<p><b style="color:#4caf50">Тап по предмету</b> в рюкзаке — использовать</p>
-<p><b style="color:#4caf50">Тап по рецепту</b> — скрафтить/купить</p></div>
+<p><b style="color:#ffd700">Жёлтый круг слева</b> — джойстик</p>
+<p><b style="color:#ff4500">Красная кнопка ⚔️</b> — атака/сбор</p>
+<p><b style="color:#ffd700">Кнопки:</b> 📜 Миссии, 🎒 Рюкзак, 🔨 Крафт, 🎭 Раса, 🏪 Магазин, 📊 Навыки</p></div>
 <div class="tutorial-section"><h3>🖥️ Управление на ПК</h3>
-<p><span class="tutorial-key">WASD</span> движение • <span class="tutorial-key">Пробел</span> удар/сбор</p>
+<p><span class="tutorial-key">WASD</span> движение • <span class="tutorial-key">Пробел</span> удар</p>
 <p><span class="tutorial-key">Q</span> миссии • <span class="tutorial-key">I</span> рюкзак • <span class="tutorial-key">C</span> крафт</p>
 <p><span class="tutorial-key">R</span> раса • <span class="tutorial-key">M</span> магазин • <span class="tutorial-key">L</span> навыки</p>
 <p><span class="tutorial-key">H</span> скрыть UI • <span class="tutorial-key">Esc</span> пауза</p></div>
-<div class="tutorial-section"><h3>🛠️ Инструменты</h3>
-<p><b style="color:#88cc44">🍀 Хоббит</b> — топор + кирка (ур.5)</p>
-<p><b style="color:#4488ff">🛡️ Нуменорец</b> — топор + кирка</p>
-<p><b style="color:#00ff88">🧝 Эльф</b> — топор (быстро рубит деревья)</p>
-<p><b style="color:#ff6600">⛏️ Гном</b> — кирка (быстро добывает камень)</p>
-<p><b style="color:#9370db">🧙 Маг</b> — нет инструментов (слаб в добыче)</p>
-<p style="color:#ff8c42;margin-top:5px">⚠️ Без нужного инструмента добыча в 2 раза медленнее!</p></div>
 <div class="tutorial-section"><h3>🎭 Расы</h3>
 <p><b style="color:#88cc44">🍀 Хоббит</b> (ур.5) — +30% дроп</p>
 <p><b style="color:#4488ff">🛡️ Нуменорец</b> — +25% ко всему</p>
 <p><b style="color:#00ff88">🧝 Эльф</b> — +50% дерево</p>
 <p><b style="color:#ff6600">⛏️ Гном</b> — +50% камень</p>
 <p><b style="color:#9370db">🧙 Маг</b> — +25% опыт</p></div>
-<div class="tutorial-section"><h3>💎 Камни</h3>
-<p>Серые — железо (50 уд) • Жёлтые — золото (80) • Голубые — алмаз (100)</p></div>
-<div class="tutorial-section"><h3>🔨 Крафт</h3>
-<p>⚔️ Железный: 5⛏️+50💰 → +20 | 🗡️ Золотой: 5🥇+100💰 → +35</p>
-<p>💎 Алмазный: 5💠+200💰 → +60 | ⚡ Легендарный: 3💠+3🥇+500💰 → +100</p></div>
-<div class="tutorial-section"><h3>❤️ Жизни</h3>
-<p>5 жизней. Смерть = минус одна. Все 5 = конец.</p></div>
+<div class="tutorial-section"><h3>📖 Сюжет</h3>
+<p>Собери 7 частей Осколка Эльдории, победи Моргота и выбери судьбу мира!</p>
+<p>Поговори со <b style="color:#ffd700">Старейшиной</b> (синий кристалл на карте) чтобы начать сюжет.</p></div>
 </div>
+</div>
+
+<!-- ЭКРАН КОНЦОВКИ -->
+<div id="endgame-screen">
+<h1 class="endgame-title" id="endgame-title">🏆 ПОБЕДА! 🏆</h1>
+<p class="endgame-subtitle" id="endgame-subtitle">Ты прошёл Хроники Осколка!</p>
+<div class="endgame-message" id="endgame-message"></div>
+<div class="endgame-stats" id="endgame-stats"></div>
+<button class="endgame-btn" onclick="restartGame()">🔄 Начать заново</button>
+<button class="endgame-btn" onclick="closeEndgame()" style="background:linear-gradient(135deg,#8b4513,#d4a574);color:#fff8dc">▶ Продолжить играть</button>
 </div>
 
 <script>
@@ -381,9 +473,28 @@ const state = {
         inventory: [], inventorySize: 10, inventoryLevel: 1,
         lives: 5, maxLives: 5, weaponLevel: 0,
         fishCaught: 0, potionsBrewed: 0, achievements: [],
-        hasAxe: false, hasPickaxe: false
+        hasAxe: false, hasPickaxe: false,
+        racesChanged: 0, shardPieces: 0, storyProgress: 0
     },
-    controls: { p1: { up:'KeyW', down:'KeyS', left:'KeyA', right:'KeyD', attack:'Space', quest:'KeyQ', stats:'KeyL', inv:'KeyI', craft:'KeyC', race:'KeyR', shop:'KeyM' } }
+    p2: {
+        race: null, hp: 100, maxHp: 100, mp: 50, maxMp: 50,
+        gold: 100, wood: 50, iron: 0, goldOre: 0, diamond: 0,
+        level: 1, xp: 0, xpNext: 100,
+        damage: 15, armor: 5, speed: 0.25,
+        str: 5, agi: 5, int: 5, end: 5,
+        skillPoints: 0, reputation: 0,
+        questsCompleted: 0, enemiesKilled: 0, bossesKilled: 0,
+        activeQuests: [], completedQuests: [], dailyQuests: [], dailyReset: 0,
+        inventory: [], inventorySize: 10, inventoryLevel: 1,
+        lives: 5, maxLives: 5, weaponLevel: 0,
+        fishCaught: 0, potionsBrewed: 0, achievements: [],
+        hasAxe: false, hasPickaxe: false,
+        racesChanged: 0, shardPieces: 0, storyProgress: 0
+    },
+    controls: {
+        p1: { up:'KeyW', down:'KeyS', left:'KeyA', right:'KeyD', attack:'Space', quest:'KeyQ', stats:'KeyL', inv:'KeyI', craft:'KeyC', race:'KeyR', shop:'KeyM' },
+        p2: { up:'ArrowUp', down:'ArrowDown', left:'ArrowLeft', right:'ArrowRight', attack:'Enter' }
+    }
 };
 
 const RACES = [
@@ -462,13 +573,16 @@ const ALCHEMY_RECIPES = [
 
 const QUESTS = {
     story:[
-        {id:'s1',title:'Первые шаги',desc:'Убей 5 врагов',type:'kill',target:'any',count:5,xp:100,gold:50,rep:10,next:'s2'},
-        {id:'s2',title:'Очистка леса',desc:'Убей 15 врагов',type:'kill',target:'any',count:15,xp:200,gold:100,rep:20,next:'s3'},
-        {id:'s3',title:'Поиск артефакта',desc:'Собери 20 дерева',type:'collect',target:'wood',count:20,xp:300,gold:150,rep:30,next:'s4'},
-        {id:'s4',title:'Найди алмаз',desc:'Найди алмаз',type:'collect_item',target:'diamond',count:1,xp:500,gold:200,rep:50,next:'s5'},
-        {id:'s5',title:'Первый босс',desc:'Убей элитного врага',type:'kill',target:'elite',count:1,xp:800,gold:500,rep:100,next:'s6'},
-        {id:'s6',title:'Мастер рыбалки',desc:'Поймай 10 рыб',type:'fish',target:'any',count:10,xp:600,gold:300,rep:80,next:'s7'},
-        {id:'s7',title:'Алхимик',desc:'Свари 5 зелий',type:'alchemy',target:'any',count:5,xp:700,gold:400,rep:90,next:null}
+        {id:'s1',title:'Пробуждение героя',desc:'Поговори со Старейшиной',type:'talk',target:'elder',count:1,xp:50,gold:20,rep:5,next:'s2'},
+        {id:'s2',title:'Первые шаги',desc:'Убей 5 врагов',type:'kill',target:'any',count:5,xp:100,gold:50,rep:10,next:'s3'},
+        {id:'s3',title:'Осколок Леса',desc:'Собери 20 дерева',type:'collect',target:'wood',count:20,xp:300,gold:150,rep:30,next:'s4',shard:true},
+        {id:'s4',title:'Осколок Гор',desc:'Найди алмаз',type:'collect_item',target:'diamond',count:1,xp:500,gold:200,rep:50,next:'s5',shard:true},
+        {id:'s5',title:'Осколок Тьмы',desc:'Убей элитного врага',type:'kill',target:'elite',count:1,xp:800,gold:500,rep:100,next:'s6',shard:true},
+        {id:'s6',title:'Осколок Вод',desc:'Поймай 10 рыб',type:'fish',target:'any',count:10,xp:600,gold:300,rep:80,next:'s7',shard:true},
+        {id:'s7',title:'Осколок Огня',desc:'Свари 5 зелий',type:'alchemy',target:'any',count:5,xp:700,gold:400,rep:90,next:'s8',shard:true},
+        {id:'s8',title:'Осколок Ветра',desc:'Достигни 10 уровня',type:'level',target:'any',count:10,xp:1000,gold:500,rep:100,next:'s9',shard:true},
+        {id:'s9',title:'Осколок Света',desc:'Скрафти Легендарный клинок',type:'craft',target:'legendary_blade',count:1,xp:1500,gold:1000,rep:150,next:'s10',shard:true},
+        {id:'s10',title:'Финальная битва',desc:'Победи Моргота',type:'boss',target:'morgoth',count:1,xp:5000,gold:5000,rep:500,next:null}
     ],
     daily:[
         {id:'d1',title:'Охотник',desc:'Убей 10 врагов',type:'kill',target:'any',count:10,xp:150,gold:75,rep:15},
@@ -483,31 +597,55 @@ const QUESTS = {
     ]
 };
 
-window.selectDevice = function(device){
-    currentDevice = device;
-    if(device === 'mobile'){
-        state.graphics.quality='low';
-        state.graphics.fog=0.015;
-        state.graphics.shadow='off';
-        state.graphics.renderScale=0.75;
+const ENDGAME_TASKS = [
+    { id: 'level10', name: 'Достичь 10 уровня', icon: '⭐', check: s => s.level >= 10 },
+    { id: 'kill200', name: 'Убить 200 врагов', icon: '⚔️', check: s => s.enemiesKilled >= 200 },
+    { id: 'diamonds10', name: 'Найти 10 алмазов', icon: '💎', check: s => s.diamond >= 10 },
+    { id: 'craft_legendary', name: 'Скрафтить Легендарный клинок', icon: '⚡', check: s => s.weaponLevel >= 4 },
+    { id: 'bosses3', name: 'Победить 3 элитных врага', icon: '🐉', check: s => s.bossesKilled >= 3 },
+    { id: 'fish20', name: 'Поймать 20 рыб', icon: '🎣', check: s => s.fishCaught >= 20 },
+    { id: 'potions10', name: 'Сварить 10 зелий', icon: '⚗️', check: s => s.potionsBrewed >= 10 },
+    { id: 'gold1000', name: 'Накопить 1000 золота', icon: '💰', check: s => s.gold >= 1000 },
+    { id: 'all_races', name: 'Разблокировать все расы', icon: '🎭', check: s => s.unlockedRaces.length >= 5 },
+    { id: 'quests10', name: 'Выполнить 10 квестов', icon: '📜', check: s => s.questsCompleted >= 10 }
+];
+
+// ДИАЛОГИ СЮЖЕТА
+const DIALOGUES = {
+    elder_intro: {
+        speaker: '🧙 Старейшина Элронд',
+        text: 'Приветствую тебя, герой! Тысячи лет назад Тёмный Властелин Моргот разбил великий артефакт — Осколок Эльдории — на семь частей и рассеял их по миру. Теперь тьма надвигается, и только ты можешь собрать осколки и остановить его! Готов ли ты принять этот вызов?',
+        choices: [
+            { text: '⚔️ Я готов!', action: () => { state.p1.storyProgress = 1; closeDialogue(); notify('📜 Квест получен: Первые шаги!', 'legendary'); startQuest('s2'); }},
+            { text: '🤔 Расскажи больше...', action: () => showDialogue('elder_lore') }
+        ]
+    },
+    elder_lore: {
+        speaker: '🧙 Старейшина Элронд',
+        text: 'Осколок Эльдории — это источник всей магии в нашем мире. Когда он был цел, земли процветали. Но Моргот, древний злодей, разбил его, чтобы ослабить мир. Каждая часть осколка хранится в разных местах: в лесах, горах, водах, огне, ветре, тьме и свете. Собери все семь и ты сможешь восстановить баланс... или подчинить себе всё!',
+        choices: [
+            { text: '⚔️ Я приму вызов!', action: () => { state.p1.storyProgress = 1; closeDialogue(); notify('📜 Квест получен: Первые шаги!', 'legendary'); startQuest('s2'); }},
+            { text: '🔙 Назад', action: () => showDialogue('elder_intro') }
+        ]
+    },
+    final_choice: {
+        speaker: '👑 Моргот (побеждён)',
+        text: 'Ты победил меня, герой... Но теперь у тебя есть выбор. Используй силу Осколка для добра — и мир будет процветать вечно. Или подчини его себе — и станешь новым Властелином Эльдории. Что ты выберешь?',
+        choices: [
+            { text: '✨ Использовать для добра (Светлая концовка)', action: () => showEndgameScreen('light') },
+            { text: '🌑 Подчинить себе (Тёмная концовка)', action: () => showEndgameScreen('dark') }
+        ]
     }
-    document.getElementById('device-menu').classList.add('hidden');
+};
+
+window.startGame = function(){
+    document.getElementById('presentation-screen').classList.add('hidden');
     document.getElementById('main-menu').classList.remove('hidden');
 };
 
 window.showScreen = function(id){
     document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
     if(id) document.getElementById(id).classList.remove('hidden');
-    if(id === 'mode-menu'){
-        const btn2p = document.getElementById('btn-2p');
-        if(currentDevice === 'mobile' || isMobile){
-            btn2p.disabled = true;
-            btn2p.textContent = '⚔ Братство — только ПК';
-        } else {
-            btn2p.disabled = false;
-            btn2p.textContent = '⚔ Братство (2 игрока)';
-        }
-    }
 };
 
 window.closePanel = function(id){ document.getElementById(id).style.display='none'; };
@@ -518,14 +656,6 @@ window.selectMode = function(mode){
     renderRaceSelection();
 };
 
-window.tryCoop = function(){
-    if(currentDevice === 'mobile' || isMobile){
-        notify('⚔ Кооператив только на ПК!', 'epic');
-        return;
-    }
-    selectMode(2);
-};
-
 function renderRaceSelection(){
     const g = document.getElementById('race-selection');
     if(!g) return;
@@ -533,7 +663,7 @@ function renderRaceSelection(){
     RACES.forEach(r => {
         const u = state.unlockedRaces.includes(r.id);
         const can = state.p1.level >= r.unlockLevel;
-        const toolsText = r.tools.length > 0 ? '🛠️ ' + r.tools.map(t=>t==='axe'?'топор':'кирка').join('+') : '❌ нет инструментов';
+        const toolsText = r.tools.length > 0 ? '🛠️ ' + r.tools.map(t=>t==='axe'?'топор':'кирка').join('+') : '❌ нет';
         const card = document.createElement('div');
         card.className = 'card' + (u ? '' : ' locked');
         card.innerHTML =
@@ -543,7 +673,6 @@ function renderRaceSelection(){
             `<p style="margin-top:4px;font-size:0.7em;color:#ffd700">⚔${r.str} 🏃${r.agi} 🧠${r.int} 💪${r.end}</p>` +
             `<p style="font-size:0.65em;color:#ff8c42">${toolsText}</p>` +
             `<div class="bonus">${r.bonusName}</div>` +
-            `<div class="lotr-line">${r.lotr}</div>` +
             (u ? '' : `<div class="lock-req">🔒 Уровень ${r.unlockLevel}</div>`);
         card.onclick = function(){
             if(!u){
@@ -627,6 +756,30 @@ function notify(text,rarity='common'){
     setTimeout(()=>{ if(d.parentNode) d.remove(); },2500);
 }
 
+// ДИАЛОГОВАЯ СИСТЕМА
+window.showDialogue = function(dialogueId){
+    const d = DIALOGUES[dialogueId];
+    if(!d) return;
+    document.getElementById('dialogue-speaker').textContent = d.speaker;
+    document.getElementById('dialogue-text').textContent = d.text;
+    const choicesDiv = document.getElementById('dialogue-choices');
+    choicesDiv.innerHTML = '';
+    d.choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = c.text;
+        btn.onclick = c.action;
+        choicesDiv.appendChild(btn);
+    });
+    document.getElementById('dialogue-box').style.display = 'block';
+    state.isPaused = true;
+};
+
+window.closeDialogue = function(){
+    document.getElementById('dialogue-box').style.display = 'none';
+    state.isPaused = false;
+};
+
 window.musicEnabled = true;
 window.musicVolume = 0.5;
 window.currentMusicType = 'menu';
@@ -656,7 +809,7 @@ function playSound(type){
         rare:{t:'sine',f:[600,900,1200],d:0.5,v:0.25}, legendary:{t:'sine',f:[500,800,1100,1400],d:0.6,v:0.3},
         craft:{t:'triangle',f:[300,500,700,900],d:0.4,v:0.25}, death:{t:'sawtooth',f:[200,50],d:0.8,v:0.4},
         unlock:{t:'sine',f:[400,600,800,1000,1200],d:0.8,v:0.3}, transform:{t:'sine',f:[300,500,700,900,1100,1300,1500],d:1.5,v:0.4},
-        error:{t:'square',f:[150,100],d:0.2,v:0.2}
+        boss:{t:'sawtooth',f:[100,50],d:2,v:0.5}, error:{t:'square',f:[150,100],d:0.2,v:0.2}
     };
     const s=sounds[type]||sounds.hit;
     osc.type=s.t; osc.frequency.setValueAtTime(s.f[0],now);
@@ -670,7 +823,8 @@ const MELODIES={
     menu:{notes:[261.63,329.63,392,523.25,392,329.63],type:'sine',tempo:800,volume:0.12},
     exploration:{notes:[329.63,392,440,523.25,440,392,329.63,261.63],type:'triangle',tempo:600,volume:0.1},
     battle:{notes:[196,220,246.94,261.63,246.94,220,196,164.81],type:'sawtooth',tempo:400,volume:0.08},
-    shop:{notes:[523.25,493.88,440,392,440,493.88,523.25,587.33],type:'triangle',tempo:500,volume:0.1}
+    shop:{notes:[523.25,493.88,440,392,440,493.88,523.25,587.33],type:'triangle',tempo:500,volume:0.1},
+    boss:{notes:[146.83,164.81,196,220,196,164.81,146.83,130.81],type:'sawtooth',tempo:350,volume:0.1}
 };
 
 window.playMusic = function(type){
@@ -696,8 +850,8 @@ window.playMusic = function(type){
 
 window.stopMusic = function(){ if(musicInterval){clearInterval(musicInterval);musicInterval=null;} };
 
-let scene, camera, renderer;
-let player1 = null;
+let scene, camera, camera2, renderer;
+let player1 = null, player2 = null;
 let worldObjects=[], enemies=[], particles=[], ambientParticles=[];
 let keys={}, joystickActive=false, joystickVector={x:0,y:0}, joystickMagnitude=0;
 let currentQuestTab='story', lastAttackTime=0, isAttacking=false;
@@ -705,12 +859,14 @@ let currentMinigame=null;
 let fishingInterval=null, fishingPosition=0, fishingDirection=1, fishingTargetStart=0, fishingTargetWidth=30;
 let lastMusicCheck = 0;
 const WORLD_SIZE = 240;
+let bossMorgoth = null;
 
 window.initPlayer = function(num,raceId){
     const race=RACES.find(r=>r.id===raceId);
     if(!race) return;
-    const pData=state.p1;
-    pData.race=race; state.currentRaceId=raceId;
+    const pData=num===1?state.p1:state.p2;
+    pData.race=race;
+    if(num===1) state.currentRaceId=raceId;
     pData.maxHp=race.hp; pData.hp=race.hp;
     pData.maxMp=race.mp; pData.mp=race.mp;
     pData.damage=race.dmg; pData.speed=race.speed;
@@ -719,35 +875,39 @@ window.initPlayer = function(num,raceId){
     pData.hasAxe = race.tools.includes('axe');
     pData.hasPickaxe = race.tools.includes('pickaxe');
     if(scene){
-        if(player1) scene.remove(player1);
-        const model=createDetailedCharacter(race,true);
-        model.position.set(0,0,0);
+        const model=createDetailedCharacter(race,num===1);
+        model.position.set(num===1?-3:3,0,0);
         scene.add(model);
-        player1=model;
+        if(num===1) player1=model;
+        else player2=model;
     }
-    document.getElementById('race-screen').classList.add('hidden');
-    document.getElementById('hud').style.display='block';
-    document.getElementById('tools-display').style.display='block';
-    document.querySelectorAll('.top-btn').forEach(b=>b.style.display='flex');
-    const mc=document.getElementById('mobile-controls');
-    if(mc&&(isMobile||currentDevice==='mobile'||('ontouchstart' in window))) mc.classList.add('active');
-    updateToolsDisplay();
-    startQuest('s1');
-    generateDailyQuests();
-    spawnEnemies();
-    updateHUD();
-    window.playMusic('exploration');
+    if(num===1){
+        document.getElementById('race-screen').classList.add('hidden');
+        document.getElementById('hud').style.display='block';
+        document.querySelectorAll('.top-btn').forEach(b=>b.style.display='flex');
+        const mc=document.getElementById('mobile-controls');
+        if(mc&&(isMobile||currentDevice==='mobile'||('ontouchstart' in window))) mc.classList.add('active');
+        if(state.mode===1){
+            startQuest('s1');
+            generateDailyQuests();
+            spawnEnemies();
+            spawnMorgoth();
+            updateHUD();
+            window.playMusic('exploration');
+        } else {
+            document.getElementById('race-title').textContent='Игрок 2: Выбери расу';
+        }
+    } else {
+        document.getElementById('race-screen').classList.add('hidden');
+        document.getElementById('hud').style.display='block';
+        document.getElementById('p2-hud').style.display='block';
+        document.querySelectorAll('.top-btn').forEach(b=>b.style.display='flex');
+        spawnEnemies();
+        spawnMorgoth();
+        updateHUD();
+        window.playMusic('exploration');
+    }
 };
-
-function updateToolsDisplay(){
-    const pData=state.p1;
-    const axeEl=document.getElementById('tool-axe');
-    const pickEl=document.getElementById('tool-pick');
-    if(pData.hasAxe){axeEl.classList.add('active');axeEl.classList.remove('locked');}
-    else{axeEl.classList.remove('active');axeEl.classList.add('locked');}
-    if(pData.hasPickaxe){pickEl.classList.add('active');pickEl.classList.remove('locked');}
-    else{pickEl.classList.remove('active');pickEl.classList.add('locked');}
-}
 
 function createDetailedCharacter(raceData,isPlayer){
     const group=new THREE.Group();
@@ -904,6 +1064,7 @@ function createWorld(){
     for(let i=0;i<120;i++) createProp('flower',(Math.random()-0.5)*400,(Math.random()-0.5)*400);
     for(let i=0;i<50;i++) createProp('mushroom',(Math.random()-0.5)*400,(Math.random()-0.5)*400);
     createProp('race_master',20,20);
+    createProp('elder_npc',0,0);
     for(let i=0;i<30;i++) createAmbientParticle();
 }
 
@@ -935,6 +1096,12 @@ function createProp(type,x,z){
         const l=new THREE.PointLight(0x9400d3,4,12); l.position.y=2.2;
         g.add(c,l);
         g.userData={type:'race_master',collisionRadius:2};
+    } else if(type==='elder_npc'){
+        const c=new THREE.Mesh(new THREE.OctahedronGeometry(2,1),new THREE.MeshStandardMaterial({color:0x4488ff,emissive:0x4488ff,emissiveIntensity:2.0,transparent:true,opacity:0.9}));
+        c.position.y=2.5; c.castShadow=true;
+        const l=new THREE.PointLight(0x4488ff,4,12); l.position.y=2.5;
+        g.add(c,l);
+        g.userData={type:'elder_npc',collisionRadius:2.5};
     } else if(type==='flower'){
         const s=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.4,6),new THREE.MeshStandardMaterial({color:0x228822}));
         s.position.y=0.2;
@@ -995,6 +1162,31 @@ function spawnEnemy(type,x,z){
     scene.add(enemy); enemies.push(enemy);
 }
 
+function spawnMorgoth(){
+    if(!scene) return;
+    const race={id:'morgoth',color:0x4b0082,dmg:50};
+    bossMorgoth=createDetailedCharacter(race,false);
+    bossMorgoth.position.set(0,0,-150);
+    bossMorgoth.scale.multiplyScalar(2.5);
+    bossMorgoth.userData.enemyType='boss';
+    bossMorgoth.userData.hp=2000;
+    bossMorgoth.userData.maxHp=2000;
+    bossMorgoth.userData.damage=50;
+    bossMorgoth.userData.speed=0.1;
+    bossMorgoth.userData.xpReward=5000;
+    bossMorgoth.userData.goldReward=5000;
+    bossMorgoth.userData.homeX=0;
+    bossMorgoth.userData.homeZ=-150;
+    bossMorgoth.userData.aggroRange=25;
+    bossMorgoth.userData.chaseTime=0;
+    bossMorgoth.userData.maxChaseTime=30;
+    bossMorgoth.userData.isEnemy=true;
+    bossMorgoth.userData.isBoss=true;
+    bossMorgoth.userData.collisionRadius=2;
+    scene.add(bossMorgoth);
+    enemies.push(bossMorgoth);
+}
+
 function checkCollisionWithWorld(newPos,radius){
     for(const obj of worldObjects){
         if(!obj.userData.collisionRadius) continue;
@@ -1016,6 +1208,7 @@ function setupInputHandlers(){
         if(e.code==='KeyR'&&player1) openRaceChange();
         if(e.code==='KeyM'&&player1) openShop();
         if(e.code==='Space'&&player1){ e.preventDefault(); performAttack(player1,state.p1); }
+        if(e.code==='Enter'&&player2){ e.preventDefault(); performAttack(player2,state.p2); }
     });
     window.addEventListener('keyup',e=>{ keys[e.code]=false; });
 
@@ -1060,7 +1253,7 @@ function addToInventory(item){
     notify(`🎒 ${item.icon} ${item.name}`,item.rarity);
     if(item.rarity==='rare'||item.rarity==='epic') playSound('rare');
     if(item.rarity==='legendary') playSound('legendary');
-    updateHUD(); renderInventory(); checkAchievements();
+    updateHUD(); renderInventory(); checkAchievements(); checkEndgame();
     return true;
 }
 
@@ -1142,7 +1335,7 @@ window.openCraft=function(){
             return false;
         });
         const hasTool = !r.toolReq || (r.toolReq==='axe'?pData.hasAxe:pData.hasPickaxe);
-        const toolText = r.toolReq ? (hasTool ? `<div class="tool-req have">✅ ${r.toolReq==='axe'?'топор':'кирка'}</div>` : `<div class="tool-req">❌ Нужен ${r.toolReq==='axe'?'топор':'кирка'}</div>`) : '';
+        const toolText = r.toolReq ? (hasTool ? `<div style="color:#4caf50;font-size:0.7em">✅ ${r.toolReq==='axe'?'топор':'кирка'}</div>` : `<div style="color:#ff4500;font-size:0.7em">❌ Нужен ${r.toolReq==='axe'?'топор':'кирка'}</div>`) : '';
         const ct=Object.entries(r.cost).map(([res,amt])=>{
             if(res==='gold')return`${amt}💰`;if(res==='iron')return`${amt}⛏️`;
             if(res==='goldOre')return`${amt}🥇`;if(res==='diamond')return`${amt}💠`;return'';
@@ -1176,6 +1369,7 @@ window.craftItem=function(id){
     if(r.damage){pData.damage+=r.damage;pData.weaponLevel++;notify(`🔨 ${r.name}! +${r.damage}`,'rare');}
     if(r.armor){pData.armor+=r.armor;notify(`🔨 ${r.name}! +${r.armor} брони`,'rare');}
     playSound('craft');updateHUD();openCraft();
+    checkEndgame();
 };
 
 window.openShop=function(){
@@ -1209,12 +1403,12 @@ window.openRaceChange=function(){
         const canU=pData.level>=race.unlockLevel;
         const toolsText = race.tools.length > 0 ? '🛠️ ' + race.tools.map(t=>t==='axe'?'топор':'кирка').join('+') : '❌ нет';
         let st='';
-        if(isC) st='<div class="panel-status" style="color:#4caf50">✓ Текущая</div>';
+        if(isC) st='<div style="color:#4caf50;font-size:0.7em;margin-top:3px">✓ Текущая</div>';
         else if(!isU){
-            if(canU) st='<div class="panel-status" style="color:#4caf50">🔓 Нажми!</div>';
-            else st=`<div class="panel-status" style="color:#ff4500">🔒 Ур. ${race.unlockLevel}</div>`;
+            if(canU) st='<div style="color:#4caf50;font-size:0.7em;margin-top:3px">🔓 Нажми!</div>';
+            else st=`<div style="color:#ff4500;font-size:0.7em;margin-top:3px">🔒 Ур. ${race.unlockLevel}</div>`;
         }
-        h+=`<div class="panel-item ${isC?'current':''} ${!isU?'locked':''}" onclick="changeRace('${race.id}')" style="position:relative">${!isU?'<div class="lock-icon">🔒</div>':''}<div class="panel-item-name">${race.icon} ${race.name}</div><div class="panel-item-desc">${race.bonusName}</div><div class="panel-item-cost">${toolsText}</div>${st}</div>`;
+        h+=`<div class="panel-item ${isC?'current':''} ${!isU?'locked':''}" onclick="changeRace('${race.id}')" style="position:relative">${!isU?'<div class="lock-icon">🔒</div>':''}<div class="panel-item-name">${race.icon} ${race.name}</div><div class="panel-item-desc">${race.bonusName}</div><div style="font-size:0.65em;color:#ff8c42">${toolsText}</div>${st}</div>`;
     });
     grid.innerHTML=h;
     document.getElementById('race-change-panel').style.display='block';
@@ -1236,6 +1430,7 @@ window.changeRace=function(newRaceId){
     pData.int=race.int; pData.end=race.end;
     pData.hasAxe = race.tools.includes('axe');
     pData.hasPickaxe = race.tools.includes('pickaxe');
+    pData.racesChanged = (pData.racesChanged || 0) + 1;
     if(scene&&player1){
         const pos=player1.position.clone();
         scene.remove(player1);
@@ -1244,11 +1439,11 @@ window.changeRace=function(newRaceId){
         scene.add(model);
         player1=model;
     }
-    updateToolsDisplay();
     notify(`🎭 Ты теперь ${race.name}!`,'legendary');
     playSound('transform');
     updateHUD();
     closePanel('race-change-panel');
+    checkEndgame();
 };
 
 window.openFishing=function(){
@@ -1322,6 +1517,7 @@ window.brewPotion=function(id){
     playSound('craft');
     closePanel('minigame-panel');
     currentMinigame=null;
+    checkEndgame();
 };
 
 window.closeMinigame=function(){
@@ -1341,7 +1537,7 @@ function startQuest(id){
     const q=findQuest(id);
     if(!q) return;
     if(state.p1.activeQuests.find(x=>x.id===id)) return;
-    state.p1.activeQuests.push({id:q.id,title:q.title,desc:q.desc,type:q.type,target:q.target,count:q.count,progress:0,xp:q.xp,gold:q.gold,rep:q.rep,next:q.next});
+    state.p1.activeQuests.push({id:q.id,title:q.title,desc:q.desc,type:q.type,target:q.target,count:q.count,progress:0,xp:q.xp,gold:q.gold,rep:q.rep,next:q.next,shard:q.shard||false});
     notify(`📜 ${q.title}`);
     playSound('quest');
     renderQuests();
@@ -1356,10 +1552,15 @@ function completeQuest(q){
     state.p1.completedQuests.push(q.id);
     state.p1.questsCompleted++;
     state.p1.xp+=q.xp; state.p1.gold+=q.gold; state.p1.reputation+=q.rep;
+    if(q.shard){
+        state.p1.shardPieces = (state.p1.shardPieces||0) + 1;
+        notify(`✨ Получена часть Осколка! (${state.p1.shardPieces}/7)`, 'legendary');
+    }
     notify(`✅ ${q.title}! +${q.xp}XP +${q.gold}💰`);
     playSound('levelup');
     if(q.next) setTimeout(()=>startQuest(q.next),2000);
     checkLevelUp(); updateHUD(); renderQuests();
+    checkEndgame();
 }
 
 function updateQuestProgress(type,target,amount){
@@ -1390,6 +1591,7 @@ function generateDailyQuests(){
 function renderQuests(){
     const list=document.getElementById('quest-list');
     if(currentQuestTab==='achieve'){renderAchievements();return;}
+    if(currentQuestTab==='endgame'){renderEndgame();return;}
     let qs=[];
     if(currentQuestTab==='story') qs=state.p1.activeQuests.filter(q=>QUESTS.story.find(x=>x.id===q.id));
     else if(currentQuestTab==='daily') qs=state.p1.dailyQuests;
@@ -1399,7 +1601,8 @@ function renderQuests(){
         const p=Math.min(q.count,q.progress||0);
         const pc=p/q.count*100;
         const c=q.completed||p>=q.count;
-        return`<div class="quest-item ${c?'completed':''}"><div class="quest-title">${q.title}</div><div class="quest-desc">${q.desc}</div><div class="quest-progress-bar"><div class="quest-progress-fill" style="width:${pc}%"></div></div><div class="quest-count">${p}/${q.count}</div><div class="quest-reward">+${q.xp}XP +${q.gold}💰</div></div>`;
+        const shardIcon = q.shard ? ' 💎' : '';
+        return`<div class="quest-item ${c?'completed':''}"><div class="quest-title">${q.title}${shardIcon}</div><div class="quest-desc">${q.desc}</div><div class="quest-progress-bar"><div class="quest-progress-fill" style="width:${pc}%"></div></div><div class="quest-count">${p}/${q.count}</div><div class="quest-reward">+${q.xp}XP +${q.gold}💰</div></div>`;
     }).join('');
 }
 
@@ -1414,6 +1617,42 @@ function renderAchievements(){
     list.innerHTML=h;
 }
 
+function renderEndgame(){
+    const list=document.getElementById('quest-list');
+    const pData=state.p1;
+    let completedCount = 0;
+    let h='<div class="endgame-checklist">';
+    h+='<div class="endgame-checklist-title">👑 СПИСОК ДЕЛ ДЛЯ ФИНАЛА</div>';
+    h+=`<div style="color:#ffd700;text-align:center;margin-bottom:10px;font-size:0.9em">Собрано частей Осколка: ${pData.shardPieces||0}/7</div>`;
+    ENDGAME_TASKS.forEach(task=>{
+        const done = task.check(pData);
+        if(done) completedCount++;
+        h+=`<div class="endgame-task">
+            <span class="task-icon">${task.icon}</span>
+            <span class="task-text ${done?'done':''}">${task.name}</span>
+            <span class="task-check ${done?'done':'pending'}">${done?'✅':'❌'}</span>
+        </div>`;
+    });
+    h+=`<div class="endgame-progress">Выполнено: ${completedCount}/${ENDGAME_TASKS.length}</div>`;
+    h+='</div>';
+    if(completedCount === ENDGAME_TASKS.length && (pData.shardPieces||0) >= 7){
+        h+='<button class="btn-primary" onclick="startFinalBattle()" style="width:100%;margin-top:10px">⚔️ НАЧАТЬ ФИНАЛЬНУЮ БИТВУ!</button>';
+    } else {
+        h+=`<p style="color:#ff8c42;text-align:center;margin-top:10px;font-size:0.85em">Выполни все задачи и собери 7 частей Осколка!</p>`;
+    }
+    list.innerHTML=h;
+}
+
+window.startFinalBattle = function(){
+    if(bossMorgoth){
+        bossMorgoth.position.set(player1.position.x, 0, player1.position.z - 30);
+        document.getElementById('boss-hp-bar').style.display='block';
+        notify('🐉 МОРГОТ ПОЯВИЛСЯ! БИТВА НАЧИНАЕТСЯ!', 'legendary');
+        playSound('boss');
+        window.playMusic('boss');
+    }
+};
+
 function checkAchievements(){
     const pData=state.p1;
     ACHIEVEMENTS.forEach(a=>{
@@ -1422,6 +1661,7 @@ function checkAchievements(){
             pData.gold+=a.reward;
             notify(`🏆 ${a.name}! +${a.reward}💰`,'legendary');
             playSound('legendary');
+            checkEndgame();
         }
     });
 }
@@ -1455,8 +1695,19 @@ function performAttack(player,pData){
             e.userData.hp-=dmg;
             playSound('hit');
             createParticle(e.position,0xff3333,10);
+            if(e.userData.isBoss){
+                const pct=Math.max(0,e.userData.hp/e.userData.maxHp*100);
+                document.getElementById('boss-hp-fill').style.width=pct+'%';
+            }
             if(isCrit) notify(`💥 КРИТ! ${Math.floor(dmg)}`);
             if(e.userData.hp<=0){
+                if(e.userData.isBoss){
+                    document.getElementById('boss-hp-bar').style.display='none';
+                    pData.bossesKilled++;
+                    notify('🐉 МОРГОТ ПОБЕЖДЁН!', 'legendary');
+                    playSound('legendary');
+                    setTimeout(()=>showDialogue('final_choice'), 2000);
+                }
                 scene.remove(e);
                 enemies.splice(enemies.indexOf(e),1);
                 pData.gold+=e.userData.goldReward;
@@ -1469,7 +1720,7 @@ function performAttack(player,pData){
                 checkLevelUp();
                 playSound('coin');
                 updateHUD();
-                if(enemies.length<30){
+                if(enemies.length<30 && !e.userData.isBoss){
                     const d=Math.random()*100+20,a=Math.random()*Math.PI*2;
                     spawnEnemy('normal',Math.cos(a)*d,Math.sin(a)*d);
                 }
@@ -1478,19 +1729,15 @@ function performAttack(player,pData){
     });
     worldObjects.forEach(obj=>{
         if(obj.position.distanceTo(player.position)<range&&obj.userData.resource){
-            // Проверка инструмента
             const needsTool = obj.userData.needsTool;
             const hasTool = needsTool==='axe'?pData.hasAxe:(needsTool==='pickaxe'?pData.hasPickaxe:true);
-            const toolMultiplier = hasTool ? 1 : 0.5; // Без инструмента в 2 раза медленнее
-            
+            const toolMultiplier = hasTool ? 1 : 0.5;
             obj.userData.hp -= toolMultiplier;
             playSound('hit');
             createParticle(obj.position,0xffff00,4);
-            
             if(!hasTool){
                 notify(`⚠️ Нужен ${needsTool==='axe'?'топор 🪓':'кирка ⛏️'}!`,'epic');
             }
-            
             if(obj.userData.hp<=0){
                 const rb=pData.race?getRaceBonus(pData.race.id,obj.userData.resource==='wood'?'wood':'stone'):1;
                 const am=Math.ceil(obj.userData.amount*rb);
@@ -1511,6 +1758,12 @@ function performAttack(player,pData){
             }
         } else if(obj.userData.type==='race_master'&&obj.position.distanceTo(player.position)<range){
             openRaceChange();
+        } else if(obj.userData.type==='elder_npc'&&obj.position.distanceTo(player.position)<range){
+            if(state.p1.storyProgress===0){
+                showDialogue('elder_intro');
+            } else {
+                notify('🧙 Старейшина: "Ты уже знаешь, что делать, герой!"', 'rare');
+            }
         }
     });
     setTimeout(()=>{ isAttacking = false; }, 500);
@@ -1534,6 +1787,7 @@ function checkLevelUp(){
         });
         openLevelUp();
         checkAchievements();
+        checkEndgame();
     }
 }
 
@@ -1573,6 +1827,7 @@ window.upgradeStat=function(stat){
     updateHUD();
     playSound('levelup');
     if(state.p1.skillPoints<=0) closePanel('level-up-panel');
+    checkEndgame();
 };
 
 function updateHUD(){
@@ -1592,6 +1847,14 @@ function updateHUD(){
     document.getElementById('gold-ore-text').textContent=pData.goldOre;
     document.getElementById('diamond-text').textContent=pData.diamond;
     document.getElementById('lives-text').textContent=pData.lives;
+    if(player2 && state.p2.race){
+        document.getElementById('p2-hud').style.display='block';
+        document.getElementById('p2-hp-text').textContent=`${Math.floor(state.p2.hp)}/${state.p2.maxHp}`;
+        document.getElementById('p2-hp-bar').style.width=`${state.p2.hp/state.p2.maxHp*100}%`;
+        document.getElementById('p2-level-text').textContent=state.p2.level;
+        document.getElementById('p2-xp-text').textContent=`${state.p2.xp}/${state.p2.xpNext}`;
+        document.getElementById('p2-xp-bar').style.width=`${state.p2.xp/state.p2.xpNext*100}%`;
+    }
 }
 
 function initThreeJS(){
@@ -1600,6 +1863,8 @@ function initThreeJS(){
     scene.fog=new THREE.FogExp2(0x87CEEB,state.graphics.fog);
     camera=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,500);
     camera.position.set(18,18,18);
+    camera2=new THREE.PerspectiveCamera(45,window.innerWidth/window.innerHeight,0.1,500);
+    camera2.position.set(18,18,18);
     renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
     renderer.setSize(window.innerWidth,window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio*state.graphics.renderScale,2));
@@ -1635,6 +1900,7 @@ function animate(){
     lastTime=now;
     if(state.isPaused||!scene) return;
 
+    // Игрок 1
     let p1X=0,p1Z=0,p1M=false;
     if(keys[state.controls.p1.up]){p1Z-=1;p1M=true;}
     if(keys[state.controls.p1.down]){p1Z+=1;p1M=true;}
@@ -1662,6 +1928,29 @@ function animate(){
         if(player1.userData.body)player1.userData.body.position.y=1.6+Math.sin(time*2)*0.03;
     }
 
+    // Игрок 2 (кооператив)
+    if(state.mode===2 && player2){
+        let p2X=0,p2Z=0,p2M=false;
+        if(keys[state.controls.p2.up]){p2Z-=1;p2M=true;}
+        if(keys[state.controls.p2.down]){p2Z+=1;p2M=true;}
+        if(keys[state.controls.p2.left]){p2X-=1;p2M=true;}
+        if(keys[state.controls.p2.right]){p2X+=1;p2M=true;}
+        if(p2M){
+            const l=Math.sqrt(p2X*p2X+p2Z*p2Z);
+            const newX=player2.position.x+(p2X/l)*state.p2.speed;
+            const newZ=player2.position.z+(p2Z/l)*state.p2.speed;
+            const clampedX = Math.max(-WORLD_SIZE, Math.min(WORLD_SIZE, newX));
+            const clampedZ = Math.max(-WORLD_SIZE, Math.min(WORLD_SIZE, newZ));
+            if(!checkCollisionWithWorld(new THREE.Vector3(clampedX,0,clampedZ),0.5)){
+                player2.position.x=clampedX;
+                player2.position.z=clampedZ;
+            }
+            player2.rotation.y=Math.atan2(p2X,p2Z);
+            if(player2.userData.legL){player2.userData.legL.rotation.x=Math.sin(time*9)*0.6;player2.userData.legR.rotation.x=-Math.sin(time*9)*0.6;}
+            if(player2.userData.armL){player2.userData.armL.rotation.x=-Math.sin(time*9)*0.5;player2.userData.armR.rotation.x=Math.sin(time*9)*0.5;}
+        }
+    }
+
     if(player1&&player1.userData.weapon){
         const w=player1.userData.weapon;
         if(w.userData&&w.userData.attacking){
@@ -1673,6 +1962,7 @@ function animate(){
     }
 
     if(player1&&player1.userData.ring)player1.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
+    if(player2&&player2.userData.ring)player2.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
 
     if(player1){
         const off=new THREE.Vector3(state.cameraDist,state.cameraDist,state.cameraDist);
@@ -1680,7 +1970,24 @@ function animate(){
         camera.lookAt(player1.position);
     }
 
-    if(renderer){
+    if(state.mode===2 && player1 && player2){
+        const w=window.innerWidth,h=window.innerHeight,half=Math.floor(w/2);
+        camera.aspect=half/h;
+        camera.updateProjectionMatrix();
+        camera2.aspect=half/h;
+        camera2.updateProjectionMatrix();
+        const off=new THREE.Vector3(state.cameraDist,state.cameraDist,state.cameraDist);
+        camera2.position.lerp(player2.position.clone().add(off),0.1);
+        camera2.lookAt(player2.position);
+        renderer.setScissorTest(true);
+        renderer.setViewport(0,0,half,h);
+        renderer.setScissor(0,0,half,h);
+        renderer.render(scene,camera);
+        renderer.setViewport(half,0,w-half,h);
+        renderer.setScissor(half,0,w-half,h);
+        renderer.render(scene,camera2);
+        renderer.setScissorTest(false);
+    } else if(renderer){
         camera.aspect=window.innerWidth/window.innerHeight;
         camera.updateProjectionMatrix();
         renderer.render(scene,camera);
@@ -1754,6 +2061,67 @@ function animate(){
         updateHUD();
     }
 }
+
+function checkEndgame(){
+    const pData=state.p1;
+    const allDone = ENDGAME_TASKS.every(task => task.check(pData));
+    if(allDone && (pData.shardPieces||0) >= 7 && !pData.endgameShown){
+        pData.endgameShown = true;
+        setTimeout(()=>{
+            showEndgameScreen('complete');
+        }, 1000);
+    }
+}
+
+function showEndgameScreen(type){
+    const pData=state.p1;
+    const screen=document.getElementById('endgame-screen');
+    screen.classList.add('active');
+    
+    if(type==='light'){
+        document.getElementById('endgame-title').textContent='✨ СВЕТЛАЯ КОНЦОВКА ✨';
+        document.getElementById('endgame-subtitle').textContent='Ты спас Эльдорию!';
+        document.getElementById('endgame-message').textContent='Ты использовал силу Осколка для восстановления баланса. Мир процветает, тьма отступила, и твоё имя навсегда вписано в историю как имя величайшего героя!';
+    } else if(type==='dark'){
+        document.getElementById('endgame-title').textContent='🌑 ТЁМНАЯ КОНЦОВКА 🌑';
+        document.getElementById('endgame-subtitle').textContent='Ты стал новым Властелином!';
+        document.getElementById('endgame-message').textContent='Ты подчинил себе силу Осколка и стал новым правителем Эльдории. Мир содрогнулся под твоей властью... Но была ли это победа?';
+    } else {
+        document.getElementById('endgame-title').textContent='🏆 ПОЛНАЯ ПОБЕДА! 🏆';
+        document.getElementById('endgame-subtitle').textContent='Ты выполнил все задачи!';
+        document.getElementById('endgame-message').textContent='Ты собрал все части Осколка и готов к финальной битве с Морготом!';
+    }
+    
+    const stats = [
+        { label: 'Уровень', value: pData.level },
+        { label: 'Врагов убито', value: pData.enemiesKilled },
+        { label: 'Алмазов найдено', value: pData.diamond },
+        { label: 'Золота накоплено', value: pData.gold },
+        { label: 'Рыбы поймано', value: pData.fishCaught },
+        { label: 'Зелий сварено', value: pData.potionsBrewed },
+        { label: 'Квестов выполнено', value: pData.questsCompleted },
+        { label: 'Части Осколка', value: `${pData.shardPieces||0}/7` },
+        { label: 'Достижений', value: pData.achievements.length }
+    ];
+    document.getElementById('endgame-stats').innerHTML = stats.map(s => 
+        `<div class="endgame-stat"><span class="label">${s.label}</span><span class="value">${s.value}</span></div>`
+    ).join('');
+    
+    playSound('legendary');
+    setTimeout(()=>playSound('levelup'), 500);
+    setTimeout(()=>playSound('unlock'), 1000);
+}
+
+window.closeEndgame = function(){
+    document.getElementById('endgame-screen').classList.remove('active');
+};
+
+window.restartGame = function(){
+    if(confirm('Ты уверен? Весь прогресс будет потерян!')){
+        localStorage.removeItem('eldoria_save');
+        location.reload();
+    }
+};
 
 try {
     initThreeJS();
