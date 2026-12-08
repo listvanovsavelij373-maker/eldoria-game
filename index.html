@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Хроники Осколка: MORTAL REALM v3</title>
+<title>Хроники Осколка: ФИНАЛЬНАЯ ВЕРСИЯ</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}
 body{overflow:hidden;background:#000;font-family:Georgia,serif;color:#f5e6c8}
@@ -209,6 +209,14 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 .speaker-box::before{content:'🎤';position:absolute;top:-12px;left:15px;font-size:1.5em;background:#1a0f08;padding:0 8px}
 .speaker-name{color:#ffd700;font-weight:bold;margin-bottom:8px;margin-top:5px}
 .speaker-text{color:#f5e6c8;font-style:italic;line-height:1.6}
+#minimap{position:absolute;top:80px;right:8px;width:120px;height:120px;background:rgba(0,0,0,0.7);border:2px solid #ffd700;border-radius:8px;display:none;z-index:11}
+#combo-display{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#ffd700;font-size:3em;font-weight:bold;text-shadow:0 0 20px rgba(255,215,0,0.8);display:none;z-index:25;pointer-events:none;animation:comboAnim 1s ease-out}
+@keyframes comboAnim{0%{transform:translate(-50%,-50%) scale(0.5);opacity:0}30%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+#levelup-flash{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,215,0,0.4),transparent);pointer-events:none;opacity:0;z-index:24;transition:opacity 0.5s}
+#levelup-flash.active{opacity:1}
+.damage-number{position:absolute;color:#ff4500;font-weight:bold;font-size:1.2em;pointer-events:none;z-index:30;text-shadow:0 0 5px #000;animation:damageFloat 1s ease-out forwards}
+.damage-number.crit{color:#ffd700;font-size:1.8em;text-shadow:0 0 10px #ff0000}
+@keyframes damageFloat{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-50px);opacity:0}}
 @media(max-width:768px){
     .ending-grid{grid-template-columns:1fr}
     .feature-grid{grid-template-columns:1fr 1fr}
@@ -229,6 +237,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
     .panel{padding:12px;max-height:82vh}
     .choice-grid{grid-template-columns:repeat(2,1fr)}
     .cutscene-text{font-size:1.2em!important;padding:0 20px}
+    #minimap{width:80px;height:80px;top:70px;right:5px}
 }
 @media(min-width:769px){
     .player-hud{min-width:200px;font-size:10px;padding:10px 14px}
@@ -276,7 +285,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 
 <div id="main-menu" class="screen">
 <h1>Хроники Осколка</h1>
-<p class="subtitle">MORTAL REALM — Мрачная сага</p>
+<p class="subtitle">MORTAL REALM — Финальная версия</p>
 <button class="btn-primary" onclick="showScreen('mode-menu')">⚔ Начать поход</button>
 <button class="btn-primary" onclick="openPresentation()">📖 Презентация</button>
 <button class="btn-secondary" onclick="loadGame()">💾 Загрузить</button>
@@ -308,7 +317,10 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 </div>
 
 <div id="canvas-container"></div>
+<canvas id="minimap"></canvas>
 <div id="damage-flash"></div>
+<div id="levelup-flash"></div>
+<div id="combo-display"></div>
 
 <div id="boss-hp-bar">
 <div class="boss-name" id="boss-name">🐉 МОРГОТ</div>
@@ -324,7 +336,7 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <div class="stat-line"><span>✨ Ур.<span id="level-text">1</span></span><span id="xp-text">0/100</span></div>
 <div class="bar-container"><div class="bar-fill xp-fill" id="xp-bar" style="width:0%"></div></div>
 <div class="resources-line">💰<span id="gold-text">0</span> 🪵<span id="wood-text">0</span> ⛏️<span id="iron-text">0</span> 🥇<span id="gold-ore-text">0</span> 💎<span id="diamond-text">0</span></div>
-<div class="lives-line">❤️ <span id="lives-text">5</span>/5</div>
+<div class="lives-line">❤️ <span id="lives-text">5</span>/5 🔥<span id="combo-text">0</span></div>
 </div>
 <div class="player-hud p2-hud" id="p2-hud" style="display:none">
 <div class="stat-line"><span>⚔ Игрок 2</span><span id="p2-hp-text">100/100</span></div>
@@ -440,6 +452,13 @@ h1{font-size:clamp(1.8em,6vw,3.5em);margin-bottom:15px;text-align:center;backgro
 <p><b style="color:#00ff88">🧝 Эльф</b> — +50% дерево, 🪓</p>
 <p><b style="color:#ff6600">⛏️ Гном</b> — +50% камень, ⛏️</p>
 <p><b style="color:#9370db">🧙 Маг</b> — +25% опыт, ❌</p></div>
+<div class="tutorial-section"><h3>🔥 Новые фишки!</h3>
+<p><b style="color:#ffd700">COMBO</b> — быстрые убийства дают бонусное золото!</p>
+<p><b style="color:#ffd700">Мини-карта</b> — показывает врагов и ресурсы</p>
+<p><b style="color:#ffd700">Цикл дня/ночи</b> — мир меняется каждые 3 минуты</p>
+<p><b style="color:#ffd700">Всплывающий урон</b> — видно сколько урона наносишь</p>
+<p><b style="color:#ffd700">Сундуки</b> — иногда появляются на карте с лутом!</p>
+</div>
 </div>
 </div>
 
@@ -471,6 +490,7 @@ const state = {
     currentRaceId: null,
     waitingForP2: false,
     p1RaceId: null, p2RaceId: null,
+    gameTime: 0, isNight: false,
     p1: {
         race: null, hp: 100, maxHp: 100, mp: 50, maxMp: 50,
         gold: 100, wood: 50, iron: 0, goldOre: 0, diamond: 0,
@@ -483,8 +503,9 @@ const state = {
         inventory: [], inventorySize: 10, inventoryLevel: 1,
         lives: 5, maxLives: 5, weaponLevel: 0,
         fishCaught: 0, potionsBrewed: 0, achievements: [],
-        hasAxe: false, hasPickaxe: false,
-        racesChanged: 0, shardPieces: 0, storyProgress: 0, endgameShown: false
+        hasAxe: false, hasPickaxe: false, hasLegendary: false,
+        racesChanged: 0, shardPieces: 0, storyProgress: 0, endgameShown: false,
+        combo: 0, comboTimer: 0
     },
     p2: {
         race: null, hp: 100, maxHp: 100, mp: 50, maxMp: 50,
@@ -498,8 +519,9 @@ const state = {
         inventory: [], inventorySize: 10, inventoryLevel: 1,
         lives: 5, maxLives: 5, weaponLevel: 0,
         fishCaught: 0, potionsBrewed: 0, achievements: [],
-        hasAxe: false, hasPickaxe: false,
-        racesChanged: 0, shardPieces: 0, storyProgress: 0, endgameShown: false
+        hasAxe: false, hasPickaxe: false, hasLegendary: false,
+        racesChanged: 0, shardPieces: 0, storyProgress: 0, endgameShown: false,
+        combo: 0, comboTimer: 0
     },
     controls: {
         p1: { up:'KeyW', down:'KeyS', left:'KeyA', right:'KeyD', attack:'Space', quest:'KeyQ', stats:'KeyL', inv:'KeyI', craft:'KeyC', race:'KeyR', shop:'KeyM' },
@@ -540,6 +562,12 @@ const DROP_TABLE = {
         {id:'golden_fish',name:'Зол. рыба',icon:'🐡',chance:0.14,rarity:'epic',effect:'gold',value:100},
         {id:'legendary_fish',name:'Лег. рыба',icon:'🦈',chance:0.01,rarity:'legendary',effect:'buff_all',value:5},
         {id:'nothing',name:'Ничего',icon:'💨',chance:0.02,rarity:'common',effect:'none',value:0}
+    ],
+    chest:[
+        {id:'gold_chest',name:'Сундук золота',icon:'💰',chance:0.4,rarity:'rare',effect:'gold',value:200},
+        {id:'gem_chest',name:'Сундук самоцветов',icon:'💎',chance:0.3,rarity:'epic',effect:'material_diamond',value:3},
+        {id:'legendary_chest',name:'Легендарный сундук',icon:'👑',chance:0.05,rarity:'legendary',effect:'buff_all',value:10},
+        {id:'empty_chest',name:'Пустой сундук',icon:'📦',chance:0.25,rarity:'common',effect:'none',value:0}
     ]
 };
 
@@ -547,7 +575,7 @@ const CRAFT_RECIPES = [
     {id:'iron_sword',name:'Железный меч',icon:'⚔️',cost:{iron:5,gold:50},damage:20,desc:'+20 урона',rarity:'common',toolReq:null},
     {id:'gold_sword',name:'Золотой меч',icon:'🗡️',cost:{goldOre:5,gold:100},damage:35,desc:'+35 урона',rarity:'rare',toolReq:'pickaxe'},
     {id:'diamond_sword',name:'Алмазный меч',icon:'💎',cost:{diamond:5,gold:200},damage:60,desc:'+60 урона',rarity:'epic',toolReq:'pickaxe'},
-    {id:'legendary_blade',name:'Легендарный клинок',icon:'⚡',cost:{diamond:3,goldOre:3,gold:500},damage:100,desc:'+100 урона',rarity:'legendary',toolReq:'pickaxe'},
+    {id:'legendary_blade',name:'Легендарный клинок',icon:'⚡',cost:{diamond:3,goldOre:3,gold:500},damage:100,desc:'+100 урона',rarity:'legendary',toolReq:'pickaxe',isLegendary:true},
     {id:'iron_armor',name:'Железная броня',icon:'🛡️',cost:{iron:8,gold:80},armor:15,desc:'+15 брони',rarity:'common',toolReq:null},
     {id:'gold_armor',name:'Золотая броня',icon:'👑',cost:{goldOre:8,gold:150},armor:30,desc:'+30 брони',rarity:'rare',toolReq:'pickaxe'}
 ];
@@ -571,7 +599,9 @@ const ACHIEVEMENTS = [
     {id:'fisher',name:'Рыболов',desc:'Поймай 20 рыб',icon:'🎣',check:s=>s.fishCaught>=20,reward:400},
     {id:'alchemist',name:'Алхимик',desc:'Свари 10 зелий',icon:'⚗️',check:s=>s.potionsBrewed>=10,reward:500},
     {id:'boss_slayer',name:'Убийца боссов',desc:'Победи 3 боссов',icon:'🐉',check:s=>s.bossesKilled>=3,reward:1500},
-    {id:'diamond_finder',name:'Кладоискатель',desc:'Найди 10 алмазов',icon:'💎',check:s=>s.diamond>=10,reward:800}
+    {id:'diamond_finder',name:'Кладоискатель',desc:'Найди 10 алмазов',icon:'💎',check:s=>s.diamond>=10,reward:800},
+    {id:'combo_master',name:'Мастер комбо',desc:'Набери комбо x10',icon:'🔥',check:s=>(s.maxCombo||0)>=10,reward:500},
+    {id:'treasure_hunter',name:'Охотник за сокровищами',desc:'Открой 5 сундуков',icon:'📦',check:s=>(s.chestsOpened||0)>=5,reward:800}
 ];
 
 const ALCHEMY_RECIPES = [
@@ -611,7 +641,7 @@ const ENDGAME_TASKS = [
     { id: 'level10', name: 'Достичь 10 уровня', icon: '⭐', check: s => s.level >= 10 },
     { id: 'kill200', name: 'Убить 200 врагов', icon: '⚔️', check: s => s.enemiesKilled >= 200 },
     { id: 'diamonds10', name: 'Найти 10 алмазов', icon: '💎', check: s => s.diamond >= 10 },
-    { id: 'craft_legendary', name: 'Скрафтить Легендарный клинок', icon: '⚡', check: s => s.weaponLevel >= 4 },
+    { id: 'craft_legendary', name: 'Скрафтить Легендарный клинок', icon: '⚡', check: s => s.hasLegendary === true },
     { id: 'bosses3', name: 'Победить 3 элитных врага', icon: '🐉', check: s => s.bossesKilled >= 3 },
     { id: 'fish20', name: 'Поймать 20 рыб', icon: '🎣', check: s => s.fishCaught >= 20 },
     { id: 'potions10', name: 'Сварить 10 зелий', icon: '⚗️', check: s => s.potionsBrewed >= 10 },
@@ -648,744 +678,58 @@ const DIALOGUES = {
 };
 
 const CUTSCENES = {
-    intro: {
-        text: 'Тысячи лет назад великий артефакт Осколок Эльдории хранил баланс между светом и тьмой...',
-        subtitle: 'Но Тёмный Властелин Моргот разбил его на семь частей и рассеял по миру.'
-    },
-    shard_found: {
-        text: 'Ты нашёл часть Осколка! Сила древнего артефакта наполняет тебя...',
-        subtitle: 'Осталось собрать все части и противостоять Морготу.'
-    },
-    boss_approach: {
-        text: 'Тьма сгущается... Моргот чувствует твоё присутствие.',
-        subtitle: 'Финальная битва неизбежна.'
-    },
-    victory: {
-        text: 'Моргот повержен! Осколок Эльдории восстановлен.',
-        subtitle: 'Но судьба мира теперь в твоих руках...'
-    },
-    level_up: {
-        text: 'Ты чувствуешь прилив силы! Опыт делает тебя сильнее.',
-        subtitle: 'Продолжай в том же духе, герой!'
-    },
-    death: {
-        text: 'Тьма поглотила тебя... Но свет ещё не погас.',
-        subtitle: 'Ты возрождаешься с новой решимостью.'
-    },
-    race_change: {
-        text: 'Магия перевоплощения окутывает тебя...',
-        subtitle: 'Ты принимаешь новую форму и силу!'
-    },
-    craft_legendary: {
-        text: 'Легендарный клинок выкован! Его сила потрясающа.',
-        subtitle: 'Теперь ты готов к финальной битве.'
-    },
-    all_shards: {
-        text: 'Все семь частей Осколка собраны! Артефакт восстановлен.',
-        subtitle: 'Моргот, мы идём за тобой!'
-    },
-    final_battle_start: {
-        text: 'Моргот появляется перед тобой! Его сила огромна.',
-        subtitle: 'Это финальная битва за судьбу мира!'
-    },
-    light_ending: {
-        text: 'Ты использовал силу Осколка для добра. Мир спасён!',
-        subtitle: 'Твоё имя навсегда вписано в историю как имя величайшего героя.'
-    },
-    dark_ending: {
-        text: 'Ты подчинил Осколок себе. Мир содрогнулся под твоей властью.',
-        subtitle: 'Но была ли это победа? Или начало новой тьмы?'
-    }
+    intro: { text: 'Тысячи лет назад великий артефакт Осколок Эльдории хранил баланс между светом и тьмой...', subtitle: 'Но Тёмный Властелин Моргот разбил его на семь частей и рассеял по миру.' },
+    shard_found: { text: 'Ты нашёл часть Осколка! Сила древнего артефакта наполняет тебя...', subtitle: 'Осталось собрать все части и противостоять Морготу.' },
+    boss_approach: { text: 'Тьма сгущается... Моргот чувствует твоё присутствие.', subtitle: 'Финальная битва неизбежна.' },
+    victory: { text: 'Моргот повержен! Осколок Эльдории восстановлен.', subtitle: 'Но судьба мира теперь в твоих руках...' },
+    level_up: { text: 'Ты чувствуешь прилив силы! Опыт делает тебя сильнее.', subtitle: 'Продолжай в том же духе, герой!' },
+    death: { text: 'Тьма поглотила тебя... Но свет ещё не погас.', subtitle: 'Ты возрождаешься с новой решимостью.' },
+    race_change: { text: 'Магия перевоплощения окутывает тебя...', subtitle: 'Ты принимаешь новую форму и силу!' },
+    craft_legendary: { text: 'Легендарный клинок выкован! Его сила потрясающа.', subtitle: 'Теперь ты готов к финальной битве.' },
+    all_shards: { text: 'Все семь частей Осколка собраны! Артефакт восстановлен.', subtitle: 'Моргот, мы идём за тобой!' },
+    final_battle_start: { text: 'Моргот появляется перед тобой! Его сила огромна.', subtitle: 'Это финальная битва за судьбу мира!' },
+    light_ending: { text: 'Ты использовал силу Осколка для добра. Мир спасён!', subtitle: 'Твоё имя навсегда вписано в историю как имя величайшего героя.' },
+    dark_ending: { text: 'Ты подчинил Осколок себе. Мир содрогнулся под твоей властью.', subtitle: 'Но была ли это победа? Или начало новой тьмы?' },
+    chest_found: { text: 'Ты нашёл древний сундук! Внутри сокровища!', subtitle: 'Удача улыбнулась тебе, искатель приключений.' }
 };
 
 let currentCutscene = null;
+let cutsceneLock = false; // Защита от множественных кат-сцен
+let lastCutsceneTime = 0;
+let stars = [];
+let chests = [];
+let floatingTexts = [];
 
 window.showCutscene = function(id){
+    if(cutsceneLock) return; // Защита от спама
+    const now = Date.now();
+    if(now - lastCutsceneTime < 3000) return; // Минимум 3 секунды между кат-сценами
+    lastCutsceneTime = now;
+    cutsceneLock = true;
+    
     currentCutscene = id;
     const cs = CUTSCENES[id];
-    if(!cs) return;
+    if(!cs) { cutsceneLock = false; return; }
     document.getElementById('cutscene-text').textContent = cs.text;
     document.getElementById('cutscene-subtitle').textContent = cs.subtitle;
     document.getElementById('cutscene-overlay').classList.add('active');
     state.isPaused = true;
     if(window.stopMusic) window.stopMusic();
+    
+    setTimeout(() => { cutsceneLock = false; }, 500);
 };
 
 window.closeCutscene = function(){
     document.getElementById('cutscene-overlay').classList.remove('active');
     state.isPaused = false;
-    if(window.musicEnabled && window.playMusic) window.playMusic('exploration');
+    if(window.musicEnabled && window.playMusic) {
+        const nearEnemy = enemies && enemies.some(e => e.position && e.position.distanceTo(player1 ? player1.position : new (window.THREE || {Vector3:function(){return{x:0,y:0,z:0}}}).Vector3(0,0,0)) < 15);
+        window.playMusic(nearEnemy ? 'battle' : 'exploration');
+    }
     currentCutscene = null;
 };
 
-const PRESENTATION_SLIDES = [
-    {
-        title: '⚔ ХРОНИКИ ОСКОЛКА ⚔',
-        subtitle: 'MORTAL REALM — Мрачная RPG-сага',
-        content: `
-            <div class="speaker-box">
-                <div class="speaker-name">🎮 Привет, исследователь!</div>
-                <div class="speaker-text">
-                    Сейчас я расскажу тебе ВСЁ об этой игре: от сюжета до кода. 
-                    Ты узнаешь как она работает, что можно делать, и как создать свою собственную RPG!
-                    <br><br>
-                    <strong>Готов начать путешествие?</strong>
-                </div>
-            </div>
-            <p style="margin-top:20px;color:#ffd700;font-size:1.1em">
-                📌 Используй кнопки <b>← Назад</b> и <b>Вперёд →</b> внизу экрана
-            </p>
-        `
-    },
-    {
-        title: '📖 СЮЖЕТ МИРА',
-        subtitle: 'Легенда Эльдории',
-        content: `
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-title">🌍 Давным-давно...</div>
-                    <div class="timeline-text">Великий артефакт <strong>Осколок Эльдории</strong> хранил баланс между светом и тьмой</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">😈 Тёмный Властелин</div>
-                    <div class="timeline-text">Моргот разбил Осколок на <strong>7 частей</strong> и рассеял их по миру</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">🦸 Ты — избранный</div>
-                    <div class="timeline-text">Последний герой, способный собрать осколки и остановить тьму</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">⚔️ Твоя миссия</div>
-                    <div class="timeline-text">Найти все 7 частей, победить Моргота и <strong>выбрать судьбу мира</strong></div>
-                </div>
-            </div>
-            <div class="code-box"><span class="code-comment">// Код квестов в JavaScript</span>
-<span class="code-keyword">const</span> QUESTS = {
-  story: [
-    {id:<span class="code-string">'s1'</span>, title:<span class="code-string">'Пробуждение героя'</span>,
-     desc:<span class="code-string">'Поговори со Старейшиной'</span>,
-     type:<span class="code-string">'talk'</span>, shard:<span class="code-keyword">false</span>, next:<span class="code-string">'s2'</span>},
-    {id:<span class="code-string">'s3'</span>, title:<span class="code-string">'Осколок Леса'</span>,
-     shard:<span class="code-keyword">true</span>} <span class="code-comment">// даёт часть Осколка!</span>
-  ]
-}</div>
-            <p style="color:#c9a876">Каждый квест с <code style="color:#00ff88">shard:true</code> даёт часть Осколка!</p>
-        `
-    },
-    {
-        title: '🎭 5 УНИКАЛЬНЫХ РАС',
-        subtitle: 'Каждая раса — уникальный стиль игры',
-        content: `
-            <div class="race-grid">
-                <div class="race-card">
-                    <div class="race-icon">🍀</div>
-                    <div class="race-name">Хоббит</div>
-                    <div class="race-bonus">+30% к дропу</div>
-                    <div style="font-size:0.8em;color:#ff8c42;margin-top:5px">🔒 Уровень 5</div>
-                    <div style="font-size:0.8em;color:#4caf50">🪓+⛏️</div>
-                </div>
-                <div class="race-card">
-                    <div class="race-icon">🛡️</div>
-                    <div class="race-name">Нуменорец</div>
-                    <div class="race-bonus">+25% ко всему</div>
-                    <div style="font-size:0.8em;color:#4caf50">🪓+⛏️</div>
-                </div>
-                <div class="race-card">
-                    <div class="race-icon">🧝</div>
-                    <div class="race-name">Эльф</div>
-                    <div class="race-bonus">+50% дерево</div>
-                    <div style="font-size:0.8em;color:#4caf50">🪓 Топор</div>
-                </div>
-                <div class="race-card">
-                    <div class="race-icon">⛏️</div>
-                    <div class="race-name">Гном</div>
-                    <div class="race-bonus">+50% камень</div>
-                    <div style="font-size:0.8em;color:#4caf50">⛏️ Кирка</div>
-                </div>
-                <div class="race-card">
-                    <div class="race-icon">🧙</div>
-                    <div class="race-name">Маг</div>
-                    <div class="race-bonus">+25% опыт</div>
-                    <div style="font-size:0.8em;color:#ff4500">❌ Нет инстр.</div>
-                </div>
-            </div>
-            <div class="code-box"><span class="code-comment">// Код расы — объект JavaScript</span>
-{ id:<span class="code-string">'elf'</span>, name:<span class="code-string">'Эльф'</span>, icon:<span class="code-string">'🧝'</span>,
-  hp:90, mp:80, speed:0.32,
-  color:0x00ff88, dmg:12,
-  str:4, agi:7, int:8, end:4,
-  bonus:<span class="code-string">'wood'</span>, bonusValue:1.5,
-  tools:[<span class="code-string">'axe'</span>] } <span class="code-comment">// даёт топор!</span></div>
-            <p style="color:#c9a876"><code style="color:#00ff88">tools:['axe']</code> — даёт топор для рубки деревьев!</p>
-        `
-    },
-    {
-        title: '⚙️ ИГРОВЫЕ МЕХАНИКИ',
-        subtitle: 'Что можно делать в игре',
-        content: `
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">⚔️</div>
-                    <div class="feature-title">Боевая система</div>
-                    <div class="feature-desc">Атака, криты, HP-бары врагов, анимация замаха</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🔨</div>
-                    <div class="feature-title">Крафт</div>
-                    <div class="feature-desc">6 рецептов оружия и брони с требованиями</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🎣</div>
-                    <div class="feature-title">Рыбалка</div>
-                    <div class="feature-desc">Мини-игра с индикатором и редкой добычей</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">⚗️</div>
-                    <div class="feature-title">Алхимия</div>
-                    <div class="feature-desc">Варка зелий из ингредиентов</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">📜</div>
-                    <div class="feature-title">Квесты</div>
-                    <div class="feature-desc">Сюжетные, ежедневные и побочные задания</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🏆</div>
-                    <div class="feature-title">Достижения</div>
-                    <div class="feature-desc">10 достижений с золотыми наградами</div>
-                </div>
-            </div>
-            <div class="code-box"><span class="code-comment">// Как работает крафт</span>
-<span class="code-keyword">function</span> craftItem(id) {
-  <span class="code-keyword">const</span> r = CRAFT_RECIPES.find(x=>x.id===id);
-  <span class="code-comment">// Проверяем ресурсы</span>
-  <span class="code-keyword">const</span> can = Object.entries(r.cost).every(
-    ([res,amt]) => pData[res] >= amt
-  );
-  <span class="code-keyword">if</span>(!can) { notify(<span class="code-string">'Мало ресурсов!'</span>); <span class="code-keyword">return</span>; }
-  <span class="code-comment">// Списываем ресурсы</span>
-  Object.entries(r.cost).forEach(([res,amt]) => {
-    pData[res] -= amt;
-  });
-  <span class="code-comment">// Даём бонус</span>
-  <span class="code-keyword">if</span>(r.damage) pData.damage += r.damage;
-}</div>
-        `
-    },
-    {
-        title: '👥 КООПЕРАТИВ НА ДВОИХ',
-        subtitle: 'Играй с другом на одном компьютере!',
-        content: `
-            <p style="font-size:1.2em;margin-bottom:20px;color:#ffd700">
-                <strong>Split-screen</strong> — экран делится пополам, каждый видит своего персонажа!
-            </p>
-            <div class="feature-grid" style="grid-template-columns:1fr 1fr">
-                <div class="feature-card" style="border-color:#4488ff">
-                    <div class="feature-icon">🎮</div>
-                    <div class="feature-title">Игрок 1</div>
-                    <div class="feature-desc">
-                        <strong>Движение:</strong> WASD<br>
-                        <strong>Атака:</strong> Пробел<br>
-                        <strong>Меню:</strong> Q, I, C, R, M, L
-                    </div>
-                </div>
-                <div class="feature-card" style="border-color:#ff4500">
-                    <div class="feature-icon">🎮</div>
-                    <div class="feature-title">Игрок 2</div>
-                    <div class="feature-desc">
-                        <strong>Движение:</strong> Стрелки ↑↓←→<br>
-                        <strong>Атака:</strong> Enter<br>
-                        <strong>Меню:</strong> U, P, Y, T, H, O
-                    </div>
-                </div>
-            </div>
-            <div class="code-box"><span class="code-comment">// Split-screen рендеринг</span>
-<span class="code-keyword">if</span>(state.mode === 2 && player1 && player2) {
-  <span class="code-keyword">const</span> w = window.innerWidth;
-  <span class="code-keyword">const</span> h = window.innerHeight;
-  <span class="code-keyword">const</span> half = Math.floor(w / 2);
-  
-  <span class="code-comment">// Левая половина — Игрок 1</span>
-  renderer.setViewport(0, 0, half, h);
-  renderer.setScissor(0, 0, half, h);
-  renderer.render(scene, camera);
-  
-  <span class="code-comment">// Правая половина — Игрок 2</span>
-  renderer.setViewport(half, 0, w-half, h);
-  renderer.setScissor(half, 0, w-half, h);
-  renderer.render(scene, camera2);
-}</div>
-            <p style="color:#c9a876">Каждая камера следит за своим игроком!</p>
-        `
-    },
-    {
-        title: '💻 КАК РАБОТАЕТ КОД',
-        subtitle: 'Структура игры',
-        content: `
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">🌐</div>
-                    <div class="feature-title">HTML</div>
-                    <div class="feature-desc">Структура страницы — меню, кнопки, панели</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🎨</div>
-                    <div class="feature-title">CSS</div>
-                    <div class="feature-desc">Стили — цвета, анимации, адаптивность</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">⚙️</div>
-                    <div class="feature-title">JavaScript</div>
-                    <div class="feature-desc">Логика — движение, бой, квесты</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🎮</div>
-                    <div class="feature-title">Three.js</div>
-                    <div class="feature-desc">3D графика — мир, персонажи, свет</div>
-                </div>
-            </div>
-            <div class="code-box"><span class="code-comment">// Главный игровой цикл — 60 раз в секунду!</span>
-<span class="code-keyword">function</span> animate() {
-  requestAnimationFrame(animate); <span class="code-comment">// следующий кадр</span>
-  <span class="code-keyword">const</span> delta = Math.min((now-lastTime)/1000, 0.1);
-  
-  <span class="code-comment">// 1. Движение игрока</span>
-  <span class="code-keyword">if</span>(keys[<span class="code-string">'KeyW'</span>]) player1.position.z -= speed;
-  
-  <span class="code-comment">// 2. Движение врагов (ИИ)</span>
-  enemies.forEach(e => {
-    <span class="code-keyword">if</span>(distance < aggroRange) chasePlayer();
-  });
-  
-  <span class="code-comment">// 3. Рендеринг 3D мира</span>
-  renderer.render(scene, camera);
-  
-  <span class="code-comment">// 4. Обновление частиц</span>
-  particles.forEach(p => updateParticle(p));
-}</div>
-            <p style="color:#c9a876">Этот цикл работает <strong style="color:#ffd700">60 раз в секунду</strong>!</p>
-        `
-    },
-    {
-        title: '🧍 СОЗДАНИЕ ПЕРСОНАЖА',
-        subtitle: 'Как строится 3D модель',
-        content: `
-            <p style="margin-bottom:20px">Каждый персонаж собирается из <strong>геометрических фигур</strong>:</p>
-            <div class="code-box"><span class="code-comment">// Создаём персонажа из частей</span>
-<span class="code-keyword">function</span> createCharacter(raceData) {
-  <span class="code-keyword">const</span> group = <span class="code-keyword">new</span> THREE.Group(); <span class="code-comment">// контейнер</span>
-  
-  <span class="code-comment">// Ноги — цилиндр</span>
-  <span class="code-keyword">const</span> leg = <span class="code-keyword">new</span> THREE.Mesh(
-    <span class="code-keyword">new</span> THREE.CylinderGeometry(0.2, 0.24, 1.0, 12),
-    <span class="code-keyword">new</span> THREE.MeshStandardMaterial({color: 0x2a1a0a})
-  );
-  leg.position.set(-0.24, 0.5, 0);
-  group.add(leg);
-  
-  <span class="code-comment">// Тело — цилиндр побольше</span>
-  <span class="code-keyword">const</span> body = <span class="code-keyword">new</span> THREE.Mesh(
-    <span class="code-keyword">new</span> THREE.CylinderGeometry(0.45, 0.5, 1.4, 12),
-    armorMaterial
-  );
-  body.position.y = 1.6;
-  group.add(body);
-  
-  <span class="code-comment">// Голова — сфера</span>
-  <span class="code-keyword">const</span> head = <span class="code-keyword">new</span> THREE.Mesh(
-    <span class="code-keyword">new</span> THREE.SphereGeometry(0.45, 24, 24),
-    skinMaterial
-  );
-  head.position.y = 2.5;
-  group.add(head);
-  
-  <span class="code-comment">// Уникальные части расы</span>
-  <span class="code-keyword">if</span>(raceData.id === <span class="code-string">'elf'</span>) {
-    <span class="code-comment">// Добавляем острые уши!</span>
-    <span class="code-keyword">const</span> ear = <span class="code-keyword">new</span> THREE.Mesh(
-      <span class="code-keyword">new</span> THREE.ConeGeometry(0.1, 0.7, 6),
-      skinMaterial
-    );
-    ear.position.set(-0.45, 2.55, 0);
-    ear.rotation.z = 1.7; <span class="code-comment">// наклон</span>
-    group.add(ear);
-  }
-  
-  <span class="code-keyword">return</span> group;
-}</div>
-            <p style="color:#c9a876">Каждая раса добавляет <strong style="color:#ffd700">уникальные детали</strong>: уши эльфа, рога гнома, шляпу мага!</p>
-        `
-    },
-    {
-        title: '🌍 СОЗДАНИЕ МИРА',
-        subtitle: 'Как генерируется ландшафт',
-        content: `
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">🌱</div>
-                    <div class="feature-title">250 деревьев</div>
-                    <div class="feature-desc">Ствол + 2 кроны листвы</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🪨</div>
-                    <div class="feature-title">120 камней</div>
-                    <div class="feature-desc">Железо, золото, алмаз</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🌸</div>
-                    <div class="feature-title">120 цветов</div>
-                    <div class="feature-desc">4 разных цвета</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🍄</div>
-                    <div class="feature-title">50 грибов</div>
-                    <div class="feature-desc">Красные мухоморы</div>
-                </div>
-            </div>
-            <div class="code-box"><span class="code-comment">// Создаём землю с рельефом</span>
-<span class="code-keyword">const</span> groundGeo = <span class="code-keyword">new</span> THREE.PlaneGeometry(500, 500, 100, 100);
-<span class="code-keyword">const</span> positions = groundGeo.attributes.position;
-
-<span class="code-keyword">for</span>(<span class="code-keyword">let</span> i = 0; i < positions.count; i++) {
-  <span class="code-keyword">const</span> x = positions.getX(i);
-  <span class="code-keyword">const</span> y = positions.getY(i);
-  
-  <span class="code-comment">// Цвет зависит от позиции (биомы)</span>
-  <span class="code-keyword">let</span> color = <span class="code-keyword">new</span> THREE.Color(0x4a8c3f); <span class="code-comment">// трава</span>
-  <span class="code-keyword">if</span>(x < -80) color = <span class="code-keyword">new</span> THREE.Color(0x6b8cae); <span class="code-comment">// вода</span>
-  <span class="code-keyword">if</span>(x > 80) color = <span class="code-keyword">new</span> THREE.Color(0x5a5a5a); <span class="code-comment">// горы</span>
-  <span class="code-keyword">if</span>(y > 100) color = <span class="code-keyword">new</span> THREE.Color(0x1a1a1a); <span class="code-comment">// пустошь</span>
-  
-  <span class="code-comment">// Рельеф — синусоидальные холмы</span>
-  positions.setZ(i, 
-    Math.sin(x * 0.05) * Math.cos(y * 0.05) * 0.3
-  );
-}
-
-<span class="code-comment">// Создаём деревья случайно</span>
-<span class="code-keyword">for</span>(<span class="code-keyword">let</span> i = 0; i < 250; i++) {
-  <span class="code-keyword">const</span> x = (Math.random() - 0.5) * 450;
-  <span class="code-keyword">const</span> z = (Math.random() - 0.5) * 450;
-  createProp(<span class="code-string">'tree'</span>, x, z);
-}</div>
-            <p style="color:#c9a876">Мир <strong style="color:#ffd700">500×500 единиц</strong> с 4 биомами и рельефом!</p>
-        `
-    },
-    {
-        title: '⚔️ БОЕВАЯ СИСТЕМА',
-        subtitle: 'Как работает атака',
-        content: `
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">🎯</div>
-                    <div class="feature-title">Дистанция</div>
-                    <div class="feature-desc">Радиус атаки 3 единицы</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">💥</div>
-                    <div class="feature-title">Криты</div>
-                    <div class="feature-desc">Шанс = ловкость × 2%</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">⚔️</div>
-                    <div class="feature-title">Урон</div>
-                    <div class="feature-desc">База + сила × 2</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🛡️</div>
-                    <div class="feature-title">Броня</div>
-                    <div class="feature-desc">Снижает получаемый урон</div>
-                </div>
-            </div>
-            <div class="code-box"><span class="code-comment">// Функция атаки</span>
-<span class="code-keyword">function</span> performAttack(player, pData) {
-  <span class="code-keyword">const</span> now = Date.now();
-  <span class="code-keyword">if</span>(now - lastAttackTime < 500) <span class="code-keyword">return</span>; <span class="code-comment">// кулдаун</span>
-  lastAttackTime = now;
-  
-  <span class="code-comment">// Анимация замаха</span>
-  <span class="code-keyword">const</span> weapon = player.userData.weapon;
-  weapon.userData.attacking = <span class="code-keyword">true</span>;
-  weapon.userData.attackStart = now;
-  
-  <span class="code-comment">// Расчёт урона</span>
-  <span class="code-keyword">const</span> baseDmg = pData.damage + pData.str * 2;
-  <span class="code-keyword">const</span> isCrit = Math.random() < pData.agi * 0.02;
-  <span class="code-keyword">const</span> dmg = isCrit ? baseDmg * 2 : baseDmg;
-  
-  <span class="code-comment">// Проверяем всех врагов в радиусе</span>
-  enemies.forEach(e => {
-    <span class="code-keyword">if</span>(e.position.distanceTo(player.position) < 3) {
-      e.userData.hp -= dmg;
-      <span class="code-keyword">if</span>(e.userData.hp <= 0) {
-        <span class="code-comment">// Враг умер — даём награду</span>
-        pData.gold += e.userData.goldReward;
-        pData.xp += e.userData.xpReward;
-        <span class="code-keyword">const</span> drop = rollDrop(DROP_TABLE.enemy);
-        <span class="code-keyword">if</span>(drop) addToInventory(drop);
-      }
-    }
-  });
-}</div>
-            <p style="color:#c9a876">Кулдаун <strong style="color:#ffd700">500мс</strong> между атаками, криты зависят от ловкости!</p>
-        `
-    },
-    {
-        title: '📜 СИСТЕМА КВЕСТОВ',
-        subtitle: 'Как работают задания',
-        content: `
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-title">1️⃣ Начало квеста</div>
-                    <div class="timeline-text">Игрок получает задание с целью и наградой</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">2️⃣ Прогресс</div>
-                    <div class="timeline-text">Действия игрока обновляют счётчик (убил врага, собрал ресурс)</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">3️⃣ Завершение</div>
-                    <div class="timeline-text">При достижении цели — награда (опыт, золото, репутация)</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">4️⃣ Следующий квест</div>
-                    <div class="timeline-text">Автоматически начинается следующий квест цепочки</div>
-                </div>
-            </div>
-            <div class="code-box"><span class="code-comment">// Обновление прогресса квеста</span>
-<span class="code-keyword">function</span> updateQuestProgress(type, target, amount) {
-  state.p1.activeQuests.forEach(q => {
-    <span class="code-keyword">if</span>(q.type === type) {
-      <span class="code-comment">// Проверяем соответствие цели</span>
-      <span class="code-keyword">if</span>(target === <span class="code-string">'any'</span> || q.target === target) {
-        q.progress += amount;
-        <span class="code-comment">// Квест выполнен?</span>
-        <span class="code-keyword">if</span>(q.progress >= q.count && !q.completed) {
-          q.completed = <span class="code-keyword">true</span>;
-          completeQuest(q); <span class="code-comment">// даём награду</span>
-          <span class="code-comment">// Удаляем из активных</span>
-          state.p1.activeQuests = 
-            state.p1.activeQuests.filter(x => x.id !== q.id);
-        }
-      }
-    }
-  });
-}</div>
-            <p style="color:#c9a876">Каждое действие (убийство, сбор) проверяет <strong style="color:#ffd700">все активные квесты</strong>!</p>
-        `
-    },
-    {
-        title: '🏆 ДВЕ КОНЦОВКИ',
-        subtitle: 'Выбор судьбы мира',
-        content: `
-            <p style="font-size:1.2em;margin-bottom:20px;text-align:center">
-                После победы над Морготом ты выбираешь судьбу мира!
-            </p>
-            <div class="ending-grid">
-                <div class="ending-card light">
-                    <div class="ending-icon">✨</div>
-                    <div class="ending-title">СВЕТЛАЯ КОНЦОВКА</div>
-                    <div class="ending-desc">
-                        Ты используешь силу Осколка для восстановления баланса. 
-                        Мир процветает, тьма отступает, и твоё имя навсегда вписано 
-                        в историю как имя величайшего героя!
-                        <br><br>
-                        <strong style="color:#4caf50">Мир спасён!</strong>
-                    </div>
-                </div>
-                <div class="ending-card dark">
-                    <div class="ending-icon">🌑</div>
-                    <div class="ending-title">ТЁМНАЯ КОНЦОВКА</div>
-                    <div class="ending-desc">
-                        Ты подчиняешь себе силу Осколка и становишься новым 
-                        правителем Эльдории. Мир содрогнулся под твоей властью... 
-                        Но была ли это победа?
-                        <br><br>
-                        <strong style="color:#ff4500">Ты стал Властелином!</strong>
-                    </div>
-                </div>
-            </div>
-            <div class="code-box"><span class="code-comment">// Выбор концовки</span>
-<span class="code-keyword">function</span> showEndgameScreen(type) {
-  <span class="code-keyword">const</span> screen = document.getElementById(<span class="code-string">'endgame-screen'</span>);
-  screen.classList.add(<span class="code-string">'active'</span>);
-  
-  <span class="code-keyword">if</span>(type === <span class="code-string">'light'</span>) {
-    document.getElementById(<span class="code-string">'endgame-title'</span>).textContent = 
-      <span class="code-string">'✨ СВЕТЛАЯ КОНЦОВКА ✨'</span>;
-    document.getElementById(<span class="code-string">'endgame-message'</span>).textContent = 
-      <span class="code-string">'Ты использовал силу Осколка для добра!'</span>;
-  } <span class="code-keyword">else if</span>(type === <span class="code-string">'dark'</span>) {
-    document.getElementById(<span class="code-string">'endgame-title'</span>).textContent = 
-      <span class="code-string">'🌑 ТЁМНАЯ КОНЦОВКА 🌑'</span>;
-    document.getElementById(<span class="code-string">'endgame-message'</span>).textContent = 
-      <span class="code-string">'Ты подчинил Осколок себе!'</span>;
-  }
-  
-  <span class="code-comment">// Показываем статистику</span>
-  showStats();
-}</div>
-        `
-    },
-    {
-        title: '🎮 КАК ИГРАТЬ',
-        subtitle: 'План на первые 30 минут',
-        content: `
-            <div class="timeline">
-                <div class="timeline-item">
-                    <div class="timeline-title">1. Выбери расу</div>
-                    <div class="timeline-text">Рекомендую <strong>Нуменорца</strong> — сбалансированный воин с обоими инструментами</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">2. Найди Старейшину</div>
-                    <div class="timeline-text">Синий кристалл в центре карты — поговори с ним чтобы начать сюжет</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">3. Убей 5 врагов</div>
-                    <div class="timeline-text">Зелёные орки — первые враги. Подойди и нажми Пробел/⚔️</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">4. Собери ресурсы</div>
-                    <div class="timeline-text">Руби деревья 🪵 и бей камни ⛏️ для крафта</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">5. Скрафти оружие</div>
-                    <div class="timeline-text">Железный меч: 5⛏️ + 50💰 → +20 урона</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">6. Разблокируй Хоббита</div>
-                    <div class="timeline-text">Достигни 5 уровня → смени расу на Хоббита для +30% дропа</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">7. Собери 7 частей Осколка</div>
-                    <div class="timeline-text">Выполняй сюжетные квесты — каждый даёт часть</div>
-                </div>
-                <div class="timeline-item">
-                    <div class="timeline-title">8. Победи Моргота!</div>
-                    <div class="timeline-text">Финальный босс с 2000 HP. Выбери судьбу мира!</div>
-                </div>
-            </div>
-            <div class="speaker-box">
-                <div class="speaker-name">💡 Совет</div>
-                <div class="speaker-text">
-                    Открой вкладку <strong>👑 Финал</strong> в журнале квестов — там чеклист всех задач для концовки!
-                </div>
-            </div>
-        `
-    },
-    {
-        title: '🚀 ИТОГИ',
-        subtitle: 'Что мы создали вместе',
-        content: `
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-                    <div class="feature-title">5 рас</div>
-                    <div class="feature-desc">С уникальными бонусами и инструментами</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-                    <div class="feature-title">Кооператив</div>
-                    <div class="feature-desc">Split-screen для двоих на одном ПК</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-                    <div class="feature-title">Сюжет</div>
-                    <div class="feature-desc">10 квестов + 7 частей Осколка</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-                    <div class="feature-title">2 концовки</div>
-                    <div class="feature-desc">Светлая и тёмная судьба мира</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-                    <div class="feature-title">Крафт</div>
-                    <div class="feature-desc">6 рецептов оружия и брони</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-                    <div class="feature-title">Мини-игры</div>
-                    <div class="feature-desc">Рыбалка и алхимия</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-                    <div class="feature-title">Достижения</div>
-                    <div class="feature-desc">10 штук с наградами</div>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">✅</div>
-                    <div class="feature-title">Мобильная версия</div>
-                    <div class="feature-desc">Джойстик + кнопки</div>
-                </div>
-            </div>
-            <div class="speaker-box">
-                <div class="speaker-name">🎉 Поздравляю!</div>
-                <div class="speaker-text">
-                    Ты создал полноценную RPG-игру с 3D графикой, сюжетом, кооперативом и двумя концовками! 
-                    Это настоящий achievement! 🏆
-                    <br><br>
-                    Теперь ты знаешь как работает каждая часть кода и можешь менять игру под себя!
-                </div>
-            </div>
-            <p style="text-align:center;margin-top:20px;color:#ffd700;font-size:1.2em">
-                <strong>Спасибо за игру! ⚔️</strong>
-            </p>
-        `
-    }
-];
-
-let currentSlide = 0;
-
-function renderSlide() {
-    const slide = PRESENTATION_SLIDES[currentSlide];
-    const container = document.getElementById('pres-slide-content');
-    container.innerHTML = `
-        <h1 class="pres-title">${slide.title}</h1>
-        <p class="pres-subtitle">${slide.subtitle}</p>
-        <div class="pres-content">${slide.content}</div>
-    `;
-    document.getElementById('pres-current').textContent = currentSlide + 1;
-    document.getElementById('pres-total').textContent = PRESENTATION_SLIDES.length;
-    document.getElementById('pres-prev').disabled = currentSlide === 0;
-    document.getElementById('pres-next').disabled = currentSlide === PRESENTATION_SLIDES.length - 1;
-}
-
-window.openPresentation = function() {
-    currentSlide = 0;
-    renderSlide();
-    document.getElementById('presentation-overlay').classList.add('active');
-    if(window.stopMusic) window.stopMusic();
-};
-
-window.closePresentation = function() {
-    document.getElementById('presentation-overlay').classList.remove('active');
-    if(window.musicEnabled && window.playMusic) window.playMusic('menu');
-};
-
-window.nextSlide = function() {
-    if(currentSlide < PRESENTATION_SLIDES.length - 1) {
-        currentSlide++;
-        renderSlide();
-    }
-};
-
-window.prevSlide = function() {
-    if(currentSlide > 0) {
-        currentSlide--;
-        renderSlide();
-    }
-};
-
-document.addEventListener('keydown', e => {
-    if(document.getElementById('presentation-overlay').classList.contains('active')) {
-        if(e.code === 'ArrowRight' || e.code === 'Space') nextSlide();
-        if(e.code === 'ArrowLeft') prevSlide();
-        if(e.code === 'Escape') closePresentation();
-    }
-});
-
-// ===== ИГРОВОЙ КОД =====
+// ===== МЕНЮ И НАВИГАЦИЯ =====
 window.showScreen = function(id){
     document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
     if(id) document.getElementById(id).classList.remove('hidden');
@@ -1435,7 +779,7 @@ function renderRaceSelection(){
         
         card.onclick = function(){
             if(isTaken){
-                notify('❌ Эта раса уже выбрана другим игроком!', 'epic');
+                notify('❌ Эта раса уже выбрана!', 'epic');
                 return;
             }
             if(!u){
@@ -1513,6 +857,7 @@ window.loadGame = function(){
             const d=JSON.parse(save); Object.assign(state,d);
             notify('💾 Загружено!');
             showScreen('race-screen');
+            renderRaceSelection(); // ИСПРАВЛЕНИЕ: показываем карточки
             if(state.p1.race && window.initPlayer){
                 window.initPlayer(1, state.p1.race.id);
                 if(state.mode === 2 && state.p2.race){
@@ -1558,10 +903,279 @@ window.closeDialogue = function(){
 window.musicEnabled = true;
 window.musicVolume = 0.5;
 window.currentMusicType = 'menu';
+
+// ===== ВСПЛЫВАЮЩИЙ УРОН =====
+function showDamageNumber(x, y, damage, isCrit){
+    const el = document.createElement('div');
+    el.className = 'damage-number' + (isCrit ? ' crit' : '');
+    el.textContent = (isCrit ? '💥 ' : '') + Math.floor(damage);
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+}
+
+// ===== COMBO СИСТЕМА =====
+function addCombo(){
+    state.p1.combo++;
+    state.p1.comboTimer = 3; // 3 секунды на комбо
+    if(state.p1.combo > (state.p1.maxCombo || 0)) state.p1.maxCombo = state.p1.combo;
+    if(state.p1.combo >= 3){
+        const comboEl = document.getElementById('combo-display');
+        comboEl.textContent = '🔥 COMBO x' + state.p1.combo + '!';
+        comboEl.style.display = 'block';
+        setTimeout(() => { comboEl.style.display = 'none'; }, 1000);
+    }
+}
+
+function updateCombo(delta){
+    if(state.p1.comboTimer > 0){
+        state.p1.comboTimer -= delta;
+        if(state.p1.comboTimer <= 0){
+            if(state.p1.combo >= 5){
+                const bonus = state.p1.combo * 10;
+                state.p1.gold += bonus;
+                notify(`🔥 COMBO x${state.p1.combo}! +${bonus}💰`, 'legendary');
+            }
+            state.p1.combo = 0;
+        }
+    }
+    document.getElementById('combo-text').textContent = state.p1.combo;
+}
+
+// ===== МИНИ-КАРТА =====
+function updateMinimap(){
+    const canvas = document.getElementById('minimap');
+    if(!canvas || canvas.style.display === 'none') return;
+    const ctx = canvas.getContext('2d');
+    canvas.width = 120;
+    canvas.height = 120;
+    
+    // Фон
+    ctx.fillStyle = '#1a1a2e';
+    ctx.fillRect(0, 0, 120, 120);
+    
+    if(!player1) return;
+    
+    const scale = 120 / 500;
+    const cx = 60, cy = 60;
+    
+    // Игрок
+    ctx.fillStyle = '#00ff00';
+    ctx.beginPath();
+    ctx.arc(cx + player1.position.x * scale, cy + player1.position.z * scale, 3, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Игрок 2
+    if(player2 && state.mode === 2){
+        ctx.fillStyle = '#0088ff';
+        ctx.beginPath();
+        ctx.arc(cx + player2.position.x * scale, cy + player2.position.z * scale, 3, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    
+    // Враги
+    enemies.forEach(e => {
+        if(!e.position) return;
+        const dist = e.position.distanceTo(player1.position);
+        if(dist < 100){
+            ctx.fillStyle = e.userData.isBoss ? '#ff00ff' : (e.userData.enemyType === 'elite' ? '#ff4444' : '#ff0000');
+            const size = e.userData.isBoss ? 4 : 2;
+            ctx.beginPath();
+            ctx.arc(cx + e.position.x * scale, cy + e.position.z * scale, size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    });
+    
+    // Сундуки
+    chests.forEach(c => {
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(cx + c.position.x * scale, cy + c.position.z * scale, 2, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    
+    // Старейшина
+    worldObjects.forEach(o => {
+        if(o.userData && o.userData.type === 'elder_npc'){
+            ctx.fillStyle = '#4488ff';
+            ctx.beginPath();
+            ctx.arc(cx + o.position.x * scale, cy + o.position.z * scale, 3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    });
+}
+
+// ===== ЦИКЛ ДНЯ/НОЧИ =====
+function updateDayNight(delta){
+    state.gameTime += delta * 10; // 10 секунд игрового времени = 1 реальная секунда
+    if(state.gameTime >= 180){ // 3 минуты = полный цикл
+        state.gameTime = 0;
+    }
+    
+    const wasNight = state.isNight;
+    state.isNight = state.gameTime > 90; // Ночь со 2-й по 3-ю минуту
+    
+    if(wasNight !== state.isNight && scene){
+        if(state.isNight){
+            scene.background = new (window.THREE || {Color:function(){return{setHex:function(){}}}}).Color(0x0a0a2e);
+            scene.fog.color.setHex(0x0a0a2e);
+            notify('🌙 Наступила ночь...', 'rare');
+            createStars();
+        } else {
+            scene.background = new (window.THREE || {Color:function(){return{setHex:function(){}}}}).Color(0x87CEEB);
+            scene.fog.color.setHex(0x87CEEB);
+            notify('🌅 Наступило утро!', 'rare');
+            removeStars();
+        }
+    }
+}
+
+function createStars(){
+    if(!scene) return;
+    removeStars();
+    for(let i = 0; i < 100; i++){
+        const star = new (window.THREE.Mesh)(
+            new (window.THREE.SphereGeometry)(0.1, 4, 4),
+            new (window.THREE.MeshBasicMaterial)({color: 0xffffff})
+        );
+        star.position.set(
+            (Math.random() - 0.5) * 400,
+            50 + Math.random() * 50,
+            (Math.random() - 0.5) * 400
+        );
+        scene.add(star);
+        stars.push(star);
+    }
+}
+
+function removeStars(){
+    stars.forEach(s => {
+        if(scene) scene.remove(s);
+    });
+    stars = [];
+}
+
+// ===== СУНДУКИ =====
+function spawnChest(){
+    if(!scene) return;
+    const x = (Math.random() - 0.5) * 400;
+    const z = (Math.random() - 0.5) * 400;
+    const chest = new (window.THREE.Group)();
+    chest.position.set(x, 0, z);
+    
+    const box = new (window.THREE.Mesh)(
+        new (window.THREE.BoxGeometry)(1.5, 1, 1),
+        new (window.THREE.MeshStandardMaterial)({color: 0x8b4513, roughness: 0.7})
+    );
+    box.position.y = 0.5;
+    box.castShadow = true;
+    chest.add(box);
+    
+    const lid = new (window.THREE.Mesh)(
+        new (window.THREE.BoxGeometry)(1.5, 0.3, 1),
+        new (window.THREE.MeshStandardMaterial)({color: 0x654321, roughness: 0.7})
+    );
+    lid.position.y = 1.1;
+    chest.add(lid);
+    
+    const lock = new (window.THREE.Mesh)(
+        new (window.THREE.BoxGeometry)(0.2, 0.3, 0.1),
+        new (window.THREE.MeshStandardMaterial)({color: 0xffd700, metalness: 0.9})
+    );
+    lock.position.set(0, 0.8, 0.55);
+    chest.add(lock);
+    
+    chest.userData = { type: 'chest', collisionRadius: 1 };
+    scene.add(chest);
+    chests.push(chest);
+    
+    // Удалить через 60 секунд если не открыт
+    setTimeout(() => {
+        const idx = chests.indexOf(chest);
+        if(idx !== -1){
+            if(scene) scene.remove(chest);
+            chests.splice(idx, 1);
+        }
+    }, 60000);
+}
+
+function openChest(chest){
+    const idx = chests.indexOf(chest);
+    if(idx !== -1){
+        if(scene) scene.remove(chest);
+        chests.splice(idx, 1);
+    }
+    state.p1.chestsOpened = (state.p1.chestsOpened || 0) + 1;
+    const drop = rollDrop(DROP_TABLE.chest);
+    if(drop && drop.effect !== 'none'){
+        addToInventory(drop);
+        notify(`📦 ${drop.icon} ${drop.name}!`, drop.rarity);
+    } else {
+        notify('📦 Сундук пуст...', 'common');
+    }
+    showCutscene('chest_found');
+    checkAchievements();
+}
+
+// ===== ПРЕЗЕНТАЦИЯ =====
+const PRESENTATION_SLIDES = [
+    { title: '⚔ ХРОНИКИ ОСКОЛКА ⚔', subtitle: 'MORTAL REALM — Финальная версия', content: '<div class="speaker-box"><div class="speaker-name">🎮 Привет!</div><div class="speaker-text">Эта версия включает ВСЕ исправления багов и новые фишки!<br><br><strong>Готов?</strong></div></div>' },
+    { title: '📖 СЮЖЕТ', subtitle: 'Легенда Эльдории', content: '<div class="timeline"><div class="timeline-item"><div class="timeline-title">🌍 Давным-давно...</div><div class="timeline-text">Осколок Эльдории хранил баланс</div></div><div class="timeline-item"><div class="timeline-title">😈 Моргот</div><div class="timeline-text">Разбил Осколок на 7 частей</div></div><div class="timeline-item"><div class="timeline-title">🦸 Ты</div><div class="timeline-text">Последний герой</div></div><div class="timeline-item"><div class="timeline-title">⚔️ Миссия</div><div class="timeline-text">Собрать части и победить Моргота</div></div></div>' },
+    { title: '🎭 5 РАС', subtitle: 'Уникальные бонусы', content: '<div class="race-grid"><div class="race-card"><div class="race-icon">🍀</div><div class="race-name">Хоббит</div><div class="race-bonus">+30% дроп</div></div><div class="race-card"><div class="race-icon">🛡️</div><div class="race-name">Нуменорец</div><div class="race-bonus">+25% ко всему</div></div><div class="race-card"><div class="race-icon">🧝</div><div class="race-name">Эльф</div><div class="race-bonus">+50% дерево</div></div><div class="race-card"><div class="race-icon">⛏️</div><div class="race-name">Гном</div><div class="race-bonus">+50% камень</div></div><div class="race-card"><div class="race-icon">🧙</div><div class="race-name">Маг</div><div class="race-bonus">+25% опыт</div></div></div>' },
+    { title: '⚙️ МЕХАНИКИ', subtitle: 'Что можно делать', content: '<div class="feature-grid"><div class="feature-card"><div class="feature-icon">⚔️</div><div class="feature-title">Бой</div><div class="feature-desc">Атака, криты, комбо</div></div><div class="feature-card"><div class="feature-icon">🔨</div><div class="feature-title">Крафт</div><div class="feature-desc">6 рецептов</div></div><div class="feature-card"><div class="feature-icon">🎣</div><div class="feature-title">Рыбалка</div><div class="feature-desc">Мини-игра</div></div><div class="feature-card"><div class="feature-icon">⚗️</div><div class="feature-title">Алхимия</div><div class="feature-desc">Варка зелий</div></div><div class="feature-card"><div class="feature-icon">📜</div><div class="feature-title">Квесты</div><div class="feature-desc">10 сюжетных</div></div><div class="feature-card"><div class="feature-icon">🏆</div><div class="feature-title">Достижения</div><div class="feature-desc">12 штук</div></div></div>' },
+    { title: '👥 КООПЕРАТИВ', subtitle: 'Split-screen', content: '<div class="feature-grid" style="grid-template-columns:1fr 1fr"><div class="feature-card" style="border-color:#4488ff"><div class="feature-icon">🎮</div><div class="feature-title">Игрок 1</div><div class="feature-desc">WASD + Пробел</div></div><div class="feature-card" style="border-color:#ff4500"><div class="feature-icon">🎮</div><div class="feature-title">Игрок 2</div><div class="feature-desc">Стрелки + Enter</div></div></div>' },
+    { title: '🔥 НОВЫЕ ФИШКИ', subtitle: 'Что добавлено', content: '<div class="feature-grid"><div class="feature-card"><div class="feature-icon">💥</div><div class="feature-title">Всплывающий урон</div><div class="feature-desc">Видно сколько урона</div></div><div class="feature-card"><div class="feature-icon">🔥</div><div class="feature-title">COMBO</div><div class="feature-desc">Бонусное золото</div></div><div class="feature-card"><div class="feature-icon">🌙</div><div class="feature-title">День/Ночь</div><div class="feature-desc">Цикл 3 минуты</div></div><div class="feature-card"><div class="feature-icon">🗺️</div><div class="feature-title">Мини-карта</div><div class="feature-desc">Видны враги</div></div><div class="feature-card"><div class="feature-icon">📦</div><div class="feature-title">Сундуки</div><div class="feature-desc">Случайный лут</div></div><div class="feature-card"><div class="feature-icon">⭐</div><div class="feature-title">Звёзды</div><div class="feature-desc">Ночное небо</div></div></div>' },
+    { title: '🏆 КОНЦОВКИ', subtitle: 'Два финала', content: '<div class="ending-grid"><div class="ending-card light"><div class="ending-icon">✨</div><div class="ending-title">СВЕТЛАЯ</div><div class="ending-desc">Мир спасён!</div></div><div class="ending-card dark"><div class="ending-icon">🌑</div><div class="ending-title">ТЁМНАЯ</div><div class="ending-desc">Ты стал Властелином!</div></div></div>' },
+    { title: '🎮 КАК ИГРАТЬ', subtitle: 'План', content: '<div class="timeline"><div class="timeline-item"><div class="timeline-title">1. Выбери расу</div><div class="timeline-text">Нуменорец — лучший старт</div></div><div class="timeline-item"><div class="timeline-title">2. Найди Старейшину</div><div class="timeline-text">Синий кристалл в центре</div></div><div class="timeline-item"><div class="timeline-title">3. Убей врагов</div><div class="timeline-text">Копи опыт и золото</div></div><div class="timeline-item"><div class="timeline-title">4. Собери ресурсы</div><div class="timeline-text">Деревья и камни</div></div><div class="timeline-item"><div class="timeline-title">5. Скрафти оружие</div><div class="timeline-text">Начни с железного</div></div><div class="timeline-item"><div class="timeline-title">6. Собери 7 частей</div><div class="timeline-text">Выполняй квесты</div></div><div class="timeline-item"><div class="timeline-title">7. Победи Моргота!</div><div class="timeline-text">Выбери судьбу мира</div></div></div>' },
+    { title: '🚀 ИТОГИ', subtitle: 'Что создано', content: '<div class="feature-grid"><div class="feature-card"><div class="feature-icon">✅</div><div class="feature-title">5 рас</div></div><div class="feature-card"><div class="feature-icon">✅</div><div class="feature-title">Кооператив</div></div><div class="feature-card"><div class="feature-icon">✅</div><div class="feature-title">Сюжет</div></div><div class="feature-card"><div class="feature-icon">✅</div><div class="feature-title">2 концовки</div></div><div class="feature-card"><div class="feature-icon">✅</div><div class="feature-title">Крафт</div></div><div class="feature-card"><div class="feature-icon">✅</div><div class="feature-title">Мини-игры</div></div><div class="feature-card"><div class="feature-icon">✅</div><div class="feature-title">12 достижений</div></div><div class="feature-card"><div class="feature-icon">✅</div><div class="feature-title">Мобильная версия</div></div></div><div class="speaker-box"><div class="speaker-name">🎉 Готово!</div><div class="speaker-text">Все баги исправлены, все фишки добавлены. Приятной игры! ⚔️</div></div>' }
+];
+
+let currentSlide = 0;
+
+function renderSlide() {
+    const slide = PRESENTATION_SLIDES[currentSlide];
+    const container = document.getElementById('pres-slide-content');
+    container.innerHTML = `<h1 class="pres-title">${slide.title}</h1><p class="pres-subtitle">${slide.subtitle}</p><div class="pres-content">${slide.content}</div>`;
+    document.getElementById('pres-current').textContent = currentSlide + 1;
+    document.getElementById('pres-total').textContent = PRESENTATION_SLIDES.length;
+    document.getElementById('pres-prev').disabled = currentSlide === 0;
+    document.getElementById('pres-next').disabled = currentSlide === PRESENTATION_SLIDES.length - 1;
+}
+
+window.openPresentation = function() {
+    currentSlide = 0;
+    renderSlide();
+    document.getElementById('presentation-overlay').classList.add('active');
+    if(window.stopMusic) window.stopMusic();
+};
+
+window.closePresentation = function() {
+    document.getElementById('presentation-overlay').classList.remove('active');
+    if(window.musicEnabled && window.playMusic) window.playMusic('menu');
+};
+
+window.nextSlide = function() {
+    if(currentSlide < PRESENTATION_SLIDES.length - 1) { currentSlide++; renderSlide(); }
+};
+
+window.prevSlide = function() {
+    if(currentSlide > 0) { currentSlide--; renderSlide(); }
+};
+
+document.addEventListener('keydown', e => {
+    if(document.getElementById('presentation-overlay').classList.contains('active')) {
+        if(e.code === 'ArrowRight' || e.code === 'Space') nextSlide();
+        if(e.code === 'ArrowLeft') prevSlide();
+        if(e.code === 'Escape') closePresentation();
+    }
+});
 </script>
 
 <script type="module">
 import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+window.THREE = THREE; // Делаем THREE доступным глобально
 
 let audioCtx = null;
 let musicInterval = null;
@@ -1584,7 +1198,8 @@ function playSound(type){
         rare:{t:'sine',f:[600,900,1200],d:0.5,v:0.25}, legendary:{t:'sine',f:[500,800,1100,1400],d:0.6,v:0.3},
         craft:{t:'triangle',f:[300,500,700,900],d:0.4,v:0.25}, death:{t:'sawtooth',f:[200,50],d:0.8,v:0.4},
         unlock:{t:'sine',f:[400,600,800,1000,1200],d:0.8,v:0.3}, transform:{t:'sine',f:[300,500,700,900,1100,1300,1500],d:1.5,v:0.4},
-        boss:{t:'sawtooth',f:[100,50],d:2,v:0.5}, error:{t:'square',f:[150,100],d:0.2,v:0.2}
+        boss:{t:'sawtooth',f:[100,50],d:2,v:0.5}, error:{t:'square',f:[150,100],d:0.2,v:0.2},
+        chest:{t:'sine',f:[800,1000,1200],d:0.4,v:0.2}, combo:{t:'triangle',f:[500,700,900,1100],d:0.5,v:0.25}
     };
     const s=sounds[type]||sounds.hit;
     osc.type=s.t; osc.frequency.setValueAtTime(s.f[0],now);
@@ -1599,7 +1214,8 @@ const MELODIES={
     exploration:{notes:[329.63,392,440,523.25,440,392,329.63,261.63],type:'triangle',tempo:600,volume:0.1},
     battle:{notes:[196,220,246.94,261.63,246.94,220,196,164.81],type:'sawtooth',tempo:400,volume:0.08},
     shop:{notes:[523.25,493.88,440,392,440,493.88,523.25,587.33],type:'triangle',tempo:500,volume:0.1},
-    boss:{notes:[146.83,164.81,196,220,196,164.81,146.83,130.81],type:'sawtooth',tempo:350,volume:0.1}
+    boss:{notes:[146.83,164.81,196,220,196,164.81,146.83,130.81],type:'sawtooth',tempo:350,volume:0.1},
+    night:{notes:[220,196,174.61,164.81,174.61,196,220,261.63],type:'sine',tempo:900,volume:0.08}
 };
 
 window.playMusic = function(type){
@@ -1635,6 +1251,7 @@ let fishingInterval=null, fishingPosition=0, fishingDirection=1, fishingTargetSt
 let lastMusicCheck = 0;
 const WORLD_SIZE = 240;
 let bossMorgoth = null;
+let cameraShake = 0;
 
 window.initPlayer = function(num,raceId){
     const race=RACES.find(r=>r.id===raceId);
@@ -1663,7 +1280,7 @@ window.initPlayer = function(num,raceId){
     if(num===1 && state.mode===2){
         state.waitingForP2 = true;
         document.getElementById('race-title').textContent = 'Игрок 2: Выбери расу';
-        document.getElementById('race-subtitle').textContent = 'Второй игрок выбирает своего героя!';
+        document.getElementById('race-subtitle').textContent = 'Второй игрок выбирает расу (нельзя ту же!)';
         renderRaceSelection();
         return;
     }
@@ -1675,6 +1292,7 @@ window.initPlayer = function(num,raceId){
     if(num===2 || state.mode===1){
         document.getElementById('race-screen').classList.add('hidden');
         document.getElementById('hud').style.display='block';
+        document.getElementById('minimap').style.display='block';
         document.querySelectorAll('.top-btn').forEach(b=>b.style.display='flex');
         const mc=document.getElementById('mobile-controls');
         if(mc&&(isMobile||currentDevice==='mobile'||('ontouchstart' in window))) mc.classList.add('active');
@@ -2017,6 +1635,15 @@ function setupInputHandlers(){
             renderer.setSize(window.innerWidth,window.innerHeight);
         }
     });
+    
+    // Закрытие панелей по клику вне
+    document.addEventListener('click', e => {
+        if(e.target.classList.contains('panel')){
+            // Клик внутри панели — не закрываем
+        } else {
+            // Можно добавить закрытие панелей
+        }
+    });
 }
 
 function updateJoystick(touch){
@@ -2158,6 +1785,11 @@ window.craftItem=function(id){
     });
     if(r.damage){pData.damage+=r.damage;pData.weaponLevel++;notify(`🔨 ${r.name}! +${r.damage}`,'rare');}
     if(r.armor){pData.armor+=r.armor;notify(`🔨 ${r.name}! +${r.armor} брони`,'rare');}
+    if(r.isLegendary){
+        pData.hasLegendary = true;
+        notify('⚡ ЛЕГЕНДАРНЫЙ КЛИНОК СОЗДАН!', 'legendary');
+        showCutscene('craft_legendary');
+    }
     playSound('craft');updateHUD();openCraft();
     checkEndgame();
 };
@@ -2484,11 +2116,23 @@ function performAttack(player,pData){
     const crit=pData.agi*0.02;
     const isCrit=Math.random()<crit;
     const dmg=isCrit?baseDmg*2:baseDmg;
+    
+    // Тряска камеры при крите
+    if(isCrit) cameraShake = 0.3;
+    
     enemies.forEach(e=>{
         if(e.position.distanceTo(player.position)<range){
-            e.userData.hp-=dmg;
+            e.userData.hp = Math.max(0, e.userData.hp - dmg);
             playSound('hit');
             createParticle(e.position,0xff3333,10);
+            
+            // Всплывающий урон
+            const screenPos = e.position.clone();
+            screenPos.project(camera);
+            const x = (screenPos.x * 0.5 + 0.5) * window.innerWidth;
+            const y = (-screenPos.y * 0.5 + 0.5) * window.innerHeight;
+            showDamageNumber(x, y - 50, dmg, isCrit);
+            
             if(e.userData.isBoss){
                 const pct=Math.max(0,e.userData.hp/e.userData.maxHp*100);
                 document.getElementById('boss-hp-fill').style.width=pct+'%';
@@ -2508,15 +2152,18 @@ function performAttack(player,pData){
                 pData.gold+=e.userData.goldReward;
                 pData.xp+=e.userData.xpReward;
                 pData.enemiesKilled++;
+                // ИСПРАВЛЕНИЕ: элитные враги тоже считаются как боссы для квестов
+                if(e.userData.enemyType === 'elite') pData.bossesKilled++;
                 const drop=rollDrop(DROP_TABLE.enemy);
                 if(drop) addToInventory(drop);
                 updateQuestProgress('kill',e.userData.enemyType,1);
                 updateQuestProgress('kill','any',1);
+                addCombo();
                 checkLevelUp();
                 playSound('coin');
                 updateHUD();
                 if(enemies.length<30 && !e.userData.isBoss){
-                    const d=Math.random()*100+20,a=Math.random()*Math.PI*2;
+                    const d=Math.random()*100+50,a=Math.random()*Math.PI*2; // ИСПРАВЛЕНИЕ: мин. дистанция 50
                     spawnEnemy('normal',Math.cos(a)*d,Math.sin(a)*d);
                 }
             }
@@ -2559,6 +2206,8 @@ function performAttack(player,pData){
             } else {
                 notify('🧙 Старейшина: "Ты уже знаешь, что делать, герой!"', 'rare');
             }
+        } else if(obj.userData.type==='chest'&&obj.position.distanceTo(player.position)<range){
+            openChest(obj);
         }
     });
     setTimeout(()=>{ isAttacking = false; }, 500);
@@ -2566,13 +2215,13 @@ function performAttack(player,pData){
 
 function checkLevelUp(){
     const pData=state.p1;
+    let leveledUp = false;
     while(pData.xp>=pData.xpNext){
         pData.xp-=pData.xpNext;
         pData.level++;
         pData.xpNext=Math.floor(pData.xpNext*1.5);
         pData.skillPoints+=3;
-        playSound('levelup');
-        notify(`✨ Уровень ${pData.level}! +3 очка`);
+        leveledUp = true;
         RACES.forEach(r=>{
             if(!state.unlockedRaces.includes(r.id)&&pData.level>=r.unlockLevel){
                 state.unlockedRaces.push(r.id);
@@ -2580,9 +2229,17 @@ function checkLevelUp(){
                 playSound('unlock');
             }
         });
+    }
+    if(leveledUp){
+        playSound('levelup');
+        notify(`✨ Уровень ${pData.level}! +3 очка`,'legendary');
+        // Эффект уровня
+        const flash = document.getElementById('levelup-flash');
+        flash.classList.add('active');
+        setTimeout(() => flash.classList.remove('active'), 1000);
+        showCutscene('level_up');
         openLevelUp();
         checkAchievements();
-        showCutscene('level_up');
         checkEndgame();
     }
 }
@@ -2631,7 +2288,7 @@ function updateHUD(){
     if(!pData.race) return;
     document.getElementById('race-name').textContent=pData.race.name;
     document.getElementById('hp-text').textContent=`${Math.floor(pData.hp)}/${pData.maxHp}`;
-    document.getElementById('hp-bar').style.width=`${pData.hp/pData.maxHp*100}%`;
+    document.getElementById('hp-bar').style.width=`${Math.max(0,pData.hp/pData.maxHp*100)}%`;
     document.getElementById('mp-text').textContent=`${Math.floor(pData.mp)}/${pData.maxMp}`;
     document.getElementById('mp-bar').style.width=`${pData.mp/pData.maxMp*100}%`;
     document.getElementById('level-text').textContent=pData.level;
@@ -2646,7 +2303,7 @@ function updateHUD(){
     if(player2 && state.p2.race){
         document.getElementById('p2-hud').style.display='block';
         document.getElementById('p2-hp-text').textContent=`${Math.floor(state.p2.hp)}/${state.p2.maxHp}`;
-        document.getElementById('p2-hp-bar').style.width=`${state.p2.hp/state.p2.maxHp*100}%`;
+        document.getElementById('p2-hp-bar').style.width=`${Math.max(0,state.p2.hp/state.p2.maxHp*100)}%`;
         document.getElementById('p2-level-text').textContent=state.p2.level;
         document.getElementById('p2-xp-text').textContent=`${state.p2.xp}/${state.p2.xpNext}`;
         document.getElementById('p2-xp-bar').style.width=`${state.p2.xp/state.p2.xpNext*100}%`;
@@ -2685,8 +2342,14 @@ function initThreeJS(){
         setupInputHandlers();
         animate();
         setInterval(()=>{
-            if(player1 && !state.isPaused){
+            if(player1 && !state.isPaused && !cutsceneLock){
                 try{ localStorage.setItem('eldoria_save',JSON.stringify(state)); }catch(e){}
+            }
+        }, 30000);
+        // Спавн сундуков каждые 30 секунд
+        setInterval(()=>{
+            if(player1 && !state.isPaused && chests.length < 3){
+                if(Math.random() < 0.3) spawnChest();
             }
         }, 30000);
         document.getElementById('loading-screen').style.display='none';
@@ -2705,6 +2368,12 @@ function animate(){
     const time=now/1000;
     lastTime=now;
     if(state.isPaused||!scene) return;
+
+    // Цикл дня/ночи
+    updateDayNight(delta);
+    
+    // COMBO таймер
+    updateCombo(delta);
 
     let p1X=0,p1Z=0,p1M=false;
     if(keys[state.controls.p1.up]){p1Z-=1;p1M=true;}
@@ -2769,6 +2438,14 @@ function animate(){
 
     if(player1&&player1.userData.ring)player1.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
     if(player2&&player2.userData.ring)player2.userData.ring.material.opacity=0.5+Math.sin(time*4)*0.3;
+
+    // Тряска камеры
+    if(cameraShake > 0){
+        camera.position.x += (Math.random()-0.5) * cameraShake;
+        camera.position.y += (Math.random()-0.5) * cameraShake;
+        cameraShake *= 0.9;
+        if(cameraShake < 0.01) cameraShake = 0;
+    }
 
     if(player1){
         const off=new THREE.Vector3(state.cameraDist,state.cameraDist,state.cameraDist);
@@ -2848,9 +2525,9 @@ function animate(){
 
     if(now - lastMusicCheck > 2000){
         lastMusicCheck = now;
-        const nearEnemy=enemies.some(e=>e.position.distanceTo(player1?player1.position:new THREE.Vector3())<15);
-        if(nearEnemy&&window.currentMusicType!=='battle') window.playMusic('battle');
-        else if(!nearEnemy&&window.currentMusicType==='battle') window.playMusic('exploration');
+        const nearEnemy=enemies.some(e=>e.position && e.position.distanceTo(player1?player1.position:new THREE.Vector3())<15);
+        const shouldPlay = state.isNight ? 'night' : (nearEnemy ? 'battle' : 'exploration');
+        if(window.currentMusicType !== shouldPlay) window.playMusic(shouldPlay);
     }
 
     for(let i=ambientParticles.length-1;i>=0;i--){
@@ -2874,6 +2551,9 @@ function animate(){
         state.p1.mp=Math.min(state.p1.maxMp,state.p1.mp+delta*(2+state.p1.int*0.5));
         updateHUD();
     }
+    
+    // Обновление мини-карты каждые 10 кадров
+    if(Math.floor(time * 60) % 10 === 0) updateMinimap();
 }
 
 function checkEndgame(){
@@ -2911,13 +2591,16 @@ function showEndgameScreen(type){
     const stats = [
         { label: 'Уровень', value: pData.level },
         { label: 'Врагов убито', value: pData.enemiesKilled },
+        { label: 'Элитных побеждено', value: pData.bossesKilled },
         { label: 'Алмазов найдено', value: pData.diamond },
         { label: 'Золота накоплено', value: pData.gold },
         { label: 'Рыбы поймано', value: pData.fishCaught },
         { label: 'Зелий сварено', value: pData.potionsBrewed },
         { label: 'Квестов выполнено', value: pData.questsCompleted },
         { label: 'Части Осколка', value: `${pData.shardPieces||0}/7` },
-        { label: 'Достижений', value: pData.achievements.length }
+        { label: 'Достижений', value: pData.achievements.length },
+        { label: 'Макс. комбо', value: pData.maxCombo || 0 },
+        { label: 'Сундуков открыто', value: pData.chestsOpened || 0 }
     ];
     document.getElementById('endgame-stats').innerHTML = stats.map(s => 
         `<div class="endgame-stat"><span class="label">${s.label}</span><span class="value">${s.value}</span></div>`
